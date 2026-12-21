@@ -2,8 +2,8 @@
 //   node tools/storebilder.cjs [en|sv|de…|alla]   → app/store/skarmbilder/<spelspråk>/iphone69-N.png (1320×2868)
 //   node tools/storebilder.cjs iap                → app/store/iap/granskning.jpg (butiken med köpen, 1206×2622)
 // Bara 6,9" behövs: Apple skalar ner till 6,5" (UIDeviceFamily [1], ingen iPad).
-// Sjukhuset byggs upp med spelets egna funktioner (nivå 5, tolv rum med saker och personal) och får gå en stund.
-// Bilderna: 1 sjukhuset fullt av patienter (kärnmomentet), 2 byggmenyn, 3 journalboken med sjukdomarna, 4 de tio nivåerna, 5 personalen.
+// Gården byggs upp med spelets egna funktioner (nivå 6, sex hästar, föl, byggnader) innan bilderna tas.
+// Bilderna: 1 gården med stallet och hagen (kärnmomentet), 2 skötseln i boxen, 3 hoppet på banan, 4 pälsboken, 5 garderoben.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
 const ROT = path.resolve(__dirname, '..'), SPEL = path.join(ROT, 'spel');
@@ -16,38 +16,39 @@ setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 1500000);
 
 // rubrikerna (K27), en per bild och språk
 const RUBRIK = {
-  en: ['Build your own pixel hospital', '19 kinds of rooms to build', 'Cure silly made-up illnesses', 'Ten levels from clinic to hospital', 'Hire doctors and nurses'],
-  sv: ['Bygg ditt eget pixelsjukhus', '19 sorters rum att bygga', 'Bota tokiga påhittade sjukdomar', 'Tio nivåer från mottagning till sjukhus', 'Anställ läkare och sjuksköterskor'],
-  de: ['Bau dein eigenes Pixel-Krankenhaus', '19 Arten von Räumen', 'Heile verrückte Fantasie-Krankheiten', 'Zehn Level von der Praxis zum Krankenhaus', 'Stell Ärzte und Pflegekräfte ein'],
-  fr: ['Construis ton hôpital en pixels', '19 types de salles à construire', 'Soigne des maladies loufoques', 'Dix niveaux, du cabinet à l\'hôpital', 'Engage médecins et infirmiers'],
-  es: ['Crea tu propio hospital pixelado', '19 tipos de salas para construir', 'Cura enfermedades disparatadas', 'Diez niveles de consulta a hospital', 'Contrata médicos y enfermeros'],
-  it: ['Costruisci il tuo ospedale in pixel', '19 tipi di stanze da costruire', 'Cura malattie buffe e inventate', 'Dieci livelli da ambulatorio a ospedale', 'Assumi medici e infermieri'],
-  pt: ['Construa seu hospital em pixels', '19 tipos de salas para construir', 'Cure doenças malucas e inventadas', 'Dez níveis de clínica a hospital', 'Contrate médicos e enfermeiros'],
-  nl: ['Bouw je eigen pixelziekenhuis', '19 soorten kamers om te bouwen', 'Genees gekke verzonnen kwaaltjes', 'Tien levels van praktijk tot ziekenhuis', 'Neem artsen en verpleging aan'],
-  da: ['Byg dit eget pixelhospital', '19 slags rum at bygge', 'Helbred skøre opdigtede sygdomme', 'Ti niveauer fra klinik til hospital', 'Ansæt læger og sygeplejersker'],
-  nb: ['Bygg ditt eget pikselsykehus', '19 typer rom å bygge', 'Kurer sprø, oppdiktede sykdommer', 'Ti nivåer fra legekontor til sykehus', 'Ansett leger og sykepleiere'],
-  fi: ['Rakenna oma pikselisairaala', '19 erilaista huonetta', 'Paranna hassuja keksittyjä tauteja', 'Kymmenen tasoa klinikasta sairaalaksi', 'Palkkaa lääkäreitä ja hoitajia'],
-  pl: ['Zbuduj własny pikselowy szpital', '19 rodzajów sal do zbudowania', 'Lecz zabawne, zmyślone choroby', 'Dziesięć poziomów: od przychodni do szpitala', 'Zatrudniaj lekarzy i pielęgniarki'],
-  tr: ['Kendi piksel hastaneni kur', 'İnşa edilecek 19 çeşit oda', 'Komik, uydurma hastalıkları iyileştir', 'Klinikten hastaneye on seviye', 'Doktor ve hemşire işe al'],
-  id: ['Bangun rumah sakit pikselmu', '19 jenis ruangan untuk dibangun', 'Sembuhkan penyakit lucu buatan', 'Sepuluh level dari klinik ke rumah sakit', 'Rekrut dokter dan perawat'],
-  ms: ['Bina hospital piksel anda sendiri', '19 jenis bilik untuk dibina', 'Rawat penyakit rekaan yang lucu', 'Sepuluh tahap dari klinik ke hospital', 'Ambil doktor dan jururawat'],
+  en: ['Run your own horse ranch', 'Feed, brush and muck out', 'Jump the course, win rosettes', 'Breed foals in rare colours', 'Dress up for the show'],
+  sv: ['Driv din egen hästgård', 'Ge hö, borsta och mocka', 'Hoppa banan, vinn rosetter', 'Föd upp föl i sällsynta färger', 'Klä upp till tävlingen'],
+  de: ['Führe deinen eigenen Pferdehof', 'Füttern, putzen, ausmisten', 'Spring den Parcours, hol Schleifen', 'Züchte Fohlen in seltenen Farben', 'Mach dich schick fürs Turnier'],
+  fr: ['Dirige ton propre ranch', 'Nourris, brosse et cure le box', 'Saute le parcours, gagne des flots', 'Fais naître des poulains rares', 'Fais-toi belle pour le concours'],
+  es: ['Dirige tu propio rancho', 'Da heno, cepilla y limpia', 'Salta el recorrido, gana escarapelas', 'Cría potros de colores raros', 'Ponte elegante para el concurso'],
+  it: ['Gestisci il tuo ranch di cavalli', 'Dai il fieno, striglia e pulisci', 'Salta il percorso, vinci coccarde', 'Alleva puledri dai colori rari', 'Fatti bella per la gara'],
+  pt: ['Cuide do seu próprio rancho', 'Dê feno, escove e limpe a baia', 'Salte o percurso e ganhe rosetas', 'Crie potros de cores raras', 'Arrume-se para a competição'],
+  nl: ['Run je eigen paardenranch', 'Hooi geven, borstelen, uitmesten', 'Spring het parcours, win rozetten', 'Fok veulens in zeldzame kleuren', 'Kleed je mooi aan voor de wedstrijd'],
+  da: ['Driv din egen hestegård', 'Giv hø, strigl og muk ud', 'Spring banen, vind rosetter', 'Opdræt føl i sjældne farver', 'Klæd dig fint på til stævnet'],
+  nb: ['Driv din egen hestegård', 'Gi høy, børst og møkk ut', 'Hopp banen, vinn rosetter', 'Avl føll i sjeldne farger', 'Pynt deg til stevnet'],
+  fi: ['Pyöritä omaa hevostilaa', 'Ruoki, harjaa ja siivoa karsina', 'Hyppää rata, voita ruusukkeita', 'Kasvata varsoja harvinaisissa väreissä', 'Pukeudu hienosti kisoihin'],
+  pl: ['Prowadź własne ranczo koni', 'Karm, czesz i sprzątaj boks', 'Skacz przez przeszkody, zdobywaj rozety', 'Hoduj źrebaki w rzadkich maściach', 'Wystrój się na zawody'],
+  tr: ['Kendi at çiftliğini yönet', 'Saman ver, tımarla, ahırı temizle', 'Parkuru atla, rozet kazan', 'Nadir renklerde tay yetiştir', 'Yarışma için şıklaş'],
+  id: ['Kelola peternakan kudamu sendiri', 'Beri jerami, sikat, bersihkan kandang', 'Lompati rintangan, menangkan roset', 'Ternakkan anak kuda warna langka', 'Tampil keren untuk lomba'],
+  ms: ['Uruskan ladang kuda anda sendiri', 'Beri jerami, berus dan bersihkan', 'Lompat halangan, menang roset', 'Biakkan anak kuda warna jarang', 'Bergaya untuk pertandingan'],
 };
 
-// bygger ett sjukhus på nivå 5 med spelets egna funktioner (i sidan)
-async function byggSjukhus(pg) {
+// bygger en gård på nivå 6 med spelets egna funktioner (i sidan)
+async function byggGard(pg) {
   await pg.evaluate(async () => {
-    const v = await import('./js/varld.js'), d = await import('./js/data.js'), SP = window.SPEL, S = SP.S();
-    S.guide = { steg: 7, klar: true }; SP.T.guideSpawnStopp = false; SP.T.guideVantaLakare = false; SP.T.guide5 = false; S.introKlar = true; S.startpaket.visad = 1; S.sessioner = 30;
-    for (let i = 0; i < 4; i++) { S.mynt = 1e7; SP.nastaNiva(true); SP.C.modal = null; }
-    for (const typ of ['unders', 'apotek', 'wc', 'labb', 'rontgen', 'gips', 'tand', 'cafe', 'barn', 'vardsal']) { v.bygg(S); const pl = v.platsForRum(S, typ, 1); if (pl) v.nyttRum(S, typ, pl.x, pl.y, 1); }
-    v.bygg(S);
-    for (const r of S.rum) { const R = d.RUM[r.typ]; if (r.typ !== 'reception' && r.typ !== 'vantrum' && r.steg < 1 && v.kanRum(S, r.typ, r.x, r.y, 1, r.id)) { r.steg = 1; v.bygg(S); } }
-    for (const r of S.rum) { const R = d.RUM[r.typ];
-      for (const sak of R.saker) for (let k = 0; k < (R.station.includes(sak) ? 3 : 1); k++) { const p = v.platsForSak(S, r, sak); if (!p) break; S.saker.push({ id: S.nid++, sak, rum: r.id, x: p.x, y: p.y, tier: 1 + (k % 2) }); v.bygg(S); } }
-    for (const r of S.rum) { const roll = d.RUM[r.typ].roll; if (roll && !v.personalI(S, r)) v.anstall(S, roll); }
-    v.bygg(S); v.placeraPersonal(S); for (const e of SP.T.pers.values()) e.sover = false; SP.centrera(); S.mynt = 48250; S.dia = 185; S.hjartan = Array(30).fill(96);
-    for (const k of Object.keys(d.SJUK).slice(0, 17)) S.bok[k] = 1 + (k.length % 5);
-    S.gava.senast = ''; S.turboTill = Date.now() + 15 * 60e3; SP.spara();
+    const sp = await import('./js/spel.js'), SP = window.SPEL, S = SP.S();
+    S.guide = { steg: 6, klar: true }; S.introKlar = true; S.startpaket.visad = 1; S.sessioner = 30;
+    for (let i = 0; i < 5; i++) { S.mynt = 1e7; SP.nastaNiva(true); SP.C.modal = null; }
+    S.boxar = 6; for (const id of ['sadel', 'bete', 'ridhus', 'folstall']) S.bygg[id] = { klar: Date.now() - 1000 };
+    S.bygg.bassang = { klar: Date.now() + 3 * 3600e3 };
+    const k = S.hastar[0]; k.ut = { schabrak: 'rod', flator: 'gul', lindor: 'bla' }; k.rosetter = 7;
+    for (const [ras, pals] of [['fjord', 'black'], ['arab', 'skimmel'], ['ponny', 'palomino'], ['kallblod', 'skack'], ['arab', 'tigrerad']]) { const h = sp.nyHast({ ras, pals }); h.behov = { mat: 70 + (h.id * 7) % 30, ren: 60 + (h.id * 11) % 40, glad: 75 }; h.rosetter = h.id % 4; }
+    sp.nyHast({ ras: 'ponny', pals: 'isabell', fol: true, vuxen: Date.now() + 9 * 3600e3 });
+    for (const p of ['fux', 'brun', 'svart', 'skimmel', 'palomino', 'black', 'skack', 'tigrerad', 'isabell']) S.pals[p] = true;
+    for (const f of ['rod', 'bla', 'gron', 'gul', 'lila', 'rosa', 'turkos']) S.farger[f] = true;
+    S.rosetter = { tot: 23, bla: 11, rod: 7, gul: 4, regnbage: 1 }; for (const h of S.hastar) h.t = Date.now();
+    k.behov = { mat: 92, ren: 55, glad: 88 }; k.smuts = [1, 0, 1, 0, 1, 0, 0, 1];
+    S.mynt = 18450; S.gava.senast = ''; SP.spara();
   });
 }
 
@@ -59,14 +60,14 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
   for (const lang of SPRAK) {
     const pg = await br.newPage({ viewport: { width: VP.w, height: VP.h }, deviceScaleFactor: 3 });
     pg.on('pageerror', (e) => fel.push(`${lang}: ${e.message}`));
-    await pg.route(/stats\.8bitcat\.io|appar\.8bitcat\.io|clinic\.8bitcat\.io|github\.io/, (r) => r.fulfill({ status: 503, body: '' }));
+    await pg.route(/stats\.8bitcat\.io|appar\.8bitcat\.io|pixelranch\.8bitcat\.io|github\.io/, (r) => r.fulfill({ status: 503, body: '' }));
     await pg.addInitScript(() => { if (!sessionStorage.getItem('lagd')) { localStorage.clear(); sessionStorage.setItem('lagd', '1'); } });
     await pg.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}&notch=1${IAP ? '&testkop=1' : ''}`);
     await pg.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
     const ev = (f, a) => pg.evaluate(f, a);
     const stang = () => ev(() => { window.SPEL.C.modal = null; });
     const tryck = async (re) => { const k = (await ev(() => window.SPEL.kn())).filter((k) => re.test(k.id || '')).pop(); if (!k) { fel.push(`${lang}: ingen tryckyta ${re}`); return; } await pg.mouse.click(k.x + k.w / 2, k.y + k.h / 2); await pg.waitForTimeout(600); };
-    await pg.waitForTimeout(1200); await byggSjukhus(pg); await stang(); await pg.waitForTimeout(400);
+    await pg.waitForTimeout(1200); await byggGard(pg); await stang(); await pg.waitForTimeout(400);
     if (IAP) {
       const mapp = path.join(ROT, 'app', 'store', 'iap'); fs.mkdirSync(mapp, { recursive: true });
       await tryck(/^navButik$/); await pg.waitForTimeout(600);
@@ -76,18 +77,26 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     const mapp = path.join(ROT, 'app', 'store', 'skarmbilder', lang); fs.mkdirSync(mapp, { recursive: true });
     for (const f of fs.readdirSync(mapp)) if (f.startsWith('iphone69-')) fs.unlinkSync(path.join(mapp, f));
     const raa = []; const bild = async (vanta) => { await pg.waitForTimeout(vanta); raa.push(await pg.screenshot()); };
-    await pg.waitForTimeout(40000); await stang();                                   // patienterna fyller rummen (med turbo)
-    await bild(200);                                                                 // 1 sjukhuset med patienter
-    await tryck(/^navBygg$/); await bild(400); await stang(); await pg.waitForTimeout(300);           // 2 byggmenyn
-    await ev(() => window.SPEL.oppna('bok')); await bild(500); await stang();                         // 3 journalboken
-    await ev(() => window.SPEL.oppna('mal')); await bild(500); await stang();                         // 4 de tio nivåerna
-    await tryck(/^navPersonal$/); await bild(400); await stang();                                      // 5 personalen
+    await pg.waitForTimeout(6000); await stang();                                    // hästarna strövar ut i hagen
+    await bild(200);                                                                 // 1 gården
+    await tryck(/^box0$/); await pg.waitForTimeout(500); await tryck(/^verk_borste$/);           // 2 borsta Kanel
+    { const k = (await ev(() => window.SPEL.kn())).find((q) => q.id === 'hastStor'); if (k) { await pg.mouse.move(k.x + k.w * 0.3, k.y + k.h * 0.45); await pg.mouse.down(); await pg.mouse.move(k.x + k.w * 0.55, k.y + k.h * 0.5, { steps: 8 }); await bild(150); await pg.mouse.up(); } else await bild(200); }
+    await tryck(/^tillbaka$/); await pg.waitForTimeout(400);
+    // 3 hoppet: hoppa i rätt ögonblick och ta bilden mitt i luften
+    await ev(() => { const S = window.SPEL.S(); for (const h of S.hastar) h.behov = { mat: 100, ren: 100, glad: 100 }; window.SPEL.startLopp('tav', null, 'b'); });
+    await ev(() => new Promise((klar) => { const T = window.SPEL.T; let n = 0; const steg = () => { const L = T.lopp; if (!L) return klar(); const o = L.hinder.find((q) => !q.res);
+      if (o && !L.hopp && L.start <= 0 && o.x - L.x <= L.v * L.J / 2 + 4) { window.SPEL.hoppa(); n++; }
+      if (L.hopp && n >= 2 && L.hopp.t > L.J * 0.45) return klar(); requestAnimationFrame(steg); }; requestAnimationFrame(steg); }));
+    await bild(0);
+    await ev(() => { window.SPEL.C.modal = null; const C = window.SPEL.C; window.SPEL.T.lopp = null; C.scen = 'gard'; }); await pg.waitForTimeout(400);
+    await ev(() => window.SPEL.oppna('palsbok')); await bild(500); await stang();                     // 4 pälsboken
+    await ev(() => window.SPEL.oppna('garderob', { id: 1 })); await bild(500); await stang();           // 5 garderoben
     // rubriken ovanför bilden: spelbilden förminskas till 84 % och ramas in i spelets färger
     const rub = RUBRIK[lang] || RUBRIK.en;
     const sida = await br.newPage({ viewport: { width: VP.w, height: VP.h }, deviceScaleFactor: 3 });
     for (let i = 0; i < raa.length; i++) {
       await sida.setContent(`<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Pix;src:url(${font})}
-        html,body{margin:0;width:${VP.w}px;height:${VP.h}px;background:#7cbc9e;overflow:hidden}
+        html,body{margin:0;width:${VP.w}px;height:${VP.h}px;background:#7fae4e;overflow:hidden}
         .r{position:absolute;left:0;right:0;top:34px;height:104px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 22px;
           font:28px/1.15 Pix,monospace;color:#fff8ec;text-shadow:2px 2px 0 #2a1c1e}
         img{position:absolute;left:${Math.round(VP.w * 0.08)}px;top:152px;width:${Math.round(VP.w * 0.84)}px;border:4px solid #2a1c1e;border-radius:18px;image-rendering:pixelated}

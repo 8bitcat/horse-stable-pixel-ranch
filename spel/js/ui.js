@@ -83,7 +83,7 @@ export function matare(x, y, w, h, andel, farg = 'gron'){ G.matare(C.g, jamn(x),
 export function toast(s, ikonNamn = null){ C.toast = C.toast.filter((t) => t.s !== s); C.toast.push({ s, ikon: ikonNamn, t: 0 }); if(C.toast.length > 3) C.toast.shift(); }
 export function ritaToast(dt){
   // K5: med en ruta öppen ligger lapparna längst ner, så att de inte skymmer rutans rubrik och ✕
-  const g = C.g; let y = C.modal || C.scen !== 'gard' ? C.H - C.sb - 150 - (C.toast.length - 1) * 42 : C.st + 132;
+  const g = C.g; let y = C.modal || C.scen !== 'gard' ? C.H - C.sb - 150 - (C.toast.length - 1) * 42 : C.st + 252;   // på gården under snabbraden
   for(const t of C.toast){ t.t += dt; const a = t.t < 0.2 ? t.t / 0.2 : t.t > 2.6 ? Math.max(0, 1 - (t.t - 2.6) / 0.4) : 1;
     g.globalAlpha = a; const w = Math.min(C.W - 40, bredd(t.s, 14) + (t.ikon ? 48 : 28)); const x = Math.round((C.W - w) / 4) * 2;
     panel(x, y, jamn(w), 36, 'mork'); if(t.ikon) ikon(t.ikon, x + 6, y + 2); text(t.s, x + (t.ikon ? 42 : 14), y + 23, { storlek: 14, farg: FARG.ljus, max: w - 20 }); y += 42; g.globalAlpha = 1; }

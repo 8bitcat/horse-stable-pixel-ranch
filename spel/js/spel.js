@@ -157,7 +157,7 @@ export function malVarde(m){
 }
 export function malText(m){
   switch(m.typ){
-    case 'rosetter': return L(['Win {0} rosettes', 'Vinn {0} rosetter'], m.n);
+    case 'rosetter': return m.n === 1 ? L(['Win your first rosette', 'Vinn din första rosett']) : L(['Win {0} rosettes', 'Vinn {0} rosetter'], m.n);
     case 'bygg': return L(['Build: {0}', 'Bygg: {0}'], L(D.BYGG[m.id].namn));
     case 'boxar': return L(['Have {0} stalls', 'Ha {0} boxar'], m.n);
     case 'hastar': return L(['Own {0} horses', 'Äg {0} hästar'], m.n);
@@ -171,8 +171,8 @@ export function malText(m){
 export const malKlara = () => D.NIVAER[S.niva].mal.filter((m) => { const [a, b] = malVarde(m); return a >= b; }).length;
 export const nivaKlar = () => S.niva < D.NIVAER.length - 1 && malKlara() >= 3;
 export const gardNamn = () => L(D.NIVAER[S.niva].namn);
-export function nastaNiva(){
-  if(!nivaKlar()) return;
+export function nastaNiva(tvinga = false){   // tvinga: bara testerna och butiksbilderna
+  if(S.niva >= D.NIVAER.length - 1 || (!tvinga && !nivaKlar())) return;
   S.niva++; S.nivaStat = { trana: 0 };
   P.h('niva_upp', { niva: S.niva + 1 });
   ljud('niva'); fest(); ko('nyNiva', {}, true);
@@ -194,8 +194,9 @@ function koTick(){
 // ---------- K14: engångstips med pil ----------
 export function tips(id, txt, knId){ if(S.tips[id] || !S.guide.klar) return; S.tips[id] = true; T.tipsNu = { txt, knId, t: C.t }; spara(); }
 function ritaTips(){
-  const tp = T.tipsNu; if(!tp || C.modal) return; if(C.t - tp.t > 7){ T.tipsNu = null; return; }
-  const k = C.KN.find((k) => k.id === tp.knId); const w = Math.min(C.W - 32, 300), rad = radbryt(tp.txt, w - 24, 14), h = rad.length * 18 + 22;
+  const tp = T.tipsNu; if(!tp || C.modal) return;
+  const k = C.KN.find((k) => k.id === tp.knId); if(tp.knId && !k) return;   // bara där knappen den pekar på finns
+  if(tp.sedd == null){ tp.sedd = C.t; } tp.t = tp.sedd; if(C.t - tp.t > 7){ T.tipsNu = null; return; } const w = Math.min(C.W - 32, 300), rad = radbryt(tp.txt, w - 24, 14), h = rad.length * 18 + 22;
   let y = k ? k.y - h - 22 : C.H / 2, x = k ? Math.max(16, Math.min(C.W - w - 16, k.x + k.w / 2 - w / 2)) : (C.W - w) / 2;
   if(k && y < C.st + 10) y = k.y + k.h + 18;
   const a = Math.min(1, (C.t - tp.t) / 0.2, (7 - (C.t - tp.t)) / 0.4); g.globalAlpha = Math.max(0, a);
@@ -354,7 +355,7 @@ function byggTick(nu){
 export function oppnaBox(id){ const h = hast(id); if(!h || h.fol) return; hastTick(h, Date.now()); T.box = id; T.verktyg = null; T.boxAnim = { typ: 'idle', t: 0 }; T.krubba = 0; T.hink = 0; C.scen = 'box'; C.modal = null; P.h('box_oppnad'); }
 export function stangBox(){ T.box = null; T.verktyg = null; C.scen = 'gard'; ljud('stang'); spara(); }
 function boxGeo(){
-  const ix = Math.round((C.W - 390) / 4) * 2, top = C.st + 136, bh = Math.min(300, Math.max(220, C.H - C.sb - top - 190));
+  const ix = Math.round((C.W - 390) / 4) * 2, top = C.st + 136, bh = Math.round(Math.min(520, Math.max(220, C.H - C.sb - 66 - 24 - 52 - 8 - top)) / 2) * 2;   // verktyg och knappar nedtill, nära tummen
   const hx = ix + 36, hy = top + bh - 30;   // hästens övre vänstra hörn räknas från fotlinjen
   return { ix, top, bh, hx, hy, krubba: [ix + 300, top + 96], hink: [ix + 326, top + bh - 46], karra: [ix + 6, top + bh - 50],
     godsel: [[ix + 150, top + bh - 20], [ix + 220, top + bh - 14], [ix + 90, top + bh - 12]] };
@@ -470,7 +471,7 @@ function startLopp(typ, h, klassId){
   const hojd = typ === 'tav' ? k.hojd : typ === 'helg' ? Math.min(5, Math.floor(S.niva / 2)) : Math.min(2, Math.floor(S.niva / 3));
   const ids = guide ? ['kryss', 'stang', 'blom'] : null, pool = ['kryss', 'stang', 'blom', ...(hojd >= 1 ? ['oxer', 'mur'] : []), ...(hojd >= 2 ? ['vatten'] : [])];
   const hinder = []; let x = 560;
-  for(let i = 0; i < n; i++){ const id = ids ? ids[i] : slump(pool); hinder.push({ x, id, farg: HFARG[(i + S.tot.trana) % HFARG.length], res: null, rivT: 0 }); x += 430 + Math.random() * 120 + (D.HINDER[id].lang ? 50 : 0); }
+  for(let i = 0; i < n; i++){ const id = ids ? ids[i] : slump(pool); hinder.push({ x, id, farg: HFARG[(i + S.tot.trana) % HFARG.length], res: null, rivT: 0 }); x += 360 + Math.random() * 100 + (D.HINDER[id].lang ? 50 : 0); }
   const ridhus = typ === 'tran' && byggKlar('ridhus') ? 1.1 : 1;
   const fart = 190 * (0.86 + h.stats[0] / 100 * 0.5) * (k?.fart || (typ === 'helg' ? 1.15 : 1)) * ridhus;
   const vard = snittBehov(h) >= 70 ? 1.15 : snittBehov(h) >= 40 ? 1 : 0.85;
@@ -503,7 +504,9 @@ function loppTick(dt){
   if(Lp.slut){ Lp.slut += dt; Lp.v = Math.max(40, Lp.v - 160 * dt); Lp.x += Lp.v * dt; if(Lp.slut > 1.3 && !Lp.visad){ Lp.visad = true; loppKlart(); } return; }
   const o = nastaHinder(Lp);
   // guiden: slowmotion och en hand när första hindret är i fönstret
-  if(Lp.guide && o && !Lp.hopp){ const dStar = Lp.v * Lp.J / 2, d = o.x - Lp.x; Lp.slowmo = d - dStar < Lp.bra * 0.6 && d - dStar > -Lp.bra * 0.5 ? 0.18 : 1; Lp.handNu = Lp.slowmo < 1; }
+  // (1c: i guiden står hästen still vid avsprånget tills spelaren trycker, så hindret kan aldrig rivas av sig självt)
+  if(Lp.guide && o && !Lp.hopp){ const e = o.x - Lp.x - Lp.v * Lp.J / 2; Lp.handNu = e < Lp.bra * 0.6; Lp.slowmo = !Lp.handNu ? 1 : e > 0 ? 0.18 : 0; }
+  else { Lp.handNu = false; if(!Lp.hopp) Lp.slowmo = 1; }
   const sdt = dt * Lp.slowmo; Lp.tid += sdt; Lp.fi += sdt * Lp.v / 30;
   Lp.v += (Lp.fart - Lp.v) * Math.min(1, sdt * 1.2); Lp.x += Lp.v * sdt;
   if(Lp.hopp){ Lp.hopp.t += sdt; if(Lp.hopp.t >= Lp.J){ const ob = Lp.hopp.o; Lp.hopp = null; ljud('landa');
@@ -521,7 +524,7 @@ function loppKlart(){
   h.hjartan = Math.min(100, h.hjartan + 2);
   const st = [Lp.tid <= Lp.par * 1.04 || Lp.res.riv === 0 && Lp.tid <= Lp.par * 1.12, Lp.res.riv === 0, Lp.res.perfekt >= Math.ceil(n * 0.5)];
   const okning = [0, 1, 2].map((i) => { const s = h.stats[i], plus = Math.max(1, Math.round((st[i] ? 3 : 1) * (1 - s / 115))); h.stats[i] = Math.min(100, s + plus); return plus; });
-  const res = { typ: Lp.typ, hast: h.id, stjarnor: st, okning, riv: Lp.res.riv, perfekt: Lp.res.perfekt, n, tid: Lp.tid, klass: Lp.klass };
+  const res = { loppTyp: Lp.typ, hast: h.id, stjarnor: st, okning, riv: Lp.res.riv, perfekt: Lp.res.perfekt, n, tid: Lp.tid, klass: Lp.klass };
   if(Lp.typ === 'tran'){
     const antal = st.filter(Boolean).length, m = D.TRANING.mynt[antal]; res.mynt = m; mynt(m);
     S.tot.trana++; S.nivaStat.trana++; S.dag.st.trana++;
@@ -569,7 +572,11 @@ function ritaBana(dt){
   // marken
   const mx0 = Math.floor(camX / 32);
   for(let i = 0; i <= Math.ceil(C.W / 32) + 1; i++){ const c = G.banmark(mx0 + i); bild(c, (mx0 + i) * 32 - camX, my - 16); }
-  g.fillStyle = '#c8a062'; g.fillRect(0, my - 16 + 56, C.W, C.H - my);
+  // förgrunden under banan: gräs med buskar och blommor som rullar med kameran (inga tomma ytor)
+  const fy = my - 16 + 56, gx0 = Math.floor(camX / 32);
+  for(let j = 0; fy + j * 32 < C.H; j++) for(let i = 0; i <= Math.ceil(C.W / 32) + 1; i++) bild(G.gras(gx0 + i, j), (gx0 + i) * 32 - camX, fy + j * 32);
+  for(let i = gx0 - 2; i <= gx0 + Math.ceil(C.W / 32) + 2; i++){ const r = ((i * 2654435761) >>> 0) % 7, sx = i * 32 - camX;
+    if(r === 0) bild(G.buske(i), sx, fy + 18); else if(r === 3) bild(G.blommor(i), sx + 6, fy + 30); else if(r === 5) bild(G.blommor(i + 1), sx + 10, fy + 92); }
   if(Lp.typ !== 'tran'){ const pc = G.publik(Math.floor(C.t * 4) % 2); for(let x = -((camX * 0.75) % 128) - 128; x < C.W; x += 128) bild(pc, x, my - 70); }
   // avsprångsmarkeringar och hindren
   for(const o of Lp.hinder){ const sx = o.x - camX; if(sx < -120 || sx > C.W + 120) continue;
@@ -692,8 +699,8 @@ function guideMal(){
   if(n === GS.BORSTE){ if(T.verktyg !== 'borste') return { id: /^verk_borste$/, text: L(['Her coat is muddy. Take the brush!', 'Pälsen är lerig. Ta borsten!']) };
     return { id: /^hastStor$/, text: L(['Rub the mud spots off her coat with your finger.', 'Dra med fingret över lerfläckarna på pälsen.']), drag: true }; }
   if(n === GS.HOPP && C.scen === 'box') return { id: /^trana$/, text: L(['{0} is clean and happy. Time to train! Tap Train.', '{0} är ren och glad. Dags att träna! Tryck på Träna.'], namn) };
-  if(n === GS.HOPP && C.scen === 'bana') return T.lopp?.handNu ? { id: /^hoppa$/, text: L(['Tap now to jump!', 'Tryck nu för att hoppa!']), liten: true } : null;
   if(n === GS.HOPP && C.modal?.typ === 'resultat') return { id: /^resNasta$/, text: L(['Great riding! Training makes {0} better at speed, jumping and obedience.', 'Snyggt ridet! Träningen gör {0} bättre på fart, hopp och lydnad.'], namn), liten: true };
+  if(n === GS.HOPP && C.scen === 'bana') return T.lopp?.handNu ? { id: /^hoppa$/, text: L(['Tap now to jump!', 'Tryck nu för att hoppa!']), liten: true } : null;
   if(n === GS.HOPP && C.scen === 'gard'){ guideSteg(GS.GAVA); return guideMal(); }
   if(n === GS.GAVA){ if(!gavaKlar()){ guideAvsluta(); return null; }
     if(C.scen === 'box') return { id: /^tillbaka$/, text: L(['Go back out to the farm.', 'Gå ut till gården igen.']) };
