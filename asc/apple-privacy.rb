@@ -1,4 +1,4 @@
-# App Privacy för Horse Stable: Pixel Ranch (kopierad från heroes-tycoon 2026-12-20, som kom från quillmoor-cases) i App Store Connect (inget officiellt API – går via Carls Apple
+# App Privacy för Horse Stable: Pixel Ranch (kopierad från Hospital Tycoon 2026-12-21) i App Store Connect (inget officiellt API – går via Carls Apple
 # ID-session, samma väg som imperium/app/tools/apple-privacy.rb och apple-webb.rb). Skickar ALDRIG ett lösenord: är
 # sessionen ute skriver skriptet SESSION_UTGANGEN och slutar – kör då /apple-inloggning (apple-inloggning.ps1 -Tyst).
 #   ruby asc/apple-privacy.rb [visa]     visar det som står i App Store Connect nu
@@ -7,8 +7,8 @@
 require 'spaceship'
 
 BUNDLE = 'io.eightbitcat.horsestablepixelranch'
-# Horse Stable: Pixel Ranch (1.0, 2026-12-20), allt inte kopplat till någon identitet (inga konton), ingen spårning:
-# - kompiskoden skickar ett slumpat installations-id, smeknamnet ur spelets lista och dagens fynd till
+# Horse Stable: Pixel Ranch (1.0, 2026-12-21), allt inte kopplat till någon identitet (inga konton), ingen spårning:
+# - kompiskoden skickar ett slumpat installations-id, smeknamnet ur spelets lista och dagens tävlingar till
 #   pixelranch.8bitcat.io = USER_ID + GAMEPLAY_CONTENT, appens funktion
 # - pushkoden (servernotiser) = DEVICE_ID, appens funktion
 # - stats8 (anonym statistik) = PRODUCT_INTERACTION + DEVICE_ID + OTHER_DIAGNOSTIC_DATA + PURCHASE_HISTORY, Analytics

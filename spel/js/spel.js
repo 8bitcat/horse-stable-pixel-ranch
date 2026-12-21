@@ -620,7 +620,7 @@ function ritaHud(){
   ikon('mynt', mx, y + 10 + studs); text(mtxt, mx + 36, y + 34 + studs, { storlek: 17, farg: FARG.ljus, skugga: FARG.mork });
   T.hudMynt = { x: mx + 16, y: y + 26 };
   kn('hudMynt', mx - 4, y + 6, mw + 44, 38, () => { ljud('oppna'); M.oppna('butik', { fran: 'mynt' }); });
-  knapp('meny', x + w - 104, y + 40, 96, 34, L(['☰ Menu', '☰ Meny']), () => { ljud('oppna'); M.oppna('meny'); }, { farg: 'brun', storlek: 14 });
+  knapp('meny', x + w - 104, y + 40, 96, 34, L(['Menu', 'Meny']), () => { ljud('oppna'); M.oppna('meny'); }, { farg: 'brun', storlek: 14, ikon: 'meny' });
   // målraden: nästa mål med stapel (K10)
   const gy = y + h + 4, mal = D.NIVAER[S.niva].mal.find((m) => { const [a, b] = malVarde(m); return a < b; });
   panel(x, gy, Math.round(w / 2) * 2, 34, 'gron');

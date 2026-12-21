@@ -1,6 +1,6 @@
 // Horse Stable: Pixel Ranch köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
-// heroes-tycoon/asc/asc-iap.mjs 2026-12-20. Köpen = spelets butik (spel/js/plattform.js PRODUKTER), betalplanen i KONCEPT.md
-// och grundreglerna G1–G7: ett köp ≤ $0.99 (Kaffekassan) och ett ≥ $19.99 (Hela sjukhuset), inga slumplådor. Nyckelfilen läses bara här för att signera anropen –
+// Hospital Tycoon 2026-12-21. Köpen = spelets butik (spel/js/plattform.js PRODUKTER), betalplanen i KONCEPT.md
+// och grundreglerna G1–G7: ett köp ≤ $0.99 (Morotspåsen) och ett ≥ $19.99 (Mästargården), inga slumplådor. Nyckelfilen läses bara här för att signera anropen –
 // den skrivs aldrig ut. Verktyget skickar aldrig in något (köpen följer med 1.0 i samma reviewSubmission: node asc/asc-app.mjs skicka).
 //   node asc/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
 //   node asc/asc-iap.mjs allt             skapa det som saknas: produkter, språk, pris, länder, bild, Review Notes
@@ -16,7 +16,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6850370923';   // Horse Stable: Pixel Ranch
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 1206×2622 (tools/storebilder.cjs iap)
-const REVIEW = 'Finish the short tutorial (or skip it), then tap "Shop" in the bottom bar. All six purchases are in the first tab "Offers": Whole Hospital, Golden Stethoscope, Air Ambulance, Starter Pack, Diamond Pile and Coffee Fund. Each purchase is delivered at once (coins and diamonds at the top, room themes in each room\'s Theme menu, the extra nurse in Staff, the helipad on the roof). The non-consumables come back with "Restore purchases" (in the Shop and under More). Nothing has to be bought: coins come from patients.';
+const REVIEW = 'Finish the short tutorial (or skip it), then tap "Shop" in the bottom bar. All six purchases are listed there: Master Ranch Pack, Saga the Fjord Horse, Show Wardrobe, Rider Pack, Hay Loft and Bag of Carrots. Purchase buttons are hidden during the very first session; open the game a second time to see them. Each purchase is delivered at once (coins at the top, Saga moves into a stall, wardrobe colours under Show → Dress up, extra stalls on the farm). The non-consumables come back with "Restore purchases" (in the Shop and in the Menu). Nothing has to be bought: coins come from training, shows and riding lessons.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -43,12 +43,12 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 const PFX = 'io.eightbitcat.horsestablepixelranch.';
 // { sku: PFX + '<nyckel>', typ: 'CONSUMABLE' | 'NON_CONSUMABLE', usd: 0.99, loc: { 'en-US': [namn ≤ 30, beskrivning ≤ 45], sv: [...] } }
 const PRODUKTER = [
-  { sku: PFX + 'kaffekassa', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Coffee Fund', '2,000 coins and 40 diamonds'], sv: ['Kaffekassan', '2 000 mynt och 40 diamanter'] } },
-  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Starter Pack', '800 diamonds, a nurse, a room theme'], sv: ['Startpaketet', '800 diamanter, sjuksköterska, rumstema'] } },
-  { sku: PFX + 'guldstetoskop', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Golden Stethoscope', 'Double income from every patient'], sv: ['Guldstetoskop', 'Dubbla intäkter från alla patienter'] } },
-  { sku: PFX + 'helikopter', typ: 'NON_CONSUMABLE', usd: 5.99, loc: { 'en-US': ['Air Ambulance', '24-hour till and a helipad'], sv: ['Ambulanshelikopter', 'Kassa för 24 h och helikopterplatta'] } },
-  { sku: PFX + 'diamanthog', typ: 'CONSUMABLE', usd: 9.99, loc: { 'en-US': ['Diamond Pile', '6,000 diamonds'], sv: ['Diamanthög', '6 000 diamanter'] } },
-  { sku: PFX + 'helasjukhuset', typ: 'NON_CONSUMABLE', usd: 24.99, loc: { 'en-US': ['Whole Hospital', 'Stethoscope, helicopter, themes, diamonds'], sv: ['Hela sjukhuset', 'Stetoskop, helikopter, teman, diamanter'] } },
+  { sku: PFX + 'morotspase', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Bag of Carrots', '1,500 coins and 10 extra carrots'], sv: ['Morotspåse', '1 500 mynt och 10 extra morötter'] } },
+  { sku: PFX + 'ryttarpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Rider Pack', '3,000 coins, saddle pad, extra stall'], sv: ['Ryttarpaket', '3 000 mynt, schabrak och en extra box'] } },
+  { sku: PFX + 'hoskulle', typ: 'CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Hay Loft', '5,000 coins'], sv: ['Höskulle', '5 000 mynt'] } },
+  { sku: PFX + 'saga', typ: 'NON_CONSUMABLE', usd: 3.99, loc: { 'en-US': ['Saga the Fjord Horse', 'A unique silver dun fjord horse'], sv: ['Fjordhästen Saga', 'En unik fjordhäst i silverblack'] } },
+  { sku: PFX + 'garderob', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Show Wardrobe', 'All 12 colours for tack and rider'], sv: ['Tävlingsgarderob', 'Alla 12 färger till häst och ryttare'] } },
+  { sku: PFX + 'mastargard', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ['Master Ranch Pack', 'Coins, Saga, wardrobe and two stalls'], sv: ['Mästargården', 'Mynt, Saga, garderob och två boxar'] } },
 ];
 // övriga språk: app/iap-<ASC-språk>.json { "<nyckel>": [namn, beskrivning] } (skrivs av spelsessionen med översättningarna)
 const IAPDIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'app');

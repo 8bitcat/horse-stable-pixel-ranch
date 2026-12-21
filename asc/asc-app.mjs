@@ -1,6 +1,6 @@
 // Horse Stable: Pixel Ranch i App Store Connect via App Store Connect API – kopierad från heroes-tycoon/asc/asc-app.mjs
 // 2026-12-20 (som kom från mobilfabriken) och anpassad: bara iPhone (stående skärmbilder 6,9" + 6,5", ingen iPad),
-// kategori Games → Simulation, Casual, åldersgräns 4+ (Apple ID 6850370923). Texterna läses ur app/appstore-en.md
+// kategori Games → Simulation, Family, åldersgräns 4+ (Apple ID 6850370923). Texterna läses ur app/appstore-en.md
 // (en-US, huvudspråk) och app/appstore.md (sv) – de finns inte än, så bara grunden (grund/info utan texter, pris) går nu.
 //   node asc/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
 //   node asc/asc-app.mjs grund       allt utan texter och bilder: info + push på App ID + släpps efter godkännande + pris
@@ -142,8 +142,8 @@ async function info() {
   const app = await appen(), i = await infoAv(app);
   await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
   console.log('✓ innehållsrättigheter: inget tredjepartsinnehåll');
-  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_SIMULATION'), primarySubcategoryTwo: rel('appCategories', 'GAMES_CASUAL') } } });
-  console.log('✓ kategori: Games → Simulation, Casual');
+  await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_SIMULATION'), primarySubcategoryTwo: rel('appCategories', 'GAMES_FAMILY') } } });
+  console.log('✓ kategori: Games → Simulation, Family');
   const lok = await alla(`/v1/appInfos/${i.id}/appInfoLocalizations`);
   // utan texter: bara integritets-URL:en på de språk som redan finns (namnet står kvar som det reserverades)
   if (!SPRAK['en-US']) for (const l of lok) {
@@ -163,7 +163,7 @@ async function info() {
   // En ny app har null i alla fält, så typen avgörs av listorna (samma svar som Pixelcity har, 2026-11-25).
   // Ja/nej-frågorna → false, gradfrågorna → NONE. Okända fält med värde följer typen på värdet.
   const JANEJ = ['messagingAndChat', 'gambling', 'parentalControls', 'advertising', 'healthOrWellnessTopics', 'unrestrictedWebAccess', 'lootBox', 'socialMedia', 'ageAssurance', 'userGeneratedContent', 'socialMediaAgeRestricted', 'sharedLocation', 'datingAndRelationships'];
-  // Museum Tycoon: gräva fossil, pussla skelett, besökare – inget våld, ingen skräck, inga slumplådor, ingen chatt
+  // Pixel Ranch: sköta hästar, hoppa, tävla om rosetter – inget våld, ingen skräck, inga slumplådor, ingen chatt
   // (kompiskoden är sex siffror utan text), inget konto, ingen reklam → allt NONE/false = 4+. Köp i appen anges separat.
   const MILD = {};
   const GRAD = ['sexualContentGraphicAndNudity', 'horrorOrFearThemes', 'violenceRealisticProlongedGraphicOrSadistic', 'matureOrSuggestiveThemes', 'violenceCartoonOrFantasy', 'medicalOrTreatmentInformation', 'alcoholTobaccoOrDrugUseOrReferences', 'gamblingSimulated', 'violenceRealistic', 'profanityOrCrudeHumor', 'contests', 'gunsOrOtherWeapons', 'sexualContentOrNudity'];
