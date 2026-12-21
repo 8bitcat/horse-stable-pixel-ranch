@@ -6,7 +6,7 @@ Konceptet: mysigt pixelspel om ett sjukhus (reception, patienter, rum, ambulans)
   ... <denna fil> nys torka      bara de namngivna;  --n 3  --steg 120  --fran 4 (nytt frö)  --om (gör om)
 
 Licens: Stability AI Community License — fritt kommersiellt bruk under 1 MUSD i årsintäkter; ljuden är våra.
-Låset heavy.lock tas PER LJUD (DELA-GRAFIKKORTET.md), 5 s paus mellan ljuden. hc_valj.py trimmar, väljer och kodar.
+Låset heavy.lock tas PER LJUD (DELA-GRAFIKKORTET.md), 5 s paus mellan ljuden. hs_valj.py trimmar, väljer och kodar.
 """
 import os
 import sys
@@ -25,7 +25,7 @@ from diffusers import StableAudioPipeline
 
 ROT = os.path.dirname(os.path.abspath(__file__))
 UT = os.path.join(ROT, "ut", "sfx", "raw")
-from hc_promptar import LJUD  # noqa: E402
+from hs_promptar import LJUD  # noqa: E402
 
 
 LOCK = r"D:\GamesProjects\_lock\heavy.lock"   # delat; tas PER LJUD enligt ai-ljud/DELA-GRAFIKKORTET.md
@@ -47,7 +47,7 @@ def lock():
         try:
             fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             with os.fdopen(fd, "w") as f:
-                json.dump({"pid": os.getpid(), "label": "hospital tycoon pixel clinic sfx (stable audio)", "t": time.time()}, f)
+                json.dump({"pid": os.getpid(), "label": "horse stable pixel ranch sfx (stable audio)", "t": time.time()}, f)
             return
         except (FileExistsError, PermissionError):
             info = {}
@@ -149,7 +149,7 @@ def main():
             klara = sum(all(os.path.exists(fil(x, fran + k)) for k in range(n)) for x in LJUD)
             if ko:
                 framsteg("gpu", int(ko), klart=2 + klara, totalt=2 + len(LJUD), enhet="ljud",
-                         steg=f"Stable Audio: Hospital Tycoon {nm}")
+                         steg=f"Stable Audio: Horse Stable {nm}")
         except Exception:
             pass
         logg = json.load(open(lp, encoding="utf-8")) if os.path.exists(lp) else {}

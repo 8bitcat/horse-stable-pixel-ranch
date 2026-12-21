@@ -1,8 +1,8 @@
-"""HOTEL TYCOON: PIXEL RESORT — musik med ACE-Step v1 3.5B (lokalt, Apache 2.0), instrumentalt, egna melodier.
-Kopia av dino-zoo-tycoon-1.1/tools/ljud/gen_dz_musik.py. Filen hamnar i spel/audio/music/: spel1–spel3 (sjukhusets tre slingor,
-slinga 60–90 s). Två tagningar; hc_valj.py väljer den bästa.
+"""HORSE STABLE: PIXEL RANCH — musik med ACE-Step v1 3.5B (lokalt, Apache 2.0), instrumentalt, egna melodier.
+Kopia av dino-zoo-tycoon-1.1/tools/ljud/gen_dz_musik.py. Filen hamnar i spel/audio/music/: stall, bana och tavling (gårdens tre slingor,
+slinga 60–90 s). Två tagningar; hs_valj.py väljer den bästa.
 
-  set SANTA_LAS_I_SKRIPTET=1 & python santa_kor.py venv-ace/Scripts/python.exe <denna fil> spel1 [--fro 3]
+  set SANTA_LAS_I_SKRIPTET=1 & python santa_kor.py venv-ace/Scripts/python.exe <denna fil> stall [--fro 3]
   --torr     skriv bara ut vad som skulle genereras
 En process per låt (KO.md tips 6). Låset tas per låt (santa_las.las_med_vram) och modellen laddas först när låset är vårt.
 Inga kända melodier: prompten ber om en egen melodi i en allmän stil, inga titlar eller artister.
@@ -17,20 +17,21 @@ sys.path.insert(0, AI)
 
 ROT = os.path.dirname(os.path.abspath(__file__))
 UT = os.path.join(ROT, "ut", "musik")
-BAS = ("instrumental, original melody, no vocals, video game soundtrack for a cozy pixel art hospital tycoon game, "
-       "calm cheerful lo-fi, high quality")
+BAS = ("instrumental, original melody, no vocals, video game soundtrack for a cozy pixel art horse stable game, "
+       "warm and friendly, high quality")
 LATAR = {
-    # nivå 1–4: den lilla mottagningen på hörnet, morgon i kuststaden
-    "spel1": (f"{BAS}, gentle lo-fi marimba melody, soft kalimba, warm felt piano chords, light brushed drums and a "
-              "relaxed hip hop beat, soft upright bass, sunny small town morning, friendly and calm, seamless loop, "
-              "C major, 86 bpm", 110.0, (1, 2)),
-    # nivå 5–8: vårdcentralen växer, lite mer rörelse
-    "spel2": (f"{BAS}, bouncy lo-fi marimba and vibraphone melody, plucked ukulele, soft clap beat, warm bass line, "
-              "busy but happy hospital corridor, optimistic, seamless loop, G major, 94 bpm", 110.0, (1, 2)),
-    # nivå 9–10: det stora sjukhuset vid havet, kväll
-    "spel3": (f"{BAS}, dreamy lo-fi marimba and soft glockenspiel melody, mellow electric piano, gentle shuffle "
-              "drums, warm pads, seaside hospital at sunset, proud and peaceful, seamless loop, F major, 82 bpm",
+    # stallet och gården: lugn akustisk gitarr och fiol (KONCEPT.md)
+    "stall": (f"{BAS}, gentle fingerpicked acoustic guitar melody, warm solo fiddle, soft upright bass, light shaker, "
+              "sunny green valley morning on a small horse farm, calm and cosy folk, seamless loop, G major, 84 bpm",
               110.0, (1, 2)),
+    # träningsbanan: mer tempo, galopprytm
+    "bana": (f"{BAS}, upbeat bluegrass acoustic guitar strumming, playful fiddle melody, banjo, brushed snare playing "
+             "a galloping rhythm, training a pony on a sunny jumping course, cheerful and bouncy, seamless loop, "
+             "D major, 120 bpm", 100.0, (1, 2)),
+    # tävlingen: festligt och lite spänt, men aldrig läskigt
+    "tavling": (f"{BAS}, bright festive horse show music, fiddle and acoustic guitar lead, light brass accents, "
+                "steady snare and kick galloping rhythm, a weekend show jumping competition with a happy crowd, "
+                "exciting but friendly, seamless loop, A major, 128 bpm", 100.0, (1, 2)),
 }
 
 
@@ -103,7 +104,7 @@ def main():
         if not fron:
             print("finns", nm, flush=True)
             continue
-        las_med_vram(f"hospital tycoon pixel clinic musik {nm} (ACE-Step)", float(os.environ.get("SANTA_MUSIK_VRAM", "7.0")))
+        las_med_vram(f"horse stable pixel ranch musik {nm} (ACE-Step)", float(os.environ.get("SANTA_MUSIK_VRAM", "7.0")))
         pipe = None
         t0 = time.time()
         try:

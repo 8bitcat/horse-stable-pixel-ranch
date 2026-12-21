@@ -1,6 +1,6 @@
 #!/bin/bash
 # Horse Stable: Pixel Ranch: musik -> ljud på grafikkortet, en sak åt gången. Kopia av dino-zoo-tycoon-1.1/tools/ljud/dz_kedja.sh.
-# Startas av jobbsystemet (hc_start.cmd): jobb.mjs kor gpu:<nr> --utan-heavy -- bash hc_kedja.sh
+# Startas av jobbsystemet (hs_start.cmd): jobb.mjs kor gpu:<nr> --utan-heavy -- bash hs_kedja.sh
 # kor väntar på turen i KO.md; varje steg körs genom ai-ljud/santa_kor.py (minnesvakt + stoppvakt) och skripten tar
 # heavy.lock per låt/ljud själva. Färdiga filer hoppas över, så kedjan kan startas om.
 # Vakt (appstore.md, Carl 13 dec): var 5:e minut skrivs en rad i ut/vakt.log om jobbet rör sig (loggen, grafikkortet).
@@ -13,7 +13,7 @@ cd $AI
 export SANTA_LAS_I_SKRIPTET=1 PYTHONIOENCODING=utf-8 SANTA_MAX_GB=${SANTA_MAX_GB:-8} SANTA_MUSIK_VRAM=${SANTA_MUSIK_VRAM:-6.0}   # skrivbordet tar ~5,7 GB; Windows lånar RAM vid behov
 mkdir -p $MT/ut
 export MT_KO_NR=${MT_KO_NR:-${JOBB_KO_NR:-}}
-TOT=14   # 1 låt + 13 ljud
+TOT=4   # 3 låtar + ljuden
 framsteg() { [ -n "$MT_KO_NR" ] && venv/Scripts/python.exe /d/GamesProjects/_lock/framsteg.py gpu "$MT_KO_NR" "$1" $TOT ljud "$2" >/dev/null 2>&1; true; }
 
 STEGLOGG=$MT/ut/vakt-steg
@@ -47,22 +47,22 @@ steg() {   # steg <logg> <venv-python> <skript> [args]
 }
 
 N=0
-for LAT in spel1 spel2 spel3; do   # en process per låt (KO.md tips 6); ett dödat försök körs om
-  framsteg $N "ACE-Step: Hospital Tycoon musik $LAT"
+for LAT in stall bana tavling; do   # en process per låt (KO.md tips 6); ett dödat försök körs om
+  framsteg $N "ACE-Step: Horse Stable musik $LAT"
   OK=""
   for FORSOK in 1 2 3 4; do
-    steg $MT/ut/musik-$LAT-$FORSOK.log venv-ace/Scripts/python.exe $MT/gen_hc_musik.py $LAT && { OK=1; break; }
+    steg $MT/ut/musik-$LAT-$FORSOK.log venv-ace/Scripts/python.exe $MT/gen_hs_musik.py $LAT && { OK=1; break; }
     sleep 10
   done
   [ -n "$OK" ] || { echo "MUSIK $LAT MISSLYCKADES, se $MT/ut/musik-$LAT-*.log"; exit 1; }
   N=$((N + 1))
 done
-framsteg 1 "Stable Audio: Hospital Tycoon ljud (16 st)"
+framsteg 3 "Stable Audio: Horse Stable ljud (25 st)"
 OK=""
 for FORSOK in 1 2 3; do
-  steg $MT/ut/sfx-$FORSOK.log venv/Scripts/python.exe $MT/gen_hc_sfx.py && { OK=1; break; }
+  steg $MT/ut/sfx-$FORSOK.log venv/Scripts/python.exe $MT/gen_hs_sfx.py && { OK=1; break; }
   sleep 10
 done
 [ -n "$OK" ] || { echo "LJUD MISSLYCKADES, se $MT/ut/sfx-*.log"; exit 1; }
-framsteg $TOT "Hospital Tycoon: GPU-delen klar"
+framsteg $TOT "Horse Stable: GPU-delen klar"
 echo "$(date +%H:%M:%S) GPU-DELEN KLAR"
