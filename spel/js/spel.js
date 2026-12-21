@@ -829,8 +829,11 @@ window.addEventListener('keydown', (e) => { if(e.code === 'Space' && C.scen === 
 // ---------- erbjudandet (K23) ----------
 function kollaErbjudande(){
   if(S.kop.ryttarpaket || S.kop.mastargard || S.startpaket.visad || S.sessioner < 3 || !S.guide.klar || S.rosetter.tot < 1) return;
-  S.startpaket.visad = Date.now(); P.h('erbjudande_visat', { kop: 'ryttarpaket' }); ko('erbjudande'); spara();
+  S.startpaket.visad = Date.now(); ko('erbjudande'); spara();   // p1: erbjudande_visat skickas när rutan syns, inte här
 }
+// p6: Ryttarpaketet kan visas på resultatskärmen efter en vinst: från pass 3, efter första rosetten, och bara medan erbjudandet gäller
+export const erbjudandeKan = () => !S.kop.ryttarpaket && !S.kop.mastargard && S.guide.klar && S.sessioner >= 3 && S.rosetter.tot >= 1 && (!S.startpaket.visad || startpaketAktivt());
+export function erbjudandeStart(){ if(!S.startpaket.visad){ S.startpaket.visad = Date.now(); spara(); } }
 
 // ---------- köpen ----------
 function geBox(){ if(S.boxar < D.BOXAR_MAX){ S.boxar++; for(const h of S.hastar) if(!h.fol && h.box < 0){ h.box = ledigBox(); break; } return true; } mynt(2000, 'kop'); return false; }
@@ -880,7 +883,7 @@ S.sessioner++; dagen();
 P.startaStats(befintlig);
 M.init({ spara, flyg, fest, mynt, betala, byggStart, boxStart, nyHast, ledigBox, folPals, oppnaBox, forsokLopp, tillbakaFranLopp, avbrytLopp, valjTrana,
   malVarde, malText, malKlara, nivaKlar, nastaNiva, gardNamn, uppdragVarde, guideStart, guideHoppa, startpaketAktivt, kanRida, byggKlar, boxTak, stjarnor,
-  snittBehov, vuxna, hast, arHelg, helgKlar, dagStr, morotKvar, ko, tips, hamtaLektion, lektionKassa });
+  snittBehov, vuxna, hast, arHelg, helgKlar, dagStr, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart });
 P.startaButik(() => {});
 P.startaNotiser({ lage: () => { const f = S.hastar.filter((h) => h.fol).sort((a, b) => a.vuxen - b.vuxen)[0];
   return { hast: S.hastar[0]?.namn, fol: f ? { namn: f.namn, t: f.vuxen } : null, kassaFull: lektionNiva() ? S.lektion.t + D.LEKTION.maxTim * 3600e3 : null }; },

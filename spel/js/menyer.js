@@ -218,7 +218,9 @@ const TYPER = {
     if(!tran && m.nyFarg) extra.push({ r: radbryt(L(['New colour unlocked: {0}', 'Ny färg upplåst: {0}'], L(D.FARGER[m.nyFarg].namn)), iw, 13), ok: false });
     if(!tran) for(const mal of m.malKlar || []) extra.push({ r: radbryt(L(['Level goal done: {0}', 'Nivåmål klart: {0}'], F.malText(mal)), iw - 26, 13), ok: true });
     const extraH = extra.reduce((a, e) => a + e.r.length * 17 + 5, 0);
-    const hh = tran ? 380 : 470 + Math.max(0, extraH - 24);
+    // p6: efter en vinst visas Ryttarpaketet direkt i rutan (från pass 3, efter första rosetten), så att även den som trycker «Rid igen» ser det
+    if(m.erbj == null) m.erbj = !tran && !!m.rosett && F.erbjudandeKan();
+    const hh = tran ? 380 : 470 + Math.max(0, extraH - 24) + (m.erbj ? 76 : 0);
     ruta(tran ? L(['Training done!', 'Träningen klar!']) : m.rosett ? L(['Place {0}!', 'Plats {0}!'], m.plac) : L(['Place {0}', 'Plats {0}'], m.plac), tran ? 'trana' : 'tavla', (x, y, w) => {
       const dt = C.t - (m.t0 || C.t);
       if(tran){
@@ -247,7 +249,11 @@ const TYPER = {
         raknare(m, x + w / 2 - 50, ly + 160);
         let ry = ly + 208;
         for(const e of extra){ if(e.ok) bild(G.mini('ok'), x + 2, ry - 15); e.r.forEach((t, i) => text(t, e.ok ? x + 26 : x + w / 2, ry + i * 17, { just: e.ok ? 'left' : 'center', storlek: 13, farg: FARG.gron })); ry += e.r.length * 17 + 5; }
-        const by = Math.max(ly + 224, ry - 2);
+        let by = Math.max(ly + 224, ry - 2);
+        if(m.erbj){ const k = 'ryttarpaket', d = D.KOP[k], kvar = (S().startpaket.visad + 72 * 3600e3 - Date.now()) / 1000;
+          if(!m.erbjVisat){ m.erbjVisat = true; F.erbjudandeStart(); P.h('erbjudande_visat', { kop: k, fran: 'resultat' }); }
+          if(S().kop[k]) m.erbj = false;
+          else { rad(x, by, w, 68, 'kop_' + k, L(d.namn), L(['Only for {0}', 'Bara i {0}'], tid(Math.max(0, kvar))), P.prisText(k), () => kopa(k, 'resultat'), { id: 'resErbj', farg: 'gul', markerad: true }); by += 76; } }
         const k = D.KLASSER.find((q) => q.id === m.klass), nasta = k && m.plac === 1 ? D.KLASSER[D.KLASSER.indexOf(k) + 1] : null;
         const nastaOk = nasta && nasta.niva <= S().niva && !F.kanRida(h), igen = !F.kanRida(h) && m.loppTyp !== 'helg';
         const rid = () => { if(nastaOk){ C.modal = null; F.forsokLopp('tav', h.id, nasta.id); } else if(igen){ C.modal = null; F.forsokLopp('tav', h.id, m.klass); } else { F.tillbakaFranLopp(); F.oppnaBox(h.id); } };
