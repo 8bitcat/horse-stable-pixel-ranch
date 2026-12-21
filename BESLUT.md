@@ -45,3 +45,5 @@ Provkört i Playwright vid 390×844 (sv, en, de) och 430×932 (fi), som ny spela
 - **K24** Butiken visar erbjudandet överst. Alla köp och Återställ köp syns utan att man rullar, vid 390×844.
 - **K25** Prickar på Gåva, Uppdrag, Pälsbok, Bygg, Tävla (helgcupen) och Butik. **K26** Notisfrågan är spelets egen ruta efter guiden. **K27** Varje App Store-bild har en rubrik på bildens språk, och bild 1 visar gården med stallet och hästar i hagen.
 - **Tre regler:** statistik (stats8), betygsfrågan (Apples ruta i glada ögonblick: rosett, tre stjärnor, ny nivå, vuxet föl; tidigast efter 3 glada ögonblick eller 3 speldagar och högst var 120:e dag) och Fler spel (flerspel8 i Menyn) finns.
+| 2026-12-21 | Namnet under ikonen är «Horse Stable», startskärmen är gräsgrön (#7fae4e) | Hela namnet kapas på hemskärmen |
+| 2026-12-21 | app/ios (Capacitor-projektet) kopierades från Hospital: bundle-id, ikon, startbild och push-servern bytta | bygg.sh behöver entitlements (push) och Assets.xcassets |

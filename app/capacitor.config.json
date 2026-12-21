@@ -2,13 +2,13 @@
   "appId": "io.eightbitcat.horsestablepixelranch",
   "appName": "Horse Stable",
   "webDir": "www",
-  "backgroundColor": "#1c2240",
+  "backgroundColor": "#7fae4e",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#1c2240"
+    "backgroundColor": "#7fae4e"
   },
   "plugins": {
     "CapacitorUpdater": {
