@@ -350,4 +350,5 @@ export default {
   "No more carrots today": "Bugünlük havuç bitti",
   "Three new ones come tomorrow.": "Yarın üç yenisi gelir.",
   "Back to {0}": "Geri dön: {0}",
+  "Goals for the next level:": "Sonraki seviyenin hedefleri:",
 };

@@ -350,4 +350,5 @@ export default {
   "No more carrots today": "Plus de carottes aujourd'hui",
   "Three new ones come tomorrow.": "Trois nouvelles arrivent demain.",
   "Back to {0}": "Retour vers {0}",
+  "Goals for the next level:": "Objectifs pour le niveau suivant :",
 };

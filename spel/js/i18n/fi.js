@@ -350,4 +350,5 @@ export default {
   "No more carrots today": "Ei enää porkkanoita tänään",
   "Three new ones come tomorrow.": "Huomenna tulee kolme uutta.",
   "Back to {0}": "Takaisin: {0}",
+  "Goals for the next level:": "Seuraavan tason tavoitteet:",
 };

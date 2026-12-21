@@ -350,4 +350,5 @@ export default {
   "No more carrots today": "Ikke flere gulrøtter i dag",
   "Three new ones come tomorrow.": "Tre nye kommer i morgen.",
   "Back to {0}": "Tilbake til {0}",
+  "Goals for the next level:": "Mål til neste nivå:",
 };

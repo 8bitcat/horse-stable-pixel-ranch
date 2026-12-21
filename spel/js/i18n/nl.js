@@ -350,4 +350,5 @@ export default {
   "No more carrots today": "Vandaag geen wortels meer",
   "Three new ones come tomorrow.": "Morgen komen er drie nieuwe.",
   "Back to {0}": "Terug naar {0}",
+  "Goals for the next level:": "Doelen voor het volgende niveau:",
 };

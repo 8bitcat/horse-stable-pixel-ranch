@@ -437,11 +437,18 @@ const TYPER = {
     const s = S(), i = s.niva;
     const nya = [...D.BYGGORDNING.filter((b) => D.BYGG[b].niva === i).map((b) => ['bygg', L(D.BYGG[b].namn)]), ...D.RASORDNING.filter((r) => D.RASER[r].niva === i).map((r) => ['hastar', L(D.RASER[r].namn)]), ...D.KLASSER.filter((k) => k.niva === i).map((k) => ['tavla', L(k.namn)])];
     const tak = F.boxTak(); if(tak > [3, 4, 4, 5, 5, 6, 6, 7, 8, 8][i - 1]) nya.push(['box', L(['Stall {0}', 'Box {0}'], tak)]);
+    // m9: under det nya visas de tre målen för nästa nivå, så att spelaren vet vad som väntar
+    const iw = Math.min(C.W - 28, 362) - 32, mal = i < D.NIVAER.length - 1 ? D.NIVAER[i].mal || [] : [];
+    const malR = mal.map((mm) => radbryt(F.malText(mm), iw - 26, 14)), nyaH = nya.length ? Math.ceil(Math.min(6, nya.length) / 2) * 40 + 12 : 60;
+    const malH = mal.length ? 28 + malR.reduce((a, r) => a + r.length * 17 + 6, 0) : 0;
     ruta(L(['Level {0}!', 'Nivå {0}!'], i + 1), 'stjarna', (x, y, w) => { text(F.gardNamn(), x, y + 14, { storlek: 18, farg: FARG.gron, max: w });
       if(!nya.length) stycke(L(['You have built the finest ranch in the valley! Keep winning rosettes and fill the coat book.', 'Du har byggt den finaste gården i dalen! Fortsätt vinna rosetter och fyll pälsboken.']), x, y + 44, w, { storlek: 14, rad: 18 });
       else stycke(L(['New on the farm:', 'Nytt på gården:']), x, y + 44, w, { storlek: 14 });
       nya.slice(0, 6).forEach(([ik, t], j) => { ikon(ik, x + (j % 2) * (w / 2), y + 56 + Math.floor(j / 2) * 40); text(t, x + (j % 2) * (w / 2) + 38, y + 80 + Math.floor(j / 2) * 40, { storlek: 13, max: w / 2 - 40 }); });
-      knapp('nyNivaOk', x, y + 186, w, 46, L(['Let\'s go!', 'Kör!']), () => { C.modal = null; if(nya.some(([ik]) => ik === 'bygg')) oppna('bygg'); }, { farg: 'gul', ikon: 'bygg' }); }, 300);
+      let yy = y + 56 + nyaH;
+      if(mal.length){ text(L(['Goals for the next level:', 'Målen till nästa nivå:']), x, yy + 4, { storlek: 14, farg: FARG.gron, max: w }); yy += 20;
+        malR.forEach((r) => { bild(G.mini('stjarna'), x + 2, yy - 1); r.forEach((t, k) => text(t, x + 26, yy + 14 + k * 17, { storlek: 14, max: w - 26 })); yy += r.length * 17 + 6; }); yy += 8; }
+      knapp('nyNivaOk', x, yy, w, 46, L(['Let\'s go!', 'Kör!']), () => { C.modal = null; if(nya.some(([ik]) => ik === 'bygg')) oppna('bygg'); }, { farg: 'gul', ikon: 'bygg' }); }, 58 + 56 + nyaH + malH + 46 + 18);
   },
   // ---------- dagens gåva (förlåtande svit) ----------
   gava(){

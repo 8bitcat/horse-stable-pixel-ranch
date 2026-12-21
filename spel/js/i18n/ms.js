@@ -350,4 +350,5 @@ export default {
   "No more carrots today": "Tiada lagi lobak merah hari ini",
   "Three new ones come tomorrow.": "Tiga yang baru datang esok.",
   "Back to {0}": "Kembali ke {0}",
+  "Goals for the next level:": "Matlamat untuk tahap seterusnya:",
 };
