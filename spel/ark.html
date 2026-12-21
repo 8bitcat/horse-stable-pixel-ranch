@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Horse Stable: Pixel Ranch – granskningsark</title>
+<style>
+  body{margin:0;background:#4c8a36;font:12px/1.3 system-ui,sans-serif;color:#fff8ec}
+  section{padding:8px 10px 14px;border-bottom:2px solid #386c2e;background:#67a63e}
+  section.mork{background:#4c8a36}
+  section.sand{background:#e2c27e;color:#56321e}
+  h2{margin:0 0 6px;font-size:13px;background:#7c4a2a;color:#fff8ec;display:inline-block;padding:2px 8px;border-radius:3px}
+  .rad{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 10px;margin:4px 0}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px}
+  canvas{image-rendering:pixelated;display:block}
+  .et{width:74px;font-size:11px;align-self:center}
+</style></head><body>
+<script src="js/kit.js"></script>
+<script type="module">
+// Granskningsarket: varje funktion i js/grafik.js ritad ×2 (1 bildpunkt = 2×2 CSS-px) på grön bakgrund.
+// node tools/ark.cjs tar bilderna spel/bilder/ark.png och ark-<n>.png.
+import * as G from './js/grafik.js';
+import { PALS, RASER, RASORDNING, HINDER, BYGGORDNING, FARGER, FARGORDNING } from './js/data.js';
+let S = null, R = null;
+const sek = (t, kl) => { S = document.createElement('section'); if(kl) S.className = kl; const h = document.createElement('h2'); h.textContent = t; S.appendChild(h); document.body.appendChild(S); R = null; };
+const rad = t => { R = document.createElement('div'); R.className = 'rad'; if(t != null){ const e = document.createElement('div'); e.className = 'et'; e.textContent = t; R.appendChild(e); } S.appendChild(R); };
+const vis = (c, t, k = 2) => { if(!R) rad(); const d = document.createElement('div'); d.className = 'cell'; const u = document.createElement('canvas'); u.width = c.width * k; u.height = c.height * k; u.style.width = u.width + 'px'; u.style.height = u.height + 'px';
+  const g = u.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, u.width, u.height); d.appendChild(u); if(t){ const e = document.createElement('div'); e.textContent = t; d.appendChild(e); } R.appendChild(d); return u; };
+// flera bilder ovanpå varandra i en duk (b×h bildpunkter): lager = [[canvas, x, y], …]
+const duk = (b, h, lager, t) => { const c = document.createElement('canvas'); c.width = b; c.height = h; const g = c.getContext('2d'); for(const [im, x, y] of lager) g.drawImage(im, x, y); return vis(c, t); };
+const hx = id => FARGER[id].hex, ALLA = [...Object.keys(PALS)];
+
+// ---------- 1 hästarna: alla pälsar × raser ----------
+sek('1 · G.hast – alla pälsfärger × raser (idle 0) och föl');
+for(const ras of RASORDNING){ rad(ras); for(const pals of ALLA) vis(G.hast({ ras, pals, anim: 'idle', fi: 0 }), pals); }
+rad('föl'); for(const pals of ALLA) vis(G.hast({ ras: 'ponny', pals, fol: true, anim: 'idle', fi: 0 }), pals);
+
+sek('2 · G.hast – animationerna');
+const AN = [['idle', 4], ['walk', 4], ['graze', 2], ['happy', 4], ['trot', 4]];
+for(const [ras, pals, x] of [['ponny', 'fux', {}], ['fjord', 'black', {}], ['arab', 'skimmel', { schabrak: hx('bla'), sadel: true, lindor: hx('bla') }], ['kallblod', 'brun', { flator: hx('rod') }], ['varmblod', 'svart', { schabrak: hx('rod'), lindor: hx('vit'), flator: hx('gul') }], ['ponny', 'palomino', { fol: true }]]){
+  rad(x.fol ? 'föl' : ras); for(const [a, n] of AN) for(let fi = 0; fi < n; fi++) vis(G.hast({ ras, pals, anim: a, fi, ...x }), a + ' ' + fi); }
+
+sek('3 · G.ryttareHast – galopp 0–5, hopp 0–2, skritt 0–3, glad 0–3');
+const RA = [['galopp', 6], ['hopp', 3], ['skritt', 4], ['glad', 4]];
+for(const [ras, pals, x] of [['ponny', 'fux', { hjalm: hx('rod'), schabrak: hx('rod') }], ['fjord', 'saga', { hjalm: hx('lila'), schabrak: hx('lila'), lindor: hx('lila') }], ['arab', 'skimmel', { hjalm: hx('bla'), schabrak: hx('bla'), lindor: hx('bla'), flator: hx('bla') }], ['kallblod', 'rodskimmel', { hjalm: hx('gron') }], ['varmblod', 'brun', { hjalm: hx('svart'), schabrak: hx('vit'), lindor: hx('vit'), flator: hx('guld') }], ['varmblod', 'tigrerad', { schabrak: hx('turkos') }]]){
+  rad(ras + ' ' + pals); for(const [a, n] of RA) for(let fi = 0; fi < n; fi++) duk(48, 46, [[G.skuggaHast(30), 9, 41], [G.ryttareHast({ ras, pals, anim: a, fi, ryttare: true, sadel: true, ...x }), 0, 0]], a + ' ' + fi); }
+
+sek('4 · G.hastStor – närbilden (88×64), alla pälsar och raser, animationer, smuts och glans', 'sand');
+rad('pälsar'); ALLA.forEach((pals, i) => vis(G.hastStor({ ras: RASORDNING[i % 5], pals, anim: 'idle', fi: 0 }), RASORDNING[i % 5] + ' ' + pals));
+rad('föl'); for(const pals of ['fux', 'skack', 'isabell']) vis(G.hastStor({ ras: 'ponny', pals, fol: true, anim: 'idle', fi: 0 }), 'föl ' + pals);
+for(const [a, n] of [['idle', 4], ['ater', 4], ['tugg', 4], ['glad', 4]]){ rad(a); for(let fi = 0; fi < n; fi++) vis(G.hastStor({ ras: a === 'ater' ? 'ponny' : a === 'tugg' ? 'kallblod' : 'varmblod', pals: a === 'idle' ? 'fux' : a === 'ater' ? 'palomino' : a === 'tugg' ? 'brun' : 'skimmel', anim: a, fi, flator: a === 'glad' ? hx('rosa') : null, schabrak: a === 'glad' ? hx('rosa') : null, sadel: a === 'glad' }), a + ' ' + fi); }
+rad('smuts/glans');
+{ const m = (o, t) => { const u = vis(G.hastStor(o), t), g = u.getContext('2d'); g.fillStyle = '#e8604c'; for(const [x, y] of G.STOR.smuts) g.fillRect(x * 2, y * 2, 2, 2); g.fillStyle = '#3d6cb8'; g.fillRect(G.STOR.mun[0] * 2, G.STOR.mun[1] * 2, 4, 4); g.strokeStyle = '#3d6cb8'; const k = G.STOR.kropp; g.strokeRect(k[0] * 2 + .5, k[1] * 2 + .5, (k[2] - k[0]) * 2, (k[3] - k[1]) * 2); };
+  vis(G.hastStor({ ras: 'arab', pals: 'skimmel', anim: 'idle', fi: 0, smuts: [1, 1, 1, 1, 1, 1, 1, 1] }), 'smuts alla'); vis(G.hastStor({ ras: 'ponny', pals: 'palomino', anim: 'idle', fi: 0, smuts: [1, 0, 1, 0, 1, 0, 1, 0] }), 'ponny smuts 4');
+  vis(G.hastStor({ ras: 'varmblod', pals: 'svart', anim: 'idle', fi: 0, glans: 1 }), 'glans 1'); vis(G.hastStor({ ras: 'kallblod', pals: 'fux', anim: 'idle', fi: 0, glans: 0.5 }), 'glans 0.5');
+  m({ ras: 'arab', pals: 'fux', anim: 'idle', fi: 0 }, 'G.STOR arab'); m({ ras: 'ponny', pals: 'brun', anim: 'idle', fi: 0 }, 'G.STOR ponny'); m({ ras: 'kallblod', pals: 'svart', anim: 'idle', fi: 0 }, 'G.STOR kallblod'); }
+
+sek('5 · G.hastHuvud (22×22) och G.portratt (24×24)');
+for(const ras of RASORDNING){ rad(ras); for(const pals of ALLA) vis(G.hastHuvud({ ras, pals, anim: 'idle', fi: 0 }), pals); }
+rad('föl'); for(const pals of ALLA) vis(G.hastHuvud({ ras: 'ponny', pals, fol: true, anim: 'idle', fi: 0 }), pals);
+rad('anim'); for(let fi = 0; fi < 4; fi++) vis(G.hastHuvud({ ras: 'ponny', pals: 'fux', anim: 'idle', fi }), 'idle ' + fi); for(let fi = 0; fi < 2; fi++) vis(G.hastHuvud({ ras: 'arab', pals: 'brun', anim: 'gnagg', fi }), 'gnagg ' + fi); vis(G.hastHuvud({ ras: 'fjord', pals: 'black', anim: 'sover', fi: 0 }), 'sover'); vis(G.hastHuvud({ ras: 'varmblod', pals: 'skimmel', anim: 'idle', fi: 0, flator: hx('rod') }), 'flätor');
+rad('porträtt'); for(const pals of ALLA) vis(G.portratt({ ras: pals === 'black' || pals === 'saga' ? 'fjord' : 'ponny', pals }), pals); vis(G.portratt({ ras: 'arab', pals: 'skimmel' }), 'arab'); vis(G.portratt({ ras: 'kallblod', pals: 'brun' }), 'kallblod'); vis(G.portratt({ ras: 'ponny', pals: 'fux', fol: true }), 'föl'); vis(G.portratt({ ras: 'ponny', pals: 'fux', okand: true }), 'okänd');
+
+
+// ---------- gården ----------
+const gron = (b, h) => { const c = document.createElement('canvas'); c.width = b; c.height = h; const g = c.getContext('2d'); for(let y = 0; y < h; y += 16) for(let x = 0; x < b; x += 16) g.drawImage(G.gras(x >> 4, y >> 4), x, y); return c; };
+sek('6 · Marken: G.gras, G.grus (alla grannmasker), G.sand, G.banmark');
+rad('gräs 6×3'); vis(gron(96, 48));
+rad('grus'); { const c = document.createElement('canvas'); c.width = 16 * 7; c.height = 16 * 5; const g = c.getContext('2d'); g.drawImage(gron(112, 80), 0, 0); const K = ['.......', '.###.#.', '.#.###.', '.###.#.', '.......'], ar = (x, y) => K[y] && K[y][x] === '#';
+  for(let y = 0; y < 5; y++) for(let x = 0; x < 7; x++) if(ar(x, y)) g.drawImage(G.grus(x, y, (ar(x, y - 1) ? 1 : 0) | (ar(x + 1, y) ? 2 : 0) | (ar(x, y + 1) ? 4 : 0) | (ar(x - 1, y) ? 8 : 0)), x * 16, y * 16); vis(c, 'grus i gräs'); }
+for(let k = 0; k < 16; k++) vis(G.grus(k, 0, k), 'k=' + k);
+rad('sand'); { const c = document.createElement('canvas'); c.width = 96; c.height = 32; const g = c.getContext('2d'); for(let y = 0; y < 2; y++) for(let x = 0; x < 6; x++) g.drawImage(G.sand(x, y), x * 16, y * 16); vis(c, 'sand 6×2'); }
+{ const c = document.createElement('canvas'); c.width = 96; c.height = 28; const g = c.getContext('2d'); for(let x = 0; x < 6; x++) g.drawImage(G.banmark(x), x * 16, 0); vis(c, 'banmark 0–5'); }
+
+sek('7 · G.stall (nivå 0, 3, 5, 9) med G.boxDorr, G.namnskylt, G.hastHuvud och G.godselHog');
+const stallBild = (kol, niva) => { const st = G.stall(kol, niva), L = [[st, 0, 0]], lag = ['oppen', 'stangd', 'tom', 'las', 'oppen', 'oppen', 'oppen', 'oppen'], hs = [['ponny', 'fux'], 0, 0, 0, ['arab', 'skimmel'], ['fjord', 'black'], ['kallblod', 'brun'], ['varmblod', 'svart']];
+  for(let i = 0; i < kol; i++){ const x = 12 + i * 40, d = G.boxDorr(lag[i]); if(hs[i]) L.push([G.hastHuvud({ ras: hs[i][0], pals: hs[i][1], anim: i === 5 ? 'sover' : 'idle', fi: 0 }), x + 4, 44 + 16 - 20]); L.push([d, x, 74 - d.height]); L.push([G.namnskylt(['#c23e3a', '#3d6cb8', null, '#7c7c7c', '#4c8a36', '#d8a030', '#7a4ca8', '#e87aa0'][i]), x + 6, 34]); if(i === 0) L.push([G.godselHog(2), x + 20, 76]); }
+  const c = document.createElement('canvas'); c.width = st.width; c.height = 84; const g = c.getContext('2d'); g.drawImage(gron(st.width, 96), 0, 0); for(const [im, x, y] of L) g.drawImage(im, x, y); return c; };
+rad(); vis(stallBild(2, 0), '2 boxar nivå 0'); vis(stallBild(4, 3), '4 boxar nivå 3');
+rad(); vis(stallBild(5, 5), '5 boxar nivå 5'); rad(); vis(stallBild(8, 9), '8 boxar nivå 9');
+rad('dörrar'); for(const l of ['stangd', 'oppen', 'tom', 'las']) vis(G.boxDorr(l), l); for(const f of ['#c23e3a', '#3d6cb8', '#4c8a36', null]) vis(G.namnskylt(f), 'skylt'); for(let v = 0; v < 3; v++) vis(G.godselHog(v), 'gödselhög ' + v);
+
+sek('8 · Hagen och gården: G.hage + G.hageFram med hästar, vattenkar, höbal, träd, buske, blommor, banaMini, hästskoskylt');
+rad(); { const b = 144, h = 96, L = [[gron(b, h + 8), 0, 0], [G.hage(b, h), 0, 0], [G.vattenkar(), 14, 22], [G.hobal(0), 110, 20], [G.hobal(1), 92, 24], [G.hast({ ras: 'ponny', pals: 'skack', anim: 'graze', fi: 0 }), 30, 36], [G.hast({ ras: 'arab', pals: 'brun', anim: 'walk', fi: 1 }), 80, 44], [G.hast({ ras: 'ponny', pals: 'fux', fol: true, anim: 'trot', fi: 1 }), 58, 60], [G.hageFram(b), 0, h - 12]]; duk(b, h + 8, L, 'hage 144×96'); }
+duk(120, 64, [[gron(120, 64), 0, 0], [G.banaMini(), 4, 4]], 'banaMini');
+rad(); for(let v = 0; v < 3; v++) vis(G.trad(v), 'träd ' + v); for(let v = 0; v < 3; v++) vis(G.buske(v), 'buske ' + v); for(let v = 0; v < 3; v++) vis(G.blommor(v), 'blommor ' + v); vis(G.vattenkar(), 'vattenkar'); vis(G.hobal(0), 'höbal 0'); vis(G.hobal(1), 'höbal 1'); vis(G.hastskoSkylt(), 'hästskoskylt'); vis(G.hage(64, 48), 'hage 64×48'); vis(G.hageFram(64), 'hageFram 64');
+
+sek('9 · G.byggnad (alla, fi 0–3 för bassäng och arena), G.byggplats, G.tomt');
+rad(); for(const id of BYGGORDNING) vis(G.byggnad(id, 0), id + ' ' + G.BYGGSTORLEK[id].join('×'));
+rad('fi'); for(let fi = 1; fi < 4; fi++) vis(G.byggnad('bassang', fi), 'bassäng ' + fi); for(let fi = 1; fi < 3; fi++) vis(G.byggnad('arena', fi), 'arena ' + fi);
+rad('bygge'); for(let fi = 0; fi < 4; fi++) vis(G.byggplats(64, 56, fi), 'byggplats 64×56 ' + fi); vis(G.byggplats(96, 60, 1), '96×60'); vis(G.tomt(64, 56, false), 'tomt'); vis(G.tomt(64, 56, true), 'tomt låst'); vis(G.tomt(96, 48, false), 'tomt 96×48');
+
+sek('10 · Skötseln: G.boxInne med G.hastStor, krubba, hink, gödsel, skottkärra, verktyg, glans, smutsfläck');
+rad(); duk(195, 150, [[G.boxInne(195, 150), 0, 0], [G.krubba(true), 160, 52], [G.hastStor({ ras: 'arab', pals: 'fux', anim: 'ater', fi: 1 }), 62, 58], [G.hink(true), 20, 108], [G.godsel(2), 70, 130], [G.godsel(0), 120, 136], [G.skottkarra(2), 10, 126], [G.glans(2), 96, 80], [G.glans(1), 112, 92]], 'boxen 195×150');
+duk(195, 150, [[G.boxInne(195, 150), 0, 0], [G.krubba(false), 160, 52], [G.hastStor({ ras: 'ponny', pals: 'skimmel', anim: 'idle', fi: 0, smuts: [1, 1, 1, 0, 1, 1, 0, 1] }), 62, 58], [G.hink(false), 20, 108], [G.smutsFlack(0), 150, 120], [G.verktyg('borste'), 110, 70]], 'ponny, smutsig');
+rad(); vis(G.krubba(true), 'krubba fylld'); vis(G.krubba(false), 'krubba tom'); vis(G.hink(true), 'hink fylld'); vis(G.hink(false), 'hink tom'); for(let v = 0; v < 3; v++) vis(G.godsel(v), 'gödsel ' + v); for(let n = 0; n < 4; n++) vis(G.skottkarra(n), 'skottkärra ' + n);
+for(const id of ['ho', 'morot', 'vatten', 'borste', 'grep']) vis(G.verktyg(id), id); for(let fi = 0; fi < 4; fi++) vis(G.glans(fi), 'glans ' + fi); for(let v = 0; v < 3; v++) vis(G.smutsFlack(v), 'smuts ' + v);
+
+sek('11 · Hinderbanan: himmel, bakgrund (lager 0–2), banmark, hinder, ryttare, mål, publik');
+const scen = (tema, hojd, anim, fi) => { const b = 256, h = 160, c = document.createElement('canvas'); c.width = b; c.height = h; const g = c.getContext('2d'); g.drawImage(G.himmel(tema), 0, 0, b, h);
+  g.drawImage(G.bakgrund(0, tema), 0, 36); g.drawImage(G.bakgrund(1, tema), 0, 52); g.drawImage(G.bakgrund(2, tema), 0, 92); for(let x = 0; x < b; x += 16) g.drawImage(G.banmark(x >> 4), x, 132);
+  let x = 96; for(const [id, f] of [['stang', '#c23e3a'], ['oxer', '#3d6cb8'], ['mur', '#d8a030']]){ const hc = G.hinder(id, f, hojd); g.drawImage(G.avsprang(), x - 22, 150); g.drawImage(hc, x, 152 - hc.height); x += 52; }
+  const mf = G.malflagga(1); g.drawImage(mf, 228, 152 - 40); g.drawImage(G.skuggaHast(30), 29, 148); g.drawImage(G.ryttareHast({ ras: 'arab', pals: 'brun', anim, fi, ryttare: true, sadel: true, schabrak: '#c23e3a', hjalm: '#c23e3a', lindor: '#f0e4cc' }), 20, anim === 'hopp' ? 96 : 107); g.drawImage(G.dammpuff(1), 22, 142); return c; };
+rad(); vis(scen('tran', 0, 'galopp', 3), 'träning, klass C'); vis(scen('tav', 3, 'hopp', 1), 'tävling, medelsvår');
+rad(); vis(scen('helg', 5, 'galopp', 1), 'helgcupen, Grand Prix');
+rad('himmel'); for(const t of ['tran', 'tav', 'helg']){ const c = document.createElement('canvas'); c.width = 24; c.height = 160; c.getContext('2d').drawImage(G.himmel(t), 0, 0, 24, 160); vis(c, t, 1); }
+for(const t of ['tran', 'tav', 'helg']) for(let l = 0; l < 3; l++) vis(G.bakgrund(l, t), t + ' lager ' + l, 1);
+
+sek('12 · G.hinder (alla, höjd 0, 2, 5), G.hinderRiven fi 0–3, avsprång, mål, publik, dammpuff', 'sand');
+for(const id of Object.keys(HINDER)){ rad(id); for(const hj of [0, 2, 5]) vis(G.hinder(id, hx(['rod', 'bla', 'gron'][hj % 3]), hj), 'höjd ' + hj + ' · ' + G.hinderMatt(id, hj).join('×')); for(let fi = 0; fi < 4; fi++) vis(G.hinderRiven(id, hx('rod'), 2, fi), 'riven ' + fi); }
+rad('övrigt'); vis(G.avsprang(), 'avsprång'); for(let fi = 0; fi < 4; fi++) vis(G.malflagga(fi), 'mål ' + fi); for(let fi = 0; fi < 2; fi++) vis(G.publik(fi), 'publik ' + fi); for(let fi = 0; fi < 4; fi++) vis(G.dammpuff(fi), 'damm ' + fi); vis(G.skuggaHast(30), 'skugga 30');
+
+sek('13 · Gränssnittet: paneler, knappar, flikar, mätare, bricka, skylt', 'mork');
+rad(); vis(G.panel(120, 80, 'papper'), 'papper 120×80'); vis(G.panel(60, 20, 'papper'), 'papper 60×20'); vis(G.panel(80, 40, 'tra'), 'trä 80×40'); vis(G.panel(70, 14, 'mork'), 'mörk'); vis(G.panel(90, 16, 'gron'), 'grön');
+rad(); for(const f of ['rod', 'gron', 'gul', 'bla', 'gra', 'vit', 'brun']){ vis(G.rundKnapp(22, f, false), f); vis(G.rundKnapp(22, f, true), 'nere'); }
+rad(); for(const f of ['rod', 'gron', 'gul', 'bla', 'gra', 'vit', 'brun']){ vis(G.knapp(44, 16, f, false), f); } vis(G.knapp(44, 16, 'gron', true), 'nere'); vis(G.rundKnapp(14, 'gron', false), '14'); vis(G.rundKnapp(30, 'gul', false), '30');
+rad(); vis(G.flik(36, 14, true), 'flik aktiv'); vis(G.flik(36, 14, false), 'flik'); vis(G.prick(), 'prick');
+{ const c = document.createElement('canvas'); c.width = 130; c.height = 44; const g = c.getContext('2d'); let y = 2; for(const [f, a] of [['rod', 0.3], ['gron', 0.8], ['gul', 0.55], ['bla', 1], ['brun', 0.1]]){ G.matare(g, 4, y, 120, 12, a, f); y += 16; } const d = document.createElement('div'); d.className = 'cell'; const u = document.createElement('canvas'); u.width = 130; u.height = 84; const g2 = u.getContext('2d'); let yy = 2; for(const [f, a] of [['rod', 0.3], ['gron', 0.8], ['gul', 0.55], ['bla', 1], ['brun', 0.1]]){ G.matare(g2, 4, yy, 120, f === 'bla' ? 8 : 12, a, f); yy += 16; } d.appendChild(u); const e = document.createElement('div'); e.textContent = 'mätare (CSS-px)'; d.appendChild(e); R.appendChild(d); }
+rad(); vis(G.skylt(180, 28), 'skylt 180×28'); vis(G.bricka(195, 34), 'bricka 195×34');
+
+sek('14 · G.ikon (alla), G.rosett, G.bubbla, hand, konfetti, mynt, hjärta, puff, ryttarporträtt, appikon', 'mork');
+rad(); for(const n of G.ikonNamn()) vis(G.ikon(n), n);
+rad('på pergament'); { const n = G.ikonNamn(), c = document.createElement('canvas'); c.width = 20 * 27 + 8; c.height = 48; const g = c.getContext('2d'); g.drawImage(G.panel(c.width, 48, 'papper'), 0, 0); n.forEach((k, i) => g.drawImage(G.ikon(k), 6 + (i % 27) * 20, 5 + ((i / 27) | 0) * 20)); vis(c); }
+rad(); for(const t of ['bla', 'rod', 'gul', 'regnbage']) vis(G.rosett(t), t); for(const n of ['ho', 'morot', 'vatten', 'borste', 'grep', 'hjarta', 'zzz', 'utrop', 'las', 'not']) vis(G.bubbla(n), n);
+vis(G.hand(0), 'hand 0'); vis(G.hand(1), 'hand 1'); for(let i = 0; i < 6; i++) vis(G.konfetti(i), 'k' + i); for(let i = 0; i < 4; i++) vis(G.smaMynt(i), 'mynt ' + i); vis(G.hjartaLiten(), 'hjärta'); for(let i = 0; i < 4; i++) vis(G.puff(i), 'puff ' + i);
+for(const h of [null, hx('rod'), hx('bla'), hx('rosa')]) vis(G.ryttarePortratt(h), 'ryttare');
+rad(); vis(G.appikon(), 'appikon 64×64 ×2'); vis(G.appikon(), '×4', 4);
+
+window.__klar = true;
+</script>
+</body></html>
