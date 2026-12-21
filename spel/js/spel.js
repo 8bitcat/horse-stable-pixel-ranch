@@ -249,14 +249,20 @@ function ritaGard(dt){
   const sagaLast = !S.hastar.some((h) => h.saga);
   const figurer = iHage.map((h) => ({ h, v: vandra(h, dt, hg) }));
   if(sagaLast) figurer.push({ h: { id: -1, ras: 'fjord', pals: 'saga', saga: true, ut: {} }, v: vandra({ id: -1 }, dt, hg, true) });
+  hallAvstand(figurer, dt);
   figurer.sort((a, b) => a.v.y - b.v.y);
+  // u1/m11: ett tryck i hagen går till den häst vars mitt är närmast fingret, inte till den som ritades sist
+  const val = [];
+  const valjHage = (x, y) => { let b = null, bd = 1e9; for(const f of val){ const d = Math.hypot((x - f.cx) / 1.4, y - f.cy); if(d < bd){ bd = d; b = f; } } if(b) b.fn(); };
   for(const { h, v } of figurer){
     const c = G.hast({ ras: h.ras, pals: h.pals, fol: !!h.fol, anim: v.anim, fi: Math.floor(v.fi) % 4, flator: h.ut?.flator ? D.FARGER[h.ut.flator].hex : null });
     const sx = hx + v.x, sy = hy + v.y; bildFot(c, sx, sy, v.dir < 0);
-    if(h.id === -1){ bild(G.bubbla('las'), sx - 18, sy - c.height * 2 - 34); kn('saga', sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, () => { ljud('gnagg'); M.oppna('saga'); }); }
+    const cy = sy - c.height;   // figurens mitt på höjden
+    if(h.id === -1){ bild(G.bubbla('las'), sx - 18, sy - c.height * 2 - 34); val.push({ cx: sx, cy, fn: () => { ljud('gnagg'); M.oppna('saga'); } }); kn('saga', sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, valjHage); }
     else { if(h.fol){ const kvar = (h.vuxen - nu) / 1000; text(tid(kvar), sx, sy + 16, { just: 'center', storlek: 12, farg: FARG.ljus, skugga: FARG.mork }); }
       else if(h.box < 0){ bild(G.bubbla('utrop'), sx - 18, sy - c.height * 2 - 34); }
-      kn('hage' + h.id, sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, () => { ljud('frust'); if(h.fol) M.oppna('folInfo', { id: h.id }); else if(h.box < 0) M.oppna('ingenBox', { id: h.id }); else oppnaBox(h.id); }); }
+      val.push({ cx: sx, cy, fn: () => { ljud('frust'); if(h.fol) M.oppna('folInfo', { id: h.id }); else if(h.box < 0) M.oppna('ingenBox', { id: h.id }); else oppnaBox(h.id); } });
+      kn('hage' + h.id, sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, valjHage); }
   }
   bild(G.hageFram(hg.b), hx, hy + (hg.h - 12) * 2);
   // platserna: banan, byggnaderna och rosettväggen
@@ -296,14 +302,32 @@ export function behovBubbla(h){ if(h.behov.mat < 40) return 'ho'; if((h.godsel |
 // En häst eller ett föl som strövar i hagen: går mot en punkt, betar en stund, går vidare
 function vandra(h, dt, hg, saga = false){
   let v = T.vandrare.get(h.id);
-  const xmin = saga ? 300 : 40, xmax = saga ? 350 : (saga ? 350 : 280);
-  if(!v){ v = { x: xmin + Math.random() * (xmax - xmin), y: 60 + Math.random() * 80, mx: 0, my: 0, paus: Math.random() * 2, anim: 'graze', fi: 0, dir: 1 }; v.mx = v.x; v.my = v.y; T.vandrare.set(h.id, v); }
+  const xmin = saga ? 300 : 40, xmax = saga ? 350 : 280;
+  if(!v){ v = { x: xmin + Math.random() * (xmax - xmin), y: 60 + Math.random() * 80, mx: 0, my: 0, paus: Math.random() * 2, anim: 'graze', fi: 0, dir: 1, xmin, xmax }; v.mx = v.x; v.my = v.y; T.vandrare.set(h.id, v); }
   v.fi += dt * (v.anim === 'walk' || v.anim === 'trot' ? 7 : 3);
   if(v.paus > 0){ v.paus -= dt; v.anim = v.anim === 'happy' ? 'happy' : 'graze'; if(v.paus <= 0){ v.mx = xmin + Math.random() * (xmax - xmin); v.my = 60 + Math.random() * 80; } return v; }
   const dx = v.mx - v.x, dy = v.my - v.y, d = Math.hypot(dx, dy), f = (h.fol ? 34 : 24) * dt;
   if(d < 2){ v.paus = 2 + Math.random() * 4; v.anim = Math.random() < 0.2 ? 'happy' : 'graze'; return v; }
   v.x += dx / d * Math.min(f, d); v.y += dy / d * Math.min(f, d); v.dir = dx < 0 ? -1 : 1; v.anim = h.fol ? 'trot' : 'walk';
   return v;
+}
+// m11/a6: hästarna i hagen håller avstånd. Två som kommer för nära glider isär (den som går viker undan mest), och en häst
+// som är på väg mot en plats där någon annan står väljer en ny plats. Avståndet mäts som en ellips (hästarna är breda).
+const AV_X = 54, AV_Y = 26;
+function hallAvstand(fig, dt){
+  const l = fig.map((f) => f.v);
+  for(let i = 0; i < l.length; i++) for(let j = i + 1; j < l.length; j++){
+    const a = l[i], b = l[j]; let ex = (b.x - a.x) / AV_X, ey = (b.y - a.y) / AV_Y, d = Math.hypot(ex, ey);
+    if(d >= 1) continue;
+    if(d < 0.01){ ex = (i & 1) ? 1 : -1; ey = 0.3; d = Math.hypot(ex, ey); }
+    const nx = ex / d, ny = ey / d, kraft = (1 - d) * 70 * dt;
+    const ga = a.paus <= 0 ? 1 : 0.35, gb = b.paus <= 0 ? 1 : 0.35;   // den som går viker undan mer än den som betar
+    a.x -= nx * kraft * ga * AV_X / AV_Y * 0.5; a.y -= ny * kraft * ga; b.x += nx * kraft * gb * AV_X / AV_Y * 0.5; b.y += ny * kraft * gb;
+  }
+  for(const v of l){
+    if(v.paus <= 0) for(const o of l){ if(o === v) continue; if(Math.hypot((v.mx - o.x) / AV_X, (v.my - o.y) / AV_Y) < 1.1){ v.mx = v.xmin + Math.random() * (v.xmax - v.xmin); v.my = 60 + Math.random() * 80; break; } }
+    v.x = Math.max(v.xmin - 10, Math.min(v.xmax + 10, v.x)); v.y = Math.max(52, Math.min(146, v.y));
+  }
 }
 function ritaPlats(p, nu){
   const y = wy(p.y), cx = p.x + p.w / 2, by = y + p.h - 14;
