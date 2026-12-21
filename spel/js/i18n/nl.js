@@ -316,7 +316,6 @@ export default {
   "30,000 coins, Saga the fjord horse, the Show Wardrobe and two extra stalls.": "30 000 munten, fjordenpaard Saga, de Wedstrijdgarderobe en twee extra boxen.",
   "Best value": "Beste koop",
   "A unique silver dun fjord horse with a quicker take-off, and her own stall.": "Een uniek zilvervalk fjordenpaard met een snellere afzet, en een eigen box.",
-  "Most popular": "Populairst",
   "Show Wardrobe": "Wedstrijdgarderobe",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Alle 12 kleuren voor zadeldekjes, caps, vlechtjes en bandages.",
   "Rider Pack": "Ruiterpakket",
@@ -355,4 +354,5 @@ export default {
   "Only from a foal: {0} + {1}": "Alleen via een veulen: {0} + {1}",
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Kleuren met een veulen kun je alleen door geboorte krijgen. Tik erop om te zien welke ouders nodig zijn.",
   "Rare colours need the right parents: see the coat book.": "Zeldzame kleuren vragen de juiste ouders: kijk in het vachtboek.",
+  "Unique": "Uniek",
 };

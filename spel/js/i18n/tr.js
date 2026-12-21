@@ -316,7 +316,6 @@ export default {
   "30,000 coins, Saga the fjord horse, the Show Wardrobe and two extra stalls.": "30 000 altın, fjord atı Saga, Yarışma Gardırobu ve iki ekstra boks.",
   "Best value": "En iyi fiyat",
   "A unique silver dun fjord horse with a quicker take-off, and her own stall.": "Daha hızlı kalkış yapan eşsiz gümüş kula bir fjord atı ve kendi boksu.",
-  "Most popular": "En popüler",
   "Show Wardrobe": "Yarışma Gardırobu",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Eyer pedleri, kasklar, örgüler ve bacak bandajları için 12 rengin hepsi.",
   "Rider Pack": "Binici Paketi",
@@ -355,4 +354,5 @@ export default {
   "Only from a foal: {0} + {1}": "Sadece taydan: {0} + {1}",
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Tay işaretli renkler sadece doğumla gelir. Hangi ebeveynlerin gerektiğini görmek için birine dokun.",
   "Rare colours need the right parents: see the coat book.": "Nadir renkler doğru ebeveynleri ister: don kitabına bak.",
+  "Unique": "Eşsiz",
 };

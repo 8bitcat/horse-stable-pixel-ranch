@@ -316,7 +316,6 @@ export default {
   "30,000 coins, Saga the fjord horse, the Show Wardrobe and two extra stalls.": "30 000 mønter, fjordhesten Saga, Stævnegarderoben og to ekstra bokse.",
   "Best value": "Bedste køb",
   "A unique silver dun fjord horse with a quicker take-off, and her own stall.": "En unik sølvblakket fjordhest med hurtigere afsæt og sin egen boks.",
-  "Most popular": "Mest populær",
   "Show Wardrobe": "Stævnegarderobe",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Alle 12 farver til sadelunderlag, hjelme, fletter og bandager.",
   "Rider Pack": "Rytterpakke",
@@ -355,4 +354,5 @@ export default {
   "Only from a foal: {0} + {1}": "Kun med et føl: {0} + {1}",
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Farver med et føl kan kun fødes. Tryk på en for at se, hvilke forældre der skal til.",
   "Rare colours need the right parents: see the coat book.": "Sjældne farver kræver de rigtige forældre: se pelsbogen.",
+  "Unique": "Unik",
 };

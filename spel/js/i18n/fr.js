@@ -316,7 +316,6 @@ export default {
   "30,000 coins, Saga the fjord horse, the Show Wardrobe and two extra stalls.": "30 000 pièces, Saga le cheval fjord, les Tenues de concours et deux boxes en plus.",
   "Best value": "Top affaire",
   "A unique silver dun fjord horse with a quicker take-off, and her own stall.": "Un cheval fjord unique, isabelle argent, avec une battue plus rapide, et son propre box.",
-  "Most popular": "Le plus populaire",
   "Show Wardrobe": "Tenues de concours",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Les 12 couleurs pour tapis de selle, bombes, tresses et bandes.",
   "Rider Pack": "Pack Cavalier",
@@ -355,4 +354,5 @@ export default {
   "Only from a foal: {0} + {1}": "Seulement par un poulain : {0} + {1}",
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Les couleurs marquées d'un poulain ne s'obtiennent qu'à la naissance. Touche-en une pour voir les parents nécessaires.",
   "Rare colours need the right parents: see the coat book.": "Les couleurs rares demandent les bons parents : regarde l'album.",
+  "Unique": "Unique",
 };

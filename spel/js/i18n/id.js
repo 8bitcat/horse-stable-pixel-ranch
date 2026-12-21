@@ -316,7 +316,6 @@ export default {
   "30,000 coins, Saga the fjord horse, the Show Wardrobe and two extra stalls.": "30,000 koin, Saga si kuda fjord, Lemari Lomba, dan dua kandang ekstra.",
   "Best value": "Paling hemat",
   "A unique silver dun fjord horse with a quicker take-off, and her own stall.": "Kuda fjord dun perak yang unik dengan tolakan lebih cepat, dan kandangnya sendiri.",
-  "Most popular": "Terpopuler",
   "Show Wardrobe": "Lemari Lomba",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Semua 12 warna untuk alas pelana, helm, kepang, dan balut kaki.",
   "Rider Pack": "Paket Berkuda",
@@ -355,4 +354,5 @@ export default {
   "Only from a foal: {0} + {1}": "Hanya dari anak kuda: {0} + {1}",
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Warna bertanda anak kuda hanya didapat dari kelahiran. Ketuk untuk melihat induk yang dibutuhkan.",
   "Rare colours need the right parents: see the coat book.": "Warna langka butuh induk yang tepat: lihat buku warna.",
+  "Unique": "Unik",
 };

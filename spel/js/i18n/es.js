@@ -316,7 +316,6 @@ export default {
   "30,000 coins, Saga the fjord horse, the Show Wardrobe and two extra stalls.": "30.000 monedas, Saga la yegua fiordo, el Vestuario de gala y dos boxes extra.",
   "Best value": "Mejor precio",
   "A unique silver dun fjord horse with a quicker take-off, and her own stall.": "Una yegua fiordo única de capa bayo plateado, con una batida más rápida y su propio box.",
-  "Most popular": "Más popular",
   "Show Wardrobe": "Vestuario de gala",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Los 12 colores para sudaderos, cascos, trenzas y vendas.",
   "Rider Pack": "Pack Jinete",
@@ -355,4 +354,5 @@ export default {
   "Only from a foal: {0} + {1}": "Solo con un potro: {0} + {1}",
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Los colores con un potro solo se consiguen al nacer. Toca uno para ver qué padres necesita.",
   "Rare colours need the right parents: see the coat book.": "Los colores raros necesitan los padres adecuados: mira el álbum.",
+  "Unique": "Única",
 };

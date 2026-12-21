@@ -316,7 +316,6 @@ export default {
   "30,000 coins, Saga the fjord horse, the Show Wardrobe and two extra stalls.": "30 000 monet, Saga – koń fiordzki, Garderoba na zawody i dwa dodatkowe boksy.",
   "Best value": "Super cena",
   "A unique silver dun fjord horse with a quicker take-off, and her own stall.": "Wyjątkowa srebrnobułana klacz fiordzka z szybszym odbiciem i własnym boksem.",
-  "Most popular": "Najpopularniejszy",
   "Show Wardrobe": "Garderoba na zawody",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Wszystkie 12 kolorów czapraków, kasków, warkoczyków i owijek.",
   "Rider Pack": "Pakiet jeźdźca",
@@ -355,4 +354,5 @@ export default {
   "Only from a foal: {0} + {1}": "Tylko ze źrebaka: {0} + {1}",
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Maści ze znakiem źrebaka można tylko wyhodować. Dotknij jednej, by zobaczyć potrzebnych rodziców.",
   "Rare colours need the right parents: see the coat book.": "Rzadkie maści wymagają właściwych rodziców: zajrzyj do księgi maści.",
+  "Unique": "Jedyna",
 };

@@ -316,7 +316,6 @@ export default {
   "30,000 coins, Saga the fjord horse, the Show Wardrobe and two extra stalls.": "30.000 moedas, a égua fjord Saga, o Kit de prova e duas baias extras.",
   "Best value": "Melhor oferta",
   "A unique silver dun fjord horse with a quicker take-off, and her own stall.": "Uma égua fjord única, baio prateado, com uma saída de salto mais rápida, e a própria baia.",
-  "Most popular": "Mais popular",
   "Show Wardrobe": "Kit de prova",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Todas as 12 cores para mantas, capacetes, tranças e bandagens.",
   "Rider Pack": "Kit Cavaleiro",
@@ -355,4 +354,5 @@ export default {
   "Only from a foal: {0} + {1}": "Só com um potro: {0} + {1}",
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "As cores marcadas com um potro só vêm de um nascimento. Toque numa para ver os pais necessários.",
   "Rare colours need the right parents: see the coat book.": "Cores raras precisam dos pais certos: veja o álbum.",
+  "Unique": "Única",
 };

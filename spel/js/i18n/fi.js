@@ -316,7 +316,6 @@ export default {
   "30,000 coins, Saga the fjord horse, the Show Wardrobe and two extra stalls.": "30 000 kolikkoa, vuonohevonen Saga, Kisavaatekaappi ja kaksi lisäkarsinaa.",
   "Best value": "Paras hinta",
   "A unique silver dun fjord horse with a quicker take-off, and her own stall.": "Ainutlaatuinen hopeahallakko vuonohevonen, jolla on nopeampi ponnistus ja oma karsina.",
-  "Most popular": "Suosituin",
   "Show Wardrobe": "Kisavaatekaappi",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Kaikki 12 väriä satulahuopiin, kypäriin, letteihin ja pinteleihin.",
   "Rider Pack": "Ratsupaketti",
@@ -355,4 +354,5 @@ export default {
   "Only from a foal: {0} + {1}": "Vain varsan kautta: {0} + {1}",
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Varsamerkityt värit saa vain syntymällä. Napauta väriä nähdäksesi tarvittavat vanhemmat.",
   "Rare colours need the right parents: see the coat book.": "Harvinaiset värit vaativat oikeat vanhemmat: katso värikirja.",
+  "Unique": "Ainutlaatuinen",
 };
