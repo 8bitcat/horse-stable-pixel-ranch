@@ -160,7 +160,7 @@ try {
   for (const r of tx) console.log(`     ${r.sprak}: ${r.van[1]}  |  ${r.tillbaka}`);
   check((await post('/test/texter', { nyckel, sprak: 'ja' })).sprak === 'en' && (await post('/test/texter', { nyckel, sprak: 'nn-NO' })).sprak === 'nb', 'okänt språk → en, nn/no → nb');
   const pl = await post('/test/texter', { nyckel, sprak: 'pl' });
-  check(pl.van[0].includes('1 konkurs ') && pl.van[1].includes('2 konkursy') && pl.van[2].includes('5 konkursów') && pl.van[3].includes('22 konkursy'), 'polska pluralformer (1, 2, 5, 22)');
+  check(pl.van[0].includes('1 konkurs.') && pl.van[1].includes('2 konkursy') && pl.van[2].includes('5 konkursów') && pl.van[3].includes('22 konkursy'), 'polska pluralformer (1, 2, 5, 22)');
   const larm = (await post('/test/larm', { nyckel })).larm;
   check(larm > Date.now() - MIN && larm <= Date.now() + H + MIN, `hubbens larm (kom tillbaka-rundan) är satt inom en timme (${larm ? new Date(larm).toISOString() : larm})`);
 
