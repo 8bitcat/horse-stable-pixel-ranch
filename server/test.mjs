@@ -31,7 +31,7 @@ const ny = async (namn, sprak, tz, token) => {
 try {
   // ---- grunden ----
   const rot = await fetch(URL_ + '/');
-  check(rot.status === 200 && (await rot.text()).includes('Hospital Tycoon'), 'GET / svarar 200 med en rad text');
+  check(rot.status === 200 && (await rot.text()).includes('Horse Stable'), 'GET / svarar 200 med en rad text');
   const A = await ny('Foggy Owl', 'sv', TZ_DAG, tok());
   const B = await ny('Amber Fox', 'en', TZ_DAG, tok());
   const C = await ny('Quiet Heron', 'en', TZ_NATT, tok());
@@ -77,7 +77,7 @@ try {
   check(!till.includes(Q.kod), 'Q får ingen push (klockan är 21 hos Q, tyst från 21)');
   check(!till.includes(D.kod), 'D får ingen push (ingen pushkod)');
   const tB = (d1.push || []).find((x) => x.kod === B.kod)?.text;
-  check(tB === 'Foggy Owl is running their hospital right now and has cured 3 patients today. Your waiting room is filling up!', `engelsk text till B: «${tB}»`);
+  check(tB === 'Foggy Owl is riding at the horse show right now and has ridden 3 classes today. Your horses are waiting for you!', `engelsk text till B: «${tB}»`);
   const bl2 = await get(`/vanner?id=${B.id}&dag=${idag}`);
   const a2 = bl2.vanner.find((x) => x.kod === A.kod);
   check(a2 && a2.idag && a2.idag.stjarnor === 3 && a2.idag.tips === 2 && a2.idag.ledtradar === 7 && a2.idag.t > 0 && a2.streak === 5 && a2.rang === 2, 'B ser A:s klarade uppdrag i dag (stjärnor, tips, ledtrådar, t) + streak och rang');
@@ -97,7 +97,7 @@ try {
   const d5a = await post('/dag', { id: G.id, dag: idag, stjarnor: 0, tips: 0, ledtradar: 0, nyckel, torr: true });
   check(d5a.ok && d5a.push.length === 0, '0 uppdrag klarade: ingen kompispush');
   const d5 = await post('/dag', { id: G.id, dag: idag, stjarnor: 1, tips: 1, ledtradar: 2, nyckel, torr: true });
-  check(d5.push?.[0]?.text === 'Copper Hare driver sitt sjukhus just nu och har botat 1 patient i dag. Ditt väntrum fylls på!', `svensk text till F: «${d5.push?.[0]?.text}»`);
+  check(d5.push?.[0]?.text === 'Copper Hare rider på tävling just nu och har ridit 1 klass i dag. Dina hästar väntar på dig!', `svensk text till F: «${d5.push?.[0]?.text}»`);
   check((await post('/dag', { id: G.id, dag: idag, stjarnor: 3, tips: 1, ledtradar: 2 })).ok, '/dag utan testnyckel svarar { ok }');
   // tyska via sprak 'de-DE'
   const X = await ny('Rusty Lark', 'de-DE', TZ_DAG, tok());
@@ -105,7 +105,7 @@ try {
   const Y = await ny('Mossy Toad', 'en', TZ_DAG);
   await post('/van', { id: Y.id, kod: X.kod });
   const d6 = await post('/dag', { id: Y.id, dag: idag, stjarnor: 2, tips: 0, ledtradar: 0, nyckel, torr: true });
-  check(d6.push?.[0]?.text === 'Mossy Toad führt gerade sein Krankenhaus und hat heute 2 Patienten geheilt. Dein Wartezimmer füllt sich!', `sprak 'de-DE' → tysk text: «${d6.push?.[0]?.text}»`);
+  check(d6.push?.[0]?.text === 'Mossy Toad reitet gerade auf dem Turnier und ist heute 2 Prüfungen geritten. Deine Pferde warten auf dich!', `sprak 'de-DE' → tysk text: «${d6.push?.[0]?.text}»`);
 
   // ---- låna ut en hjälte: /lana + lanad i /vanner (kvar från skalet, oanvänt i 1.0) ----
   check((await post('/lana', { id: A.id, hjalte: { namn: 'Sir Bramble', klass: 'knight', niva: 7 } })).ok, '/lana: A lånar ut riddaren Sir Bramble (nivå 7)');
@@ -124,7 +124,7 @@ try {
   // ---- tackguld: /tack + /tack/hamta (kvar från skalet, oanvänt i 1.0) ----
   const t1 = await post('/tack', { id: B.id, kod: A.kod, guld: 120, klass: 'knight', namn: 'Sir Bramble', nyckel, torr: true });
   check(t1.ok && t1.guld === 120 && t1.push?.kod === A.kod, '/tack: B tackar A, A (vaken, pushkod) får push');
-  check(t1.push?.text === 'Amber Fox skickade 120 mynt till dig som tack. Hämta dem på sjukhuset!', `svensk tacktext till A: «${t1.push?.text}»`);
+  check(t1.push?.text === 'Amber Fox skickade 120 mynt till dig som tack. Hämta dem i stallet!', `svensk tacktext till A: «${t1.push?.text}»`);
   check((await post('/tack', { id: B.id, kod: A.kod, guld: 50, klass: 'knight', namn: 'Sir Bramble', nyckel, torr: true })).fel === 'grans', "samma par inom en timme → fel:'grans'");
   check((await post('/tack', { id: G.id, kod: A.kod, guld: 50, klass: 'knight', nyckel, torr: true })).fel === 'van', "tack från någon som inte är vän → fel:'van'");
   check((await post('/tack', { id: A.id, kod: A.kod, guld: 50, klass: 'knight', nyckel, torr: true })).fel === 'egen', "tack till sig själv → fel:'egen'");
@@ -145,7 +145,7 @@ try {
   const tsvar = [];
   for (const x of lantagare) tsvar.push(await post('/tack', { id: x.id, kod: L.kod, guld: 999, klass: 'smith', namn: 'Ash', nyckel, torr: true }));
   check(tsvar[0].guld === 500, `guldet kläms till 500 (fick ${tsvar[0].guld})`);
-  check(tsvar[0].push?.text === 'Borrower 1 sent you 500 coins as thanks. Collect them at the hospital!', `engelsk tacktext: «${tsvar[0].push?.text}»`);
+  check(tsvar[0].push?.text === 'Borrower 1 sent you 500 coins as thanks. Collect them at the stable!', `engelsk tacktext: «${tsvar[0].push?.text}»`);
   check(tsvar.slice(0, 10).every((r) => r.ok) && tsvar[10].fel === 'grans', "tio tack per långivare och dygn, det elfte → fel:'grans'");
   const hL = await post('/tack/hamta', { id: L.id });
   check(hL.guld === 5000 && hL.fran.length === 10 && hL.fran[0].namn === 'Borrower 1', `L hämtar 5000 guld från 10 vänner`);
@@ -160,7 +160,7 @@ try {
   for (const r of tx) console.log(`     ${r.sprak}: ${r.van[1]}  |  ${r.tillbaka}`);
   check((await post('/test/texter', { nyckel, sprak: 'ja' })).sprak === 'en' && (await post('/test/texter', { nyckel, sprak: 'nn-NO' })).sprak === 'nb', 'okänt språk → en, nn/no → nb');
   const pl = await post('/test/texter', { nyckel, sprak: 'pl' });
-  check(pl.van[0].includes('1 pacjenta') && pl.van[1].includes('2 pacjentów') && pl.van[2].includes('5 pacjentów') && pl.van[3].includes('22 pacjentów'), 'polska pluralformer (1, 2, 5, 22)');
+  check(pl.van[0].includes('1 konkurs ') && pl.van[1].includes('2 konkursy') && pl.van[2].includes('5 konkursów') && pl.van[3].includes('22 konkursy'), 'polska pluralformer (1, 2, 5, 22)');
   const larm = (await post('/test/larm', { nyckel })).larm;
   check(larm > Date.now() - MIN && larm <= Date.now() + H + MIN, `hubbens larm (kom tillbaka-rundan) är satt inom en timme (${larm ? new Date(larm).toISOString() : larm})`);
 
@@ -183,7 +183,7 @@ try {
   check((await plan(nu + H)).length === 0, 'nyss sedd: ingen kom tillbaka-push');
   check((await plan(kl1730(3) + 5 * H)).length === 0, 'efter 3 dagar men 22:30 hos mottagaren: ingen push');
   const p3 = await plan(kl1730(3));
-  check(p3.length === 1 && p3[0].kod === F.kod && p3[0].steg === 1 && p3[0].text === 'Väntrummet är fullt av snuvor och hickor, och det plingar i receptionen. Kom tillbaka till ditt sjukhus!', `efter 3 dagar, 17:30: en push till F på svenska («${p3[0]?.text}»)`);
+  check(p3.length === 1 && p3[0].kod === F.kod && p3[0].steg === 1 && p3[0].text === 'Kanel tittar ut ur boxen och gnäggar efter hö. Kom tillbaka till din gård!', `efter 3 dagar, 17:30: en push till F på svenska («${p3[0]?.text}»)`);
   check((await plan(kl1730(4))).length === 0, 'dagen efter: ingen ny push');
   const p7 = await plan(kl1730(7));
   check(p7.length === 1 && p7[0].kod === F.kod && p7[0].steg === 2, 'efter 7 dagar: den andra pushen');
@@ -207,7 +207,7 @@ try {
 
   // ---- landningssidan och CORS ----
   const ls = await fetch(`${URL_}/v/${A.kod}`), html = await ls.text();
-  check(ls.status === 200 && html.includes(`horsestable://v/${A.kod}`) && html.includes('Open Hospital Tycoon') && html.includes('https://apps.apple.com/app/id6850370923'), 'GET /v/<kod>: landningssida med knappen och App Store-länken');
+  check(ls.status === 200 && html.includes(`horsestable://v/${A.kod}`) && html.includes('Open Horse Stable') && html.includes('https://apps.apple.com/app/id6850370923'), 'GET /v/<kod>: landningssida med knappen och App Store-länken');
   check((await fetch(`${URL_}/v/abc`)).status === 404, 'GET /v/<trasig kod> → 404');
   const o1 = await fetch(URL_ + '/reg', { method: 'OPTIONS', headers: { origin: 'capacitor://localhost', 'access-control-request-method': 'POST' } });
   check(o1.headers.get('access-control-allow-origin') === 'capacitor://localhost', 'CORS: capacitor://localhost släpps in');

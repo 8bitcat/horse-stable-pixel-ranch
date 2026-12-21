@@ -1,6 +1,6 @@
-# Horse Stable: Pixel Ranch – servern: kompisar via sexsiffrig kod, dagens resultat (patienter botade i dag),
-# kompispush («din kompis driver sitt sjukhus nu») och kom tillbaka-push (tysta timmar 21–08). Gratisnivån: Worker + en SQLite-Durable
-# Object (larm i stället för cron). Kopierad från heroes-tycoon/server 2026-12-20.
+# Horse Stable: Pixel Ranch – servern: kompisar via sexsiffrig kod, dagens resultat (tävlingar ridna i dag),
+# kompispush («din kompis tävlar nu») och kom tillbaka-push (tysta timmar 21–08). Gratisnivån: Worker + en SQLite-Durable
+# Object (larm i stället för cron). Kopierad från Hospital Tycoon 2026-12-21.
 # Driftsätt: bash tools/server-deploy.sh  (första gången med --secrets). Kontraktet står i README.md.
 # Hemligheter: APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J), TEST_NYCKEL = nyckeln för /test/*.
 name = "pixelranch"

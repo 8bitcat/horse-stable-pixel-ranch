@@ -1,13 +1,13 @@
 // Horse Stable: Pixel Ranch – servern (Cloudflare Worker + en SQLite-Durable Object, gratisnivån, ingen cron).
-// Kopierad från heroes-tycoon/server (Dawnkeep Heroes) 2026-12-20. Kompisar via sexsiffrig kod, dagens resultat (patienter
-// botade i dag), kompispush («din kompis driver sitt sjukhus nu») och kom tillbaka-push. Inget konto, ingen inloggning. Hela kontraktet
+// Kopierad från Hospital Tycoon 2026-12-21. Kompisar via sexsiffrig kod, dagens resultat (tävlingar
+// ridna i dag), kompispush («din kompis tävlar nu») och kom tillbaka-push. Inget konto, ingen inloggning. Hela kontraktet
 // står i README.md. /lana, /tack och /tack/hamta finns kvar från skalet så att klientskalet (vanner.js) inte går sönder,
-// men Hospital Tycoon 1.0 behöver dem inte. Kort:
+// men Pixel Ranch 1.0 behöver dem inte. Kort:
 //   POST /reg        {id, namn, sprak, tz, token?, rang?, streak?}             → {kod}
 //   POST /van        {id, kod}                                                → {ok, vanner} | {ok:false, fel:'kod'|'egen'|'full'|'id'}
 //   POST /van/bort   {id, kod}                                                → {ok}
 //   GET  /vanner?id=&dag=                                                    → {kod, vanner:[{kod, namn, rang, streak, idag, inne, lanad}]}
-//   POST /dag        {id, dag, stjarnor, tips, ledtradar, streak, rang}       → {ok}   (stjarnor = patienter botade i dag; + push till kompisarna)
+//   POST /dag        {id, dag, stjarnor, tips, ledtradar, streak, rang}       → {ok}   (stjarnor = tävlingar ridna i dag; + push till kompisarna)
 //   POST /lana       {id, hjalte: {namn, klass, niva} | null}                 → {ok}   (oanvänd)
 //   POST /tack       {id, kod, guld, klass, namn}                             → {ok}   (oanvänd; + push till långivaren)
 //   POST /tack/hamta {id}                                                     → {guld, fran:[{namn, klass, guld, hjalte, t}]}
@@ -18,7 +18,7 @@
 //        · /test/texter {nyckel, sprak} · /test/larm {nyckel}  (bara med TEST_NYCKEL)
 // Kom tillbaka-pushen körs av hubbens larm (alarm) varje timme – kontots fem gratis cron-triggers är slut.
 // Tysta timmar 21–08 i mottagarens tid (spelens notisregel).
-// Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang (sjukhusets nivå), streak, dagens resultat och när appen senast
+// Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang (gårdens nivå), streak, dagens resultat och när appen senast
 // hördes av. Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
 
@@ -51,68 +51,55 @@ function sprakRen(v) {
   if (s === 'in') return 'id';
   return SPRAK.includes(s) ? s : 'en';
 }
-// klasserna som /lana och /tack godtar (kvar från skalet, används inte av Hospital Tycoon 1.0)
+// klasserna som /lana och /tack godtar (kvar från skalet, används inte av Pixel Ranch 1.0)
 const KLASSER = ['knight', 'witch', 'thief', 'archer', 'priest', 'smith'];
 const plPl = (k, a, b, c) => (k === 1 ? a : k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 12 || k % 100 > 14) ? b : c);
 
-const TITEL = 'Hospital Tycoon';
+const TITEL = 'Horse Stable';
 const TEXT = {
-  // kompispush («din kompis driver sitt sjukhus nu»): {namn} har botat {k} patienter i dag
+  // kompispush («din kompis tävlar nu»): {namn} har ridit {k} tävlingar i dag
   van: {
-    en: (n, k) => `${n} is running their hospital right now and has cured ${k} ${k === 1 ? 'patient' : 'patients'} today. Your waiting room is filling up!`,
-    sv: (n, k) => `${n} driver sitt sjukhus just nu och har botat ${k} ${k === 1 ? 'patient' : 'patienter'} i dag. Ditt väntrum fylls på!`,
-    de: (n, k) => `${n} führt gerade sein Krankenhaus und hat heute ${k} ${k === 1 ? 'Patienten' : 'Patienten'} geheilt. Dein Wartezimmer füllt sich!`,
-    fr: (n, k) => `${n} gère son hôpital en ce moment et a soigné ${k} ${k === 1 ? 'patient' : 'patients'} aujourd'hui. Ta salle d'attente se remplit !`,
-    es: (n, k) => `${n} está llevando su hospital ahora mismo y hoy ha curado a ${k} ${k === 1 ? 'paciente' : 'pacientes'}. ¡Tu sala de espera se está llenando!`,
-    it: (n, k) => `${n} sta gestendo il suo ospedale proprio ora e oggi ha curato ${k} ${k === 1 ? 'paziente' : 'pazienti'}. La tua sala d'attesa si sta riempiendo!`,
-    pt: (n, k) => `${n} está cuidando do hospital agora e curou ${k} ${k === 1 ? 'paciente' : 'pacientes'} hoje. Sua sala de espera está enchendo!`,
-    nl: (n, k) => `${n} runt nu zijn ziekenhuis en heeft vandaag ${k} ${k === 1 ? 'patiënt' : 'patiënten'} beter gemaakt. Je wachtkamer loopt vol!`,
-    da: (n, k) => `${n} driver sit hospital lige nu og har kureret ${k} ${k === 1 ? 'patient' : 'patienter'} i dag. Dit venteværelse fyldes op!`,
-    nb: (n, k) => `${n} driver sykehuset sitt akkurat nå og har kurert ${k} ${k === 1 ? 'pasient' : 'pasienter'} i dag. Venterommet ditt fylles opp!`,
-    fi: (n, k) => `${n} pyörittää sairaalaansa juuri nyt ja on parantanut tänään ${k} ${k === 1 ? 'potilaan' : 'potilasta'}. Odotushuoneesi täyttyy!`,
-    pl: (n, k) => `Gracz ${n} właśnie prowadzi swój szpital i wyleczył dziś ${k} ${plPl(k, 'pacjenta', 'pacjentów', 'pacjentów')}. Twoja poczekalnia się zapełnia!`,
-    tr: (n, k) => `${n} şu anda hastanesini işletiyor ve bugün ${k} hastayı iyileştirdi. Bekleme salonun doluyor!`,
-    id: (n, k) => `${n} sedang mengurus rumah sakitnya dan sudah menyembuhkan ${k} pasien hari ini. Ruang tunggumu mulai penuh!`,
-    ms: (n, k) => `${n} sedang menguruskan hospitalnya dan telah menyembuhkan ${k} pesakit hari ini. Bilik menunggu anda semakin penuh!`,
+    en: (n, k) => `${n} is riding at the horse show right now and has ridden ${k} ${k === 1 ? 'class' : 'classes'} today. Your horses are waiting for you!`,
+    sv: (n, k) => `${n} rider på tävling just nu och har ridit ${k} ${k === 1 ? 'klass' : 'klasser'} i dag. Dina hästar väntar på dig!`,
+    de: (n, k) => `${n} reitet gerade auf dem Turnier und ist heute ${k} ${k === 1 ? 'Prüfung' : 'Prüfungen'} geritten. Deine Pferde warten auf dich!`,
+    fr: (n, k) => `${n} est en concours en ce moment et a couru ${k} ${k === 1 ? 'épreuve' : 'épreuves'} aujourd'hui. Tes chevaux t'attendent !`,
+    es: (n, k) => `${n} está compitiendo ahora mismo y hoy ha corrido ${k} ${k === 1 ? 'prueba' : 'pruebas'}. ¡Tus caballos te esperan!`,
+    it: (n, k) => `${n} è in gara proprio ora e oggi ha corso ${k} ${k === 1 ? 'categoria' : 'categorie'}. I tuoi cavalli ti aspettano!`,
+    pt: (n, k) => `${n} está competindo agora e já correu ${k} ${k === 1 ? 'prova' : 'provas'} hoje. Seus cavalos estão esperando por você!`,
+    nl: (n, k) => `${n} rijdt nu een wedstrijd en heeft vandaag ${k} ${k === 1 ? 'rubriek' : 'rubrieken'} gereden. Je paarden wachten op je!`,
+    da: (n, k) => `${n} rider stævne lige nu og har redet ${k} ${k === 1 ? 'klasse' : 'klasser'} i dag. Dine heste venter på dig!`,
+    nb: (n, k) => `${n} rir stevne akkurat nå og har ridd ${k} ${k === 1 ? 'klasse' : 'klasser'} i dag. Hestene dine venter på deg!`,
+    fi: (n, k) => `${n} ratsastaa kilpailuissa juuri nyt ja on ratsastanut tänään ${k} ${k === 1 ? 'luokan' : 'luokkaa'}. Hevosesi odottavat sinua!`,
+    pl: (n, k) => `${n} startuje teraz w zawodach i przejechał(a) dziś ${k} ${plPl(k, 'konkurs', 'konkursy', 'konkursów')}. Twoje konie na ciebie czekają!`,
+    tr: (n, k) => `${n} şu anda yarışmada ve bugün ${k} parkur koştu. Atların seni bekliyor!`,
+    id: (n, k) => `${n} sedang ikut lomba sekarang dan sudah menunggang di ${k} kelas hari ini. Kudamu menunggumu!`,
+    ms: (n, k) => `${n} sedang bertanding sekarang dan sudah menunggang dalam ${k} kelas hari ini. Kuda anda sedang menunggu!`,
   },
-  // tackpush (bara om /tack används; Pixel Clinic 1.0 gör det inte): {namn} skickade {guld} mynt som tack
+  // tackpush (bara om /tack används; Pixel Ranch 1.0 gör det inte): {namn} skickade {guld} mynt som tack
   tack: {
-    en: (n, g) => `${n} sent you ${g} ${g === 1 ? 'coin' : 'coins'} as thanks. Collect them at the hospital!`,
-    sv: (n, g) => `${n} skickade ${g} mynt till dig som tack. Hämta dem på sjukhuset!`,
-    de: (n, g) => `${n} hat dir ${g} ${g === 1 ? 'Münze' : 'Münzen'} als Dank geschickt. Hol sie dir im Krankenhaus!`,
-    fr: (n, g) => `${n} t'a envoyé ${g} ${g === 1 ? 'pièce' : 'pièces'} en remerciement. Viens les récupérer à l'hôpital !`,
-    es: (n, g) => `${n} te ha enviado ${g} ${g === 1 ? 'moneda' : 'monedas'} como agradecimiento. ¡Recógelas en el hospital!`,
-    it: (n, g) => `${n} ti ha inviato ${g} ${g === 1 ? 'moneta' : 'monete'} come ringraziamento. Ritirale in ospedale!`,
-    pt: (n, g) => `${n} enviou ${g} ${g === 1 ? 'moeda' : 'moedas'} para você como agradecimento. Pegue-as no hospital!`,
-    nl: (n, g) => `${n} heeft je ${g} ${g === 1 ? 'munt' : 'munten'} gestuurd als dank. Haal ze op in het ziekenhuis!`,
-    da: (n, g) => `${n} har sendt dig ${g} ${g === 1 ? 'mønt' : 'mønter'} som tak. Hent dem på hospitalet!`,
-    nb: (n, g) => `${n} har sendt deg ${g} ${g === 1 ? 'mynt' : 'mynter'} som takk. Hent dem på sykehuset!`,
-    fi: (n, g) => `${n} lähetti sinulle ${g} ${g === 1 ? 'kolikon' : 'kolikkoa'} kiitokseksi. Nouda ne sairaalasta!`,
-    pl: (n, g) => `Gracz ${n} przesyła ci ${g} ${plPl(g, 'monetę', 'monety', 'monet')} w podziękowaniu. Odbierz je w szpitalu!`,
-    tr: (n, g) => `${n} teşekkür olarak sana ${g} altın gönderdi. Hastaneye gelip al!`,
-    id: (n, g) => `${n} mengirimimu ${g} koin sebagai tanda terima kasih. Ambil di rumah sakit!`,
-    ms: (n, g) => `${n} menghantar ${g} syiling kepada anda sebagai tanda terima kasih. Ambil di hospital!`,
+    en: (n, g) => `${n} sent you ${g} ${g === 1 ? 'coin' : 'coins'} as thanks. Collect them at the stable!`,
+    sv: (n, g) => `${n} skickade ${g} mynt till dig som tack. Hämta dem i stallet!`,
   },
   // kom tillbaka (efter 3, 7 och 14 dagar utan spel)
   tillbaka: {
-    en: () => 'The waiting room is full of sniffles and hiccups, and the reception is ringing. Come back to your hospital!',
-    sv: () => 'Väntrummet är fullt av snuvor och hickor, och det plingar i receptionen. Kom tillbaka till ditt sjukhus!',
-    de: () => 'Das Wartezimmer ist voller Schnupfen und Schluckauf, und an der Rezeption klingelt es. Komm zurück in dein Krankenhaus!',
-    fr: () => "La salle d'attente est pleine de rhumes et de hoquets, et la réception sonne. Reviens à ton hôpital !",
-    es: () => 'La sala de espera está llena de resfriados e hipos, y suena la recepción. ¡Vuelve a tu hospital!',
-    it: () => 'La sala d\'attesa è piena di raffreddori e singhiozzi, e la reception suona. Torna al tuo ospedale!',
-    pt: () => 'A sala de espera está cheia de resfriados e soluços, e a recepção está tocando. Volte para o seu hospital!',
-    nl: () => 'De wachtkamer zit vol snotneuzen en hikken, en de bel bij de receptie gaat. Kom terug naar je ziekenhuis!',
-    da: () => 'Venteværelset er fuldt af snue og hikke, og det ringer i receptionen. Kom tilbage til dit hospital!',
-    nb: () => 'Venterommet er fullt av snue og hikke, og det ringer i resepsjonen. Kom tilbake til sykehuset ditt!',
-    fi: () => 'Odotushuone on täynnä nuhaa ja hikkaa, ja vastaanoton kello soi. Tule takaisin sairaalaasi!',
-    pl: () => 'Poczekalnia jest pełna katarów i czkawek, a w recepcji dzwoni dzwonek. Wróć do swojego szpitala!',
-    tr: () => 'Bekleme salonu nezle ve hıçkırıkla dolu, resepsiyon zili çalıyor. Hastanene geri dön!',
-    id: () => 'Ruang tunggu penuh pilek dan cegukan, dan bel resepsionis berbunyi. Ayo kembali ke rumah sakitmu!',
-    ms: () => 'Bilik menunggu penuh dengan selesema dan sedu, dan loceng kaunter sedang berbunyi. Kembalilah ke hospital anda!',
+    en: () => 'Kanel is peeking out of her stall and whinnying for hay. Come back to your ranch!',
+    sv: () => 'Kanel tittar ut ur boxen och gnäggar efter hö. Kom tillbaka till din gård!',
+    de: () => 'Kanel schaut aus ihrer Box und wiehert nach Heu. Komm zurück auf deinen Hof!',
+    fr: () => "Kanel passe la tête hors de son box et hennit pour avoir du foin. Reviens à ton ranch !",
+    es: () => 'Kanel asoma la cabeza por su box y relincha pidiendo heno. ¡Vuelve a tu rancho!',
+    it: () => 'Kanel sbircia fuori dal box e nitrisce per il fieno. Torna al tuo ranch!',
+    pt: () => 'Kanel está espiando da baia e relinchando por feno. Volte para o seu rancho!',
+    nl: () => 'Kanel kijkt uit haar box en hinnikt om hooi. Kom terug naar je ranch!',
+    da: () => 'Kanel kigger ud af sin boks og vrinsker efter hø. Kom tilbage til din gård!',
+    nb: () => 'Kanel titter ut av boksen og knegger etter høy. Kom tilbake til gården din!',
+    fi: () => 'Kanel kurkistaa karsinastaan ja hirnuu heinää. Tule takaisin tallillesi!',
+    pl: () => 'Kanel wygląda z boksu i rży o siano. Wróć na swoje ranczo!',
+    tr: () => 'Kanel ahırından başını uzatmış, saman için kişniyor. Çiftliğine geri dön!',
+    id: () => 'Kanel mengintip dari kandangnya dan meringkik minta jerami. Ayo kembali ke peternakanmu!',
+    ms: () => 'Kanel menjenguk dari kandangnya dan meringkik meminta jerami. Kembalilah ke ladang anda!',
   },
 };
-// Spelets händelse: Hospital Tycoon 1.0 har ingen. Standardsvaret är därför id 'none' med datum långt fram, så att
+// Spelets händelse: Pixel Ranch 1.0 har ingen. Standardsvaret är därför id 'none' med datum långt fram, så att
 // en klient som jämför datum aldrig ser den som aktiv. En händelse slås på utan appbygge med Worker-variablerna
 // HANDELSE_ID/HANDELSE_START/HANDELSE_END.
 const HANDELSE = { id: 'none', start: '2099-12-30', end: '2099-12-31' };
@@ -185,7 +172,7 @@ async function apnsJwt(env) {
   jwt = `${h}.${k}.${b64u(sig)}`; jwtT = s;
   return jwt;
 }
-const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' }; // appen öppnar sjukhuset för allt utom tack
+const DJUP = { van: 'dagens', tillbaka: 'dagens', tack: 'tack' }; // appen öppnar gården för allt utom tack
 async function skickaPush(env, token, body, typ) {
   if (!env.APNS_KEY) return { status: 0, reason: 'ingen APNS_KEY' };
   try {
@@ -229,14 +216,14 @@ async function tillbaka(env, nu, hub = hubOf(env)) {
 function landning(kod) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-itunes-app" content="app-id=${APP_ID}"><meta name="robots" content="noindex"><title>Horse Stable: Pixel Ranch</title>
-<style>html,body{height:100%;margin:0}body{background:#1c2240;background-image:linear-gradient(180deg,#1c2240 0%,#2e3566 55%,#b8743a 100%);color:#fff8ec;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
-main{padding:32px 24px;max-width:360px;background:rgba(28,34,64,.85);border:2px solid #f2c14e;border-radius:14px;margin:16px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px;color:#f2c14e}p{margin:0 0 20px;color:#ecdcc4}
-.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#f2c14e;margin:0 0 28px}
-a.knapp{display:block;background:#f2c14e;color:#1c2240;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
+<style>html,body{height:100%;margin:0}body{background:#7fae4e;background-image:linear-gradient(180deg,#9fd4e8 0%,#c8e8c0 45%,#7fae4e 100%);color:#fff8ec;font:17px/1.5 Georgia,'Times New Roman',serif;display:flex;align-items:center;justify-content:center;text-align:center}
+main{padding:32px 24px;max-width:360px;background:rgba(42,28,30,.88);border:2px solid #9a6a3e;border-radius:14px;margin:16px}h1{font-size:28px;margin:0 0 8px;letter-spacing:.5px;color:#fff3dc}p{margin:0 0 20px;color:#ecdcc4}
+.kod{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;color:#d9684a;margin:0 0 28px}
+a.knapp{display:block;background:#d9684a;color:#fff8ec;text-decoration:none;font-weight:700;padding:15px 20px;border-radius:12px;margin:0 0 18px}
 a.lank{color:#e8b98a;font-size:15px}</style></head><body><main>
-<h1>Horse Stable: Pixel Ranch</h1><p>A friend invites you to run a pixel hospital. Add their code, build rooms, cure silly illnesses and see whose clinic reaches level ten first!</p>
+<h1>Horse Stable: Pixel Ranch</h1><p>A friend invites you to their pixel horse ranch. Add their code, care for your ponies, win rosettes and see whose ranch reaches level ten first!</p>
 <div class="kod">${kod}</div>
-<a class="knapp" href="horsestable://v/${kod}">Open Hospital Tycoon</a>
+<a class="knapp" href="horsestable://v/${kod}">Open Horse Stable</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
 </main></body></html>`;
 }
@@ -249,7 +236,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Horse Stable: Pixel Ranch – the next patient is already in the waiting room.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Horse Stable: Pixel Ranch – Kanel is waiting for her hay.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -450,8 +437,8 @@ export class Hub extends DurableObject {
     this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', jag.kod, kod, kod, jag.kod);
     return { ok: true };
   }
-  // dagens resultat: antalet botade patienter (stjarnor) växer under dagen, så värdena höjs men sänks aldrig samma dag.
-  // Kompispushen («din kompis driver sitt sjukhus nu») går första gången i dag som minst en patient botats.
+  // dagens resultat: antalet ridna tävlingar (stjarnor) växer under dagen, så värdena höjs men sänks aldrig samma dag.
+  // Kompispushen («din kompis tävlar nu») går första gången i dag som minst en tävling ridits.
   dag(id, p, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
@@ -470,7 +457,7 @@ export class Hub extends DurableObject {
     const push = [];
     for (const f of this.rader(`SELECT s.id, s.kod, s.token, s.sprak, s.tz, s.dag, s.stjarnor, s.vpush FROM vanner v JOIN spelare s ON s.kod = v.b
       WHERE v.a = ? AND s.token IS NOT NULL`, jag.kod)) {
-      if (f.dag && f.dag >= p.dag && f.stjarnor > 0) continue; // har redan botat en patient i dag (spelar redan)
+      if (f.dag && f.dag >= p.dag && f.stjarnor > 0) continue; // har redan ridit en tävling i dag (spelar redan)
       const l = lokal(nu, f.tz);
       if (tystH(l.h)) continue;                       // tysta timmar 21–08 hos mottagaren
       if (f.vpush === l.dag) continue;                // högst en kompispush per mottagare och dag
