@@ -49,3 +49,4 @@ Provkört i Playwright vid 390×844 (sv, en, de) och 430×932 (fi), som ny spela
 | 2026-12-21 | app/ios (Capacitor-projektet) kopierades från Hospital: bundle-id, ikon, startbild och push-servern bytta | bygg.sh behöver entitlements (push) och Assets.xcassets |
 | 2026-12-21 | App Store-bilderna bara i 6,9" (5 per språk). Granskningsfilmen ligger som bilaga i App Review | Apple kräver inte 6,5" när 6,9" finns |
 | 2026-12-21 | 1.0 (1) inskickad till App Review (af78b37b) med alla 6 köpen, AFTER_APPROVAL | Bygget VALID, inskickskoll 0 fel, 4.3-kollen ok |
+| 2026-12-21 | Inskicket af78b37b drogs tillbaka. Fyra ställen ritade ikoner i skala 1 eller 3–4 (egenskaper, pälsbokens stjärnor, resultatets stjärnor och rosett, startpaketet). Nu finns 9×9-miniikoner och allt ritas ×2. Butiksbilderna görs om och 1.0 bygge 2 skickas in | Carl: «är det gjort i drömgården stil?» Blandade pixelstorlekar är det första Carl underkänner |
