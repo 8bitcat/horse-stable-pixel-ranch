@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ikon</title></head><body>
+<script src="../spel/js/kit.js"></script><script src="../spel/js/figur.js"></script>
+<script type="module">
+// Appikonen = G.appikon() (64×64 bildpunkter) förstorad ×16 utan utjämning. Startbilden: himmel-färg med ikonen ×8 i mitten.
+import * as G from '../spel/js/grafik.js';
+const skala = (c, s, W, H, bg) => { const u = document.createElement('canvas'); u.width = W; u.height = H; const g = u.getContext('2d'); g.imageSmoothingEnabled = false;
+  if(bg){ g.fillStyle = bg; g.fillRect(0, 0, W, H); } g.drawImage(c, (W - c.width * s) / 2, (H - c.height * s) / 2, c.width * s, c.height * s); return u; };
+window.__ut = {
+  ikon: () => skala(G.appikon(), 16, 1024, 1024).toDataURL('image/png'),
+  splash: () => skala(G.appikon(), 8, 2732, 2732, '#2a1c1e').toDataURL('image/png'),
+};
+</script></body></html>
