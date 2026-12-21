@@ -180,7 +180,12 @@ const TYPER = {
   // ---------- resultatet efter ett lopp ----------
   resultat(m){
     const h = F.hast(m.hast), tran = m.loppTyp === 'tran'; if(!h){ C.modal = null; return; }
-    const hh = tran ? 380 : 470;
+    // u3/m8: ny färg och nivåmålen som loppet klarade, brutna på ord (aldrig «…»)
+    const iw = Math.min(C.W - 28, 362) - 32, extra = [];
+    if(!tran && m.nyFarg) extra.push({ r: radbryt(L(['New colour unlocked: {0}', 'Ny färg upplåst: {0}'], L(D.FARGER[m.nyFarg].namn)), iw, 13), ok: false });
+    if(!tran) for(const mal of m.malKlar || []) extra.push({ r: radbryt(L(['Level goal done: {0}', 'Nivåmål klart: {0}'], F.malText(mal)), iw - 26, 13), ok: true });
+    const extraH = extra.reduce((a, e) => a + e.r.length * 17 + 5, 0);
+    const hh = tran ? 380 : 470 + Math.max(0, extraH - 24);
     ruta(tran ? L(['Training done!', 'Träningen klar!']) : m.rosett ? L(['Place {0}!', 'Plats {0}!'], m.plac) : L(['Place {0}', 'Plats {0}'], m.plac), tran ? 'trana' : 'tavla', (x, y, w) => {
       const dt = C.t - (m.t0 || C.t);
       if(tran){
@@ -207,12 +212,20 @@ const TYPER = {
           text(`${i + 1}. ${a.namn}`, x + 6, yy, { storlek: 14, max: w - 130 }); text(L(['{0} faults', '{0} fel'], a.fel), x + w - 70, yy, { just: 'right', storlek: 13, farg: FARG.gra }); text(`${a.tid.toFixed(1)} s`, x + w - 4, yy, { just: 'right', storlek: 13, farg: FARG.gra }); });
         if(!m.flugit && dt > 1.0){ m.flugit = true; F.flyg(x + w / 2, ly + 170, 'mynt', 0, m.rosett ? 8 : 3); }
         ikon('mynt', x + w / 2 - 50, ly + 160); text('+' + tal(m.mynt || 0), x + w / 2 - 12, ly + 186, { storlek: 22 });
-        if(m.nyFarg) text(L(['New colour unlocked: {0}', 'Ny färg upplåst: {0}'], L(D.FARGER[m.nyFarg].namn)), x + w / 2, ly + 210, { just: 'center', storlek: 13, farg: FARG.gron });
+        let ry = ly + 208;
+        for(const e of extra){ if(e.ok) bild(G.mini('ok'), x + 2, ry - 15); e.r.forEach((t, i) => text(t, e.ok ? x + 26 : x + w / 2, ry + i * 17, { just: e.ok ? 'left' : 'center', storlek: 13, farg: FARG.gron })); ry += e.r.length * 17 + 5; }
+        const by = Math.max(ly + 224, ry - 2);
         const k = D.KLASSER.find((q) => q.id === m.klass), nasta = k && m.plac === 1 ? D.KLASSER[D.KLASSER.indexOf(k) + 1] : null;
-        const nastaOk = nasta && nasta.niva <= S().niva && !F.kanRida(h);
-        knapp('resNasta', x, ly + 224, w, 48, nastaOk ? L(['Next class: {0}', 'Nästa klass: {0}'], L(nasta.namn)) : !F.kanRida(h) && m.loppTyp !== 'helg' ? L(['Try again', 'Försök igen']) : L(['Care for {0}', 'Sköt om {0}'], h.namn),
-          () => { if(nastaOk){ C.modal = null; F.forsokLopp('tav', h.id, nasta.id); } else if(!F.kanRida(h) && m.loppTyp !== 'helg'){ C.modal = null; F.forsokLopp('tav', h.id, m.klass); } else { F.tillbakaFranLopp(); F.oppnaBox(h.id); } }, { farg: m.rosett ? 'gul' : 'gron' });
-        knapp('resGard', x, ly + 280, w, 40, L(['Back to the farm', 'Tillbaka till gården']), () => F.tillbakaFranLopp(), { farg: 'vit', storlek: 14 });
+        const nastaOk = nasta && nasta.niva <= S().niva && !F.kanRida(h), igen = !F.kanRida(h) && m.loppTyp !== 'helg';
+        const rid = () => { if(nastaOk){ C.modal = null; F.forsokLopp('tav', h.id, nasta.id); } else if(igen){ C.modal = null; F.forsokLopp('tav', h.id, m.klass); } else { F.tillbakaFranLopp(); F.oppnaBox(h.id); } };
+        if(m.rosett){
+          // u3/m8: efter en vinst leder huvudknappen hem till gården, där nivån och gåvan väntar
+          knapp('resGard', x, by, w, 48, L(['Back to the farm', 'Tillbaka till gården']), () => F.tillbakaFranLopp(), { farg: 'gul' });
+          knapp('resNasta', x, by + 56, w, 40, nastaOk ? L(['Next class: {0}', 'Nästa klass: {0}'], L(nasta.namn)) : igen ? L(['Ride again', 'Rid igen']) : L(['Care for {0}', 'Sköt om {0}'], h.namn), rid, { farg: 'vit', storlek: 14 });
+        } else {
+          knapp('resNasta', x, by, w, 48, igen ? L(['Try again', 'Försök igen']) : L(['Care for {0}', 'Sköt om {0}'], h.namn), rid, { farg: 'gron' });
+          knapp('resGard', x, by + 56, w, 40, L(['Back to the farm', 'Tillbaka till gården']), () => F.tillbakaFranLopp(), { farg: 'vit', storlek: 14 });
+        }
       } }, hh, { las: true });
   },
   // ---------- K8: pausen i hinderbanan ----------

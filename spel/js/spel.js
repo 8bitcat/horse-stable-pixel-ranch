@@ -504,6 +504,7 @@ function startLopp(typ, h, klassId){
   const perf = 17 * (0.8 + h.stats[2] / 100 * 0.6) * vard * sadel * (guide ? 2 : 1);
   const L0 = { typ, guide, hast: h.id, klass: klassId || null, hinder, mal: x + 120, x: 0, fart, v: fart, hopp: null, tid: 0, res: { perfekt: 0, bra: 0, riv: 0 }, slut: 0, start: 1.1, bra, perf, J: 0.7, hojd, txt: [], slowmo: 1, fi: 0 };
   L0.par = L0.mal / fart;
+  L0.malFore = (D.NIVAER[S.niva].mal || []).map((m) => { const [a, b] = malVarde(m); return a >= b; });   // u3: vilka nivåmål loppet klarade
   if(typ !== 'tran'){ const mot = typ === 'helg' ? Math.min(0.8, 0.25 + S.niva * 0.06) : k.mot; L0.mot = D.MOTSTANDARE.slice().sort(() => Math.random() - 0.5).slice(0, 5).map((namn) => {
       let fel = 0; for(let i = 0; i < n; i++) if(Math.random() < Math.max(0.03, 0.34 - mot * 0.32)) fel += 4; return { namn, fel, tid: L0.par * (1.1 - mot * 0.1 + Math.random() * 0.08) }; }); }
   T.lopp = L0; C.scen = 'bana'; C.modal = null; musik(typ === 'tran' ? 'bana' : 'tavling'); P.h('lopp_start', { typ, klass: klassId || '' });
@@ -575,6 +576,7 @@ function loppKlart(){
     if(Lp.typ === 'helg') S.helg = dagStr();
     P.h('tavling', { klass: Lp.klass || 'helg', plac });
   }
+  res.malKlar = (D.NIVAER[S.niva].mal || []).filter((m, i) => { const [a, b] = malVarde(m); return Lp.malFore && !Lp.malFore[i] && a >= b; });
   T.senastRes = res; spara(); P.tillServern();
   M.oppna('resultat', res);
 }

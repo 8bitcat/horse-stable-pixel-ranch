@@ -338,4 +338,6 @@ export default {
   "Your daily gift is waiting in the stable.": "Päivän lahjasi odottaa tallissa.",
   "{0} misses you. Pop by with some hay?": "{0} kaipaa sinua. Tulisitko käymään heinien kanssa?",
   "The horses are waiting for you at the ranch. One more rosette?": "Hevoset odottavat sinua tilalla. Vielä yksi ruusuke?",
+  "Level goal done: {0}": "Tason tavoite tehty: {0}",
+  "Ride again": "Ratsasta uudelleen",
 };

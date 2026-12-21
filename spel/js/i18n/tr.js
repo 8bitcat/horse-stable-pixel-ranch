@@ -338,4 +338,6 @@ export default {
   "Your daily gift is waiting in the stable.": "Günlük hediyen ahırda seni bekliyor.",
   "{0} misses you. Pop by with some hay?": "{0} seni özledi. Biraz otla uğrar mısın?",
   "The horses are waiting for you at the ranch. One more rosette?": "Atlar çiftlikte seni bekliyor. Bir rozet daha?",
+  "Level goal done: {0}": "Seviye hedefi tamam: {0}",
+  "Ride again": "Tekrar bin",
 };

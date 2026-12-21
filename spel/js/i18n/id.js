@@ -338,4 +338,6 @@ export default {
   "Your daily gift is waiting in the stable.": "Hadiah harianmu menunggu di istal.",
   "{0} misses you. Pop by with some hay?": "{0} kangen kamu. Mampir bawa jerami?",
   "The horses are waiting for you at the ranch. One more rosette?": "Kuda-kuda menunggumu di peternakan. Satu pita lagi?",
+  "Level goal done: {0}": "Target level selesai: {0}",
+  "Ride again": "Tunggangi lagi",
 };

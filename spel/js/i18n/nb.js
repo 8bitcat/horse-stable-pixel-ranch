@@ -338,4 +338,6 @@ export default {
   "Your daily gift is waiting in the stable.": "Dagens gave venter på deg i stallen.",
   "{0} misses you. Pop by with some hay?": "{0} savner deg. Stikker du innom med litt høy?",
   "The horses are waiting for you at the ranch. One more rosette?": "Hestene venter på deg på gården. En rosett til?",
+  "Level goal done: {0}": "Nivåmål klart: {0}",
+  "Ride again": "Ri igjen",
 };

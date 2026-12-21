@@ -338,4 +338,6 @@ export default {
   "Your daily gift is waiting in the stable.": "Je dagcadeau wacht in de stal.",
   "{0} misses you. Pop by with some hay?": "{0} mist je. Kom je even langs met wat hooi?",
   "The horses are waiting for you at the ranch. One more rosette?": "De paarden wachten op je op de ranch. Nog een rozet?",
+  "Level goal done: {0}": "Leveldoel gehaald: {0}",
+  "Ride again": "Nog een keer rijden",
 };

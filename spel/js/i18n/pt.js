@@ -338,4 +338,6 @@ export default {
   "Your daily gift is waiting in the stable.": "Seu brinde diário está esperando no estábulo.",
   "{0} misses you. Pop by with some hay?": "{0} está com saudade. Que tal passar com um pouco de feno?",
   "The horses are waiting for you at the ranch. One more rosette?": "Os cavalos estão esperando você no rancho. Mais uma roseta?",
+  "Level goal done: {0}": "Objetivo do nível concluído: {0}",
+  "Ride again": "Montar de novo",
 };
