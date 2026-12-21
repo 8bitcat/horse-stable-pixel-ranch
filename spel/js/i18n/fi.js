@@ -340,4 +340,8 @@ export default {
   "The horses are waiting for you at the ranch. One more rosette?": "Hevoset odottavat sinua tilalla. Vielä yksi ruusuke?",
   "Level goal done: {0}": "Tason tavoite tehty: {0}",
   "Ride again": "Ratsasta uudelleen",
+  "1 rosette": "1 ruusuke",
+  "Care for a horse once": "Hoida hevosta kerran",
+  "Train once": "Treenaa kerran",
+  "Ride 1 show": "Ratsasta 1 kisa",
 };

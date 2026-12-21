@@ -340,4 +340,8 @@ export default {
   "The horses are waiting for you at the ranch. One more rosette?": "De paarden wachten op je op de ranch. Nog een rozet?",
   "Level goal done: {0}": "Leveldoel gehaald: {0}",
   "Ride again": "Nog een keer rijden",
+  "1 rosette": "1 rozet",
+  "Care for a horse once": "Verzorg één keer een paard",
+  "Train once": "Train 1 keer",
+  "Ride 1 show": "Rijd 1 wedstrijd",
 };

@@ -340,4 +340,8 @@ export default {
   "The horses are waiting for you at the ranch. One more rosette?": "I cavalli ti aspettano al ranch. Un'altra coccarda?",
   "Level goal done: {0}": "Obiettivo del livello raggiunto: {0}",
   "Ride again": "Cavalca ancora",
+  "1 rosette": "1 coccarda",
+  "Care for a horse once": "Cura un cavallo una volta",
+  "Train once": "Allenati 1 volta",
+  "Ride 1 show": "Fai 1 gara",
 };

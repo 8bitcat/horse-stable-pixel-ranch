@@ -340,4 +340,8 @@ export default {
   "The horses are waiting for you at the ranch. One more rosette?": "Kuda-kuda menunggumu di peternakan. Satu pita lagi?",
   "Level goal done: {0}": "Target level selesai: {0}",
   "Ride again": "Tunggangi lagi",
+  "1 rosette": "1 pita",
+  "Care for a horse once": "Rawat kuda sekali",
+  "Train once": "Latihan 1 kali",
+  "Ride 1 show": "Ikut 1 lomba",
 };

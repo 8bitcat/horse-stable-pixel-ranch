@@ -340,4 +340,8 @@ export default {
   "The horses are waiting for you at the ranch. One more rosette?": "Atlar çiftlikte seni bekliyor. Bir rozet daha?",
   "Level goal done: {0}": "Seviye hedefi tamam: {0}",
   "Ride again": "Tekrar bin",
+  "1 rosette": "1 rozet",
+  "Care for a horse once": "Bir ata bir kez bak",
+  "Train once": "1 kez antrenman yap",
+  "Ride 1 show": "1 yarışa katıl",
 };

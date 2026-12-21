@@ -340,4 +340,8 @@ export default {
   "The horses are waiting for you at the ranch. One more rosette?": "Hestene venter på dig på gården. En roset mere?",
   "Level goal done: {0}": "Niveaumål klaret: {0}",
   "Ride again": "Rid igen",
+  "1 rosette": "1 roset",
+  "Care for a horse once": "Plej en hest én gang",
+  "Train once": "Træn 1 gang",
+  "Ride 1 show": "Rid 1 stævne",
 };

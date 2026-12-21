@@ -87,8 +87,10 @@ export function ritaToast(dt){
   // K5: med en ruta öppen ligger lapparna längst ner, så att de inte skymmer rutans rubrik och ✕
   const g = C.g; let y = C.modal || C.scen === 'bana' ? C.H - C.sb - 150 - (C.toast.length - 1) * 42 : C.scen === 'box' ? C.st + 146 : C.st + 252;   // på gården under snabbraden, i boxen över hästen
   for(const t of C.toast){ t.t += dt; const a = t.t < 0.2 ? t.t / 0.2 : t.t > 2.6 ? Math.max(0, 1 - (t.t - 2.6) / 0.4) : 1;
-    g.globalAlpha = a; const w = Math.min(C.W - 40, bredd(t.s, 14) + (t.ikon ? 48 : 28)); const x = Math.round((C.W - w) / 4) * 2;
-    panel(x, y, jamn(w), 36, 'mork'); if(t.ikon) ikon(t.ikon, x + 6, y + 2); text(t.s, x + (t.ikon ? 42 : 14), y + 23, { storlek: 14, farg: FARG.ljus, max: w - 20 }); y += 42; g.globalAlpha = 1; }
+    // u4: en lapp som är bredare än skärmen bryts på två rader i stället för att klippas i kanten
+    g.globalAlpha = a; const dx = t.ikon ? 42 : 14, w = Math.min(C.W - 40, bredd(t.s, 14) + dx + 14), x = Math.round((C.W - w) / 4) * 2;
+    const r = bredd(t.s, 14) + dx + 14 > w ? radbryt(t.s, w - dx - 12, 14).slice(0, 2) : [t.s], ph = r.length > 1 ? 52 : 36;
+    panel(x, y, jamn(w), ph, 'mork'); if(t.ikon) ikon(t.ikon, x + 6, y + ph / 2 - 16); r.forEach((s, i) => text(s, x + dx, y + 23 + i * 17 - (r.length - 1) * 1, { storlek: 14, farg: FARG.ljus, max: w - dx - 10 })); y += ph + 6; g.globalAlpha = 1; }
   C.toast = C.toast.filter((t) => t.t < 3);
 }
 export { L };

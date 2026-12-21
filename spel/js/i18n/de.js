@@ -340,4 +340,8 @@ export default {
   "The horses are waiting for you at the ranch. One more rosette?": "Die Pferde warten auf dem Hof auf dich. Noch eine Schleife?",
   "Level goal done: {0}": "Levelziel geschafft: {0}",
   "Ride again": "Nochmal reiten",
+  "1 rosette": "1 Schleife",
+  "Care for a horse once": "Einmal ein Pferd pflegen",
+  "Train once": "Trainiere 1-mal",
+  "Ride 1 show": "Reite 1 Turnier",
 };
