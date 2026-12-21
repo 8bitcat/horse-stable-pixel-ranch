@@ -188,7 +188,6 @@ export default {
   "One-time purchases. Shows are won with training, never with purchases.": "Zakupy jednorazowe. Zawody wygrywa się treningiem, nigdy zakupami.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Brakuje ci {0} monet. Trening, zawody i lekcje jazdy dają monety.",
   "Only for {0}": "Tylko: {0}",
-  "Congratulations on your first rosette! A thank-you pack for new riders:": "Brawo za pierwszą rozetę! Prezent dla nowych jeźdźców:",
   "Level {0} of 10: {1}": "Poziom {0} z 10: {1}",
   "Open level {0}!": "Otwórz poziom {0}!",
   "From two stalls to the Master Ranch": "Od dwóch boksów do Mistrzowskiego Rancza",
@@ -321,7 +320,6 @@ export default {
   "Show Wardrobe": "Garderoba na zawody",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Wszystkie 12 kolorów czapraków, kasków, warkoczyków i owijek.",
   "Rider Pack": "Pakiet jeźdźca",
-  "3,000 coins, a red saddle pad and an extra stall.": "3 000 monet, czerwony czaprak i dodatkowy boks.",
   "Starter": "Start",
   "Hay Loft": "Stodoła",
   "5,000 coins: a full day of care and shows.": "5 000 monet: cały dzień opieki i zawodów.",
@@ -351,4 +349,7 @@ export default {
   "Three new ones come tomorrow.": "Jutro będą trzy nowe.",
   "Back to {0}": "Wróć do: {0}",
   "Goals for the next level:": "Cele na następny poziom:",
+  "Congratulations on your rosette! A thank-you pack for new riders:": "Brawo za rozetę! Prezent dla nowych jeźdźców:",
+  "3,000 coins, a gold saddle pad and an extra stall.": "3 000 monet, złoty czaprak i dodatkowy boks.",
+  "Rosette Gold": "Złoto rozety",
 };

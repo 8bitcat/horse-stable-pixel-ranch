@@ -188,7 +188,6 @@ export default {
   "One-time purchases. Shows are won with training, never with purchases.": "Compras únicas. Los concursos se ganan entrenando, nunca comprando.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Te faltan {0} monedas. Los entrenos, los concursos y las clases de equitación dan monedas.",
   "Only for {0}": "Solo {0}",
-  "Congratulations on your first rosette! A thank-you pack for new riders:": "¡Felicidades por tu primera escarapela! Un pack de agradecimiento para nuevos jinetes:",
   "Level {0} of 10: {1}": "Nivel {0} de 10: {1}",
   "Open level {0}!": "¡Abre el nivel {0}!",
   "From two stalls to the Master Ranch": "De dos boxes al Rancho Maestro",
@@ -321,7 +320,6 @@ export default {
   "Show Wardrobe": "Vestuario de gala",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Los 12 colores para sudaderos, cascos, trenzas y vendas.",
   "Rider Pack": "Pack Jinete",
-  "3,000 coins, a red saddle pad and an extra stall.": "3.000 monedas, un sudadero rojo y un box extra.",
   "Starter": "Inicial",
   "Hay Loft": "Pajar",
   "5,000 coins: a full day of care and shows.": "5.000 monedas: un día entero de cuidados y concursos.",
@@ -351,4 +349,7 @@ export default {
   "Three new ones come tomorrow.": "Mañana llegan tres nuevas.",
   "Back to {0}": "Volver con {0}",
   "Goals for the next level:": "Objetivos para el siguiente nivel:",
+  "Congratulations on your rosette! A thank-you pack for new riders:": "¡Felicidades por tu escarapela! Un pack de agradecimiento para nuevos jinetes:",
+  "3,000 coins, a gold saddle pad and an extra stall.": "3.000 monedas, un sudadero dorado y un box extra.",
+  "Rosette Gold": "Oro de escarapela",
 };

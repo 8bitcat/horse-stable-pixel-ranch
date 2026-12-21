@@ -188,7 +188,6 @@ export default {
   "One-time purchases. Shows are won with training, never with purchases.": "Tek seferlik satın alımlar. Yarışlar satın alımla değil, antrenmanla kazanılır.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "{0} altın daha lazım. Antrenman, yarışlar ve binicilik dersleri altın kazandırır.",
   "Only for {0}": "Sadece {0}",
-  "Congratulations on your first rosette! A thank-you pack for new riders:": "İlk rozetin için tebrikler! Yeni biniciler için bir teşekkür paketi:",
   "Level {0} of 10: {1}": "Seviye {0} / 10: {1}",
   "Open level {0}!": "{0}. seviyeyi aç!",
   "From two stalls to the Master Ranch": "İki bokstan Usta Çiftliğe",
@@ -321,7 +320,6 @@ export default {
   "Show Wardrobe": "Yarışma Gardırobu",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Eyer pedleri, kasklar, örgüler ve bacak bandajları için 12 rengin hepsi.",
   "Rider Pack": "Binici Paketi",
-  "3,000 coins, a red saddle pad and an extra stall.": "3 000 altın, kırmızı bir eyer pedi ve ekstra bir boks.",
   "Starter": "Başlangıç",
   "Hay Loft": "Samanlık",
   "5,000 coins: a full day of care and shows.": "5 000 altın: tam bir günlük bakım ve yarış.",
@@ -351,4 +349,7 @@ export default {
   "Three new ones come tomorrow.": "Yarın üç yenisi gelir.",
   "Back to {0}": "Geri dön: {0}",
   "Goals for the next level:": "Sonraki seviyenin hedefleri:",
+  "Congratulations on your rosette! A thank-you pack for new riders:": "Rozetin için tebrikler! Yeni biniciler için bir teşekkür paketi:",
+  "3,000 coins, a gold saddle pad and an extra stall.": "3 000 altın, altın renkli bir eyer pedi ve ekstra bir boks.",
+  "Rosette Gold": "Rozet altını",
 };

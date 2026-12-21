@@ -112,6 +112,7 @@ export const GARDNAMN = ['Cinnamon Valley', 'Kaneldalen'];
 
 // ---------- utrustning (garderoben) ----------
 // 12 färger. «gratis» finns från start, «rosett» låses upp av vunna rosetter, «kop» kommer med Tävlingsgarderoben.
+// m14/p4: «paket» (Rosettguld) finns bara i Ryttarpaketet och syns i garderoben först när man har den.
 export const FARGER = {
   rod:    { namn: ['Red', 'Röd'],         hex: '#c23e3a', las: 'gratis' },
   bla:    { namn: ['Blue', 'Blå'],        hex: '#3d6cb8', las: 'gratis' },
@@ -125,8 +126,9 @@ export const FARGER = {
   svart:  { namn: ['Black', 'Svart'],     hex: '#3a2a2c', las: 'kop' },
   guld:   { namn: ['Gold', 'Guld'],       hex: '#f6d050', las: 'kop' },
   marin:  { namn: ['Navy', 'Marinblå'],   hex: '#284a88', las: 'kop' },
+  rosettguld: { namn: ['Rosette Gold', 'Rosettguld'], hex: '#eab22a', las: 'paket' },
 };
-export const FARGORDNING = ['rod', 'bla', 'gron', 'gul', 'lila', 'rosa', 'turkos', 'orange', 'vit', 'svart', 'guld', 'marin'];
+export const FARGORDNING = ['rod', 'bla', 'gron', 'gul', 'lila', 'rosa', 'turkos', 'orange', 'vit', 'svart', 'guld', 'marin', 'rosettguld'];
 // Delarna man kan färga: schabrak (under sadeln), hjälmen (ryttarens), flätor (manen) och benlindor
 export const DELAR = { schabrak: ['Saddle pad', 'Schabrak'], hjalm: ['Helmet', 'Hjälm'], flator: ['Braids', 'Flätor'], lindor: ['Leg wraps', 'Benlindor'] };
 export const DELORDNING = ['schabrak', 'hjalm', 'flator', 'lindor'];
@@ -142,7 +144,7 @@ export const KOP = {
   mastargard: { usd: '$19.99', kr: 199, once: true, mynt: 30000, namn: ['Master Ranch Pack', 'Mästargården'], text: ['30,000 coins, Saga the fjord horse, the Show Wardrobe and two extra stalls.', '30 000 mynt, fjordhästen Saga, Tävlingsgarderoben och två extra boxar.'], marke: ['Best value', 'Bäst värde'] },
   saga:       { usd: '$3.99',  kr: 39,  once: true, namn: ['Saga the Fjord Horse', 'Fjordhästen Saga'], text: ['A unique silver dun fjord horse with a quicker take-off, and her own stall.', 'En unik fjordhäst i silverblack med snabbare hoppstart, och en egen box.'], marke: ['Most popular', 'Populärast'] },
   garderob:   { usd: '$4.99',  kr: 49,  once: true, namn: ['Show Wardrobe', 'Tävlingsgarderob'], text: ['All 12 colours for saddle pads, helmets, braids and leg wraps.', 'Alla 12 färger till schabrak, hjälmar, flätor och benlindor.'] },
-  ryttarpaket:{ usd: '$1.99',  kr: 19,  once: true, namn: ['Rider Pack', 'Ryttarpaket'], text: ['3,000 coins, a red saddle pad and an extra stall.', '3 000 mynt, ett rött schabrak och en extra box.'], marke: ['Starter', 'Start'] },
+  ryttarpaket:{ usd: '$1.99',  kr: 19,  once: true, namn: ['Rider Pack', 'Ryttarpaket'], text: ['3,000 coins, a gold saddle pad and an extra stall.', '3 000 mynt, ett guldschabrak och en extra box.'], marke: ['Starter', 'Start'] },
   hoskulle:   { usd: '$2.99',  kr: 29,  mynt: 5000, namn: ['Hay Loft', 'Höskulle'], text: ['5,000 coins: a full day of care and shows.', '5 000 mynt: ett helt dygns skötsel och tävlingar.'] },
   morotspase: { usd: '$0.99',  kr: 10,  mynt: 1500, namn: ['Bag of Carrots', 'Morotspåse'], text: ['1,500 coins and 10 extra carrots.', '1 500 mynt och 10 extra morötter.'] },
 };

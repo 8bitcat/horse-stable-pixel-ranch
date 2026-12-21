@@ -188,7 +188,6 @@ export default {
   "One-time purchases. Shows are won with training, never with purchases.": "Eenmalige aankopen. Wedstrijden win je met training, nooit met aankopen.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Je hebt nog {0} munten nodig. Trainen, wedstrijden en rijlessen leveren allemaal munten op.",
   "Only for {0}": "Alleen voor {0}",
-  "Congratulations on your first rosette! A thank-you pack for new riders:": "Gefeliciteerd met je eerste rozet! Een bedankpakket voor nieuwe ruiters:",
   "Level {0} of 10: {1}": "Niveau {0} van 10: {1}",
   "Open level {0}!": "Open niveau {0}!",
   "From two stalls to the Master Ranch": "Van twee boxen tot de Meesterranch",
@@ -321,7 +320,6 @@ export default {
   "Show Wardrobe": "Wedstrijdgarderobe",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Alle 12 kleuren voor zadeldekjes, caps, vlechtjes en bandages.",
   "Rider Pack": "Ruiterpakket",
-  "3,000 coins, a red saddle pad and an extra stall.": "3 000 munten, een rood zadeldekje en een extra box.",
   "Starter": "Starter",
   "Hay Loft": "Hooizolder",
   "5,000 coins: a full day of care and shows.": "5 000 munten: een hele dag verzorgen en wedstrijden.",
@@ -351,4 +349,7 @@ export default {
   "Three new ones come tomorrow.": "Morgen komen er drie nieuwe.",
   "Back to {0}": "Terug naar {0}",
   "Goals for the next level:": "Doelen voor het volgende niveau:",
+  "Congratulations on your rosette! A thank-you pack for new riders:": "Gefeliciteerd met je rozet! Een bedankpakket voor nieuwe ruiters:",
+  "3,000 coins, a gold saddle pad and an extra stall.": "3 000 munten, een gouden zadeldekje en een extra box.",
+  "Rosette Gold": "Rozetgoud",
 };

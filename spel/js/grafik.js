@@ -874,6 +874,11 @@ const IK = {
   kop_garderob: P => { for(const [y, c] of [[10, ROD], [6, GUL], [2, BLA]]){ P.rect(2, y, 12, 4, c[1]); P.rect(2, y, 12, 1, c[0]); P.rect(2, y + 3, 12, 1, c[2]); P.rect(2, y, 1, 4, 0xfff8ec); P.rect(13, y, 1, 4, 0xfff8ec); } P.px(11, 3, GUL[1]); P.px(11, 7, 0xfff8ec); P.px(11, 11, GUL[1]); },
   kop_ryttarpaket: P => { P.ellips(6, 7, 5, 5, ROD[2]); P.ellips(6, 6, 4, 4, ROD[1]); for(let x = 0; x < 13; x++) for(let y = 9; y < 14; y++) P.d[y * 16 + x] = -1; P.rect(1, 9, 12, 2, ROD[2]); P.rect(1, 9, 12, 1, ROD[1]); P.px(4, 4, ROD[0]); P.px(5, 3, ROD[0]); P.rect(10, 11, 3, 1, ROD[3]); rnd(P, 11, 11, 3, 3, GULR); P.rect(11, 9, 1, 5, GUL[0]); },
   kop_hoskulle: P => { for(let y = 3; y < 13; y++) for(let x = 1; x < 12; x++) P.px(x, y, y < 5 ? HO[0] : y > 10 ? HO[2] : (x + y) % 4 === 0 ? HO[2] : HO[1]); P.rect(4, 3, 1, 10, HO[3]); P.rect(8, 3, 1, 10, HO[3]); P.px(0, 6, HO[1]); P.px(12, 8, HO[1]); rnd(P, 11, 11, 3, 3, GULR); P.rect(11, 9, 1, 5, GUL[0]); rnd(P, 13, 6, 2, 2, GULR); },
+  // m14/p4: guldschabraket i Ryttarpaketet: en brun sadel på ett guldschabrak med gräddvit kant, sett från sidan
+  schabrak_guld: P => { P.rect(1, 7, 14, 5, GUL[1]); P.rect(1, 7, 14, 1, GUL[0]); P.rect(1, 8, 1, 4, GUL[0]); P.rect(14, 8, 1, 4, GUL[2]); P.rect(2, 12, 12, 1, GUL[2]); P.d[12 * 16 + 1] = -1; P.d[12 * 16 + 14] = -1;
+    P.rect(2, 10, 12, 1, 0xfff8ec); P.rect(2, 11, 12, 1, GUL[2]);
+    P.rect(4, 5, 8, 2, TRA[2]); P.rect(4, 5, 8, 1, TRA[1]); P.rect(3, 3, 2, 3, TRA[2]); P.px(3, 3, TRA[1]); P.rect(11, 4, 2, 2, TRA[2]); P.px(11, 4, TRA[1]); P.rect(6, 7, 4, 3, TRA[3]); P.rect(6, 7, 4, 1, TRA[2]);
+    P.rect(8, 10, 1, 3, TRA[4]); P.rect(7, 13, 3, 1, STAL[2]); P.px(7, 12, STAL[2]); P.px(9, 12, STAL[2]); },
   kop_morotspase: P => { for(let j = 0; j < 9; j++) P.rect(3 - (j > 6 ? 0 : 0), 6 + j, 10, 1, j === 0 ? PAPPER[1] : j > 6 ? PAPPER[3] : PAPPER[2]); P.rect(3, 6, 1, 9, PAPPER[1]); P.rect(12, 6, 1, 9, PAPPER[4]); P.rect(5, 10, 6, 3, 0xfff8ec); P.px(7, 11, 0xf6a04a); P.px(8, 11, 0xf6a04a); P.px(9, 11, GRAS[2]);
     for(const [x, c] of [[4, 0], [7, 1], [10, 0]]){ P.rect(x, 3 - c, 2, 3 + c, 0xf6a04a); P.px(x + 1, 3 - c, 0xd07428); P.px(x, 2 - c, GRAS[1]); P.px(x + 1, 1 - c, GRAS[2]); P.px(x - 1, 1 - c + 1, GRAS[1]); } },
 };

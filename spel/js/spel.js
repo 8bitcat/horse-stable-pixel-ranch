@@ -34,6 +34,7 @@ function nyttSpel(){
 let S, befintlig = false;
 try { const r = Q.has('ny') ? null : localStorage.getItem(KEY); if(r){ S = Object.assign(nyttSpel(), JSON.parse(r)); befintlig = true; } } catch { /* ok */ }
 if(!S) S = nyttSpel();
+if(S.kop.ryttarpaket) S.farger.rosettguld = true;   // m14/p4: den som redan köpt Ryttarpaketet får också guldschabraket
 const T = { fx: [], flyg: [], vandrare: new Map(), anim: new Map(), lopp: null, box: null, verktyg: null, ko: [], tipsNu: null, skak: 0, studs: 0 };
 C.S = S; C.T = T;
 export function spara(){ S.sistSedd = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* fullt */ } }
@@ -832,10 +833,10 @@ function geSaga(){ if(S.hastar.some((h) => h.saga)) return; geBox(); const h = n
 P.kopKopplingar({
   ge(k){ const d = D.KOP[k]; if(!d) return false;
     if(d.once) S.kop[k] = true;
-    if(k === 'mastargard'){ mynt(30000, 'kop'); geSaga(); geBox(); geBox(); for(const f of Object.keys(D.FARGER)) S.farger[f] = true; S.kop.garderob = true; }
+    if(k === 'mastargard'){ mynt(30000, 'kop'); geSaga(); geBox(); geBox(); for(const f of Object.keys(D.FARGER)) if(D.FARGER[f].las !== 'paket') S.farger[f] = true; S.kop.garderob = true; }
     if(k === 'saga') geSaga();
-    if(k === 'garderob') for(const f of Object.keys(D.FARGER)) S.farger[f] = true;
-    if(k === 'ryttarpaket'){ mynt(3000, 'kop'); geBox(); S.farger.rod = true; const h = S.hastar[0]; if(h) h.ut.schabrak = 'rod'; }
+    if(k === 'garderob') for(const f of Object.keys(D.FARGER)) if(D.FARGER[f].las !== 'paket') S.farger[f] = true;
+    if(k === 'ryttarpaket'){ mynt(3000, 'kop'); geBox(); S.farger.rosettguld = true; const h = S.hastar[0]; if(h) h.ut.schabrak = 'rosettguld'; }
     if(k === 'hoskulle') mynt(5000, 'kop');
     if(k === 'morotspase'){ mynt(1500, 'kop'); S.morotExtra += 10; }
     spara(); fest(); ljud('kop'); flyg(C.W / 2, C.H / 2, 'mynt', 0, 8); return true; },

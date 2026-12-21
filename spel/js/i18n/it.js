@@ -188,7 +188,6 @@ export default {
   "One-time purchases. Shows are won with training, never with purchases.": "Acquisti una tantum. Le gare si vincono allenandosi, mai con gli acquisti.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Ti mancano {0} monete. Allenamenti, gare e lezioni di equitazione danno monete.",
   "Only for {0}": "Solo {0}",
-  "Congratulations on your first rosette! A thank-you pack for new riders:": "Complimenti per la prima coccarda! Un pacchetto di benvenuto per i nuovi cavalieri:",
   "Level {0} of 10: {1}": "Livello {0} di 10: {1}",
   "Open level {0}!": "Apri il livello {0}!",
   "From two stalls to the Master Ranch": "Da due box al Ranch Maestro",
@@ -321,7 +320,6 @@ export default {
   "Show Wardrobe": "Guardaroba da gara",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Tutti i 12 colori per sottosella, caschi, trecce e fasce.",
   "Rider Pack": "Pack Cavaliere",
-  "3,000 coins, a red saddle pad and an extra stall.": "3.000 monete, un sottosella rosso e un box in più.",
   "Starter": "Iniziale",
   "Hay Loft": "Fienile",
   "5,000 coins: a full day of care and shows.": "5.000 monete: un giorno intero di cure e gare.",
@@ -351,4 +349,7 @@ export default {
   "Three new ones come tomorrow.": "Domani ne arrivano tre nuove.",
   "Back to {0}": "Torna da {0}",
   "Goals for the next level:": "Obiettivi per il prossimo livello:",
+  "Congratulations on your rosette! A thank-you pack for new riders:": "Complimenti per la coccarda! Un pacchetto di benvenuto per i nuovi cavalieri:",
+  "3,000 coins, a gold saddle pad and an extra stall.": "3.000 monete, un sottosella dorato e un box in più.",
+  "Rosette Gold": "Oro coccarda",
 };

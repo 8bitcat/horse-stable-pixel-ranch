@@ -188,7 +188,6 @@ export default {
   "One-time purchases. Shows are won with training, never with purchases.": "Engangskjøp. Stevner vinnes med trening, aldri med kjøp.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Du mangler {0} mynter. Trening, stevner og ridetimer gir alle sammen mynter.",
   "Only for {0}": "Bare for {0}",
-  "Congratulations on your first rosette! A thank-you pack for new riders:": "Gratulerer med din første rosett! En takkepakke til nye ryttere:",
   "Level {0} of 10: {1}": "Nivå {0} av 10: {1}",
   "Open level {0}!": "Åpne nivå {0}!",
   "From two stalls to the Master Ranch": "Fra to bokser til Mestergården",
@@ -321,7 +320,6 @@ export default {
   "Show Wardrobe": "Stevnegarderobe",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Alle 12 farger til salunderlag, hjelmer, fletter og bandasjer.",
   "Rider Pack": "Rytterpakke",
-  "3,000 coins, a red saddle pad and an extra stall.": "3 000 mynter, et rødt salunderlag og en ekstra boks.",
   "Starter": "Start",
   "Hay Loft": "Høyloft",
   "5,000 coins: a full day of care and shows.": "5 000 mynter: et helt døgn med stell og stevner.",
@@ -351,4 +349,7 @@ export default {
   "Three new ones come tomorrow.": "Tre nye kommer i morgen.",
   "Back to {0}": "Tilbake til {0}",
   "Goals for the next level:": "Mål til neste nivå:",
+  "Congratulations on your rosette! A thank-you pack for new riders:": "Gratulerer med rosetten! En takkepakke til nye ryttere:",
+  "3,000 coins, a gold saddle pad and an extra stall.": "3 000 mynter, et gullfarget salunderlag og en ekstra boks.",
+  "Rosette Gold": "Rosettgull",
 };

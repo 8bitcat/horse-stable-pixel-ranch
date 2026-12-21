@@ -188,7 +188,6 @@ export default {
   "One-time purchases. Shows are won with training, never with purchases.": "Pembelian sekali sahaja. Pertandingan dimenangi dengan latihan, bukan dengan pembelian.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Kamu perlukan {0} syiling lagi. Latihan, pertandingan dan kelas menunggang semuanya memberi syiling.",
   "Only for {0}": "Hanya untuk {0}",
-  "Congratulations on your first rosette! A thank-you pack for new riders:": "Tahniah atas roset pertama kamu! Pakej terima kasih untuk penunggang baru:",
   "Level {0} of 10: {1}": "Tahap {0} daripada 10: {1}",
   "Open level {0}!": "Buka tahap {0}!",
   "From two stalls to the Master Ranch": "Dari dua kandang ke Ladang Agung",
@@ -321,7 +320,6 @@ export default {
   "Show Wardrobe": "Almari Pertandingan",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Semua 12 warna untuk alas pelana, keledar, tocang dan balutan kaki.",
   "Rider Pack": "Pakej Joki",
-  "3,000 coins, a red saddle pad and an extra stall.": "3,000 syiling, alas pelana merah dan satu kandang tambahan.",
   "Starter": "Pemula",
   "Hay Loft": "Stor Jerami",
   "5,000 coins: a full day of care and shows.": "5,000 syiling: sehari penuh penjagaan dan pertandingan.",
@@ -351,4 +349,7 @@ export default {
   "Three new ones come tomorrow.": "Tiga yang baru datang esok.",
   "Back to {0}": "Kembali ke {0}",
   "Goals for the next level:": "Matlamat untuk tahap seterusnya:",
+  "Congratulations on your rosette! A thank-you pack for new riders:": "Tahniah atas roset kamu! Pakej terima kasih untuk penunggang baru:",
+  "3,000 coins, a gold saddle pad and an extra stall.": "3,000 syiling, alas pelana emas dan satu kandang tambahan.",
+  "Rosette Gold": "Emas roset",
 };

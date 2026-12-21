@@ -188,7 +188,6 @@ export default {
   "One-time purchases. Shows are won with training, never with purchases.": "Pembelian sekali bayar. Lomba dimenangkan dengan latihan, tidak pernah dengan pembelian.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Kamu butuh {0} koin lagi. Latihan, lomba, dan les berkuda semuanya menghasilkan koin.",
   "Only for {0}": "Hanya untuk {0}",
-  "Congratulations on your first rosette! A thank-you pack for new riders:": "Selamat atas pita pertamamu! Paket terima kasih untuk penunggang baru:",
   "Level {0} of 10: {1}": "Level {0} dari 10: {1}",
   "Open level {0}!": "Buka level {0}!",
   "From two stalls to the Master Ranch": "Dari dua kandang sampai Ranch Utama",
@@ -321,7 +320,6 @@ export default {
   "Show Wardrobe": "Lemari Lomba",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Semua 12 warna untuk alas pelana, helm, kepang, dan balut kaki.",
   "Rider Pack": "Paket Berkuda",
-  "3,000 coins, a red saddle pad and an extra stall.": "3,000 koin, alas pelana merah, dan satu kandang ekstra.",
   "Starter": "Pemula",
   "Hay Loft": "Lumbung",
   "5,000 coins: a full day of care and shows.": "5,000 koin: sehari penuh perawatan dan lomba.",
@@ -351,4 +349,7 @@ export default {
   "Three new ones come tomorrow.": "Besok ada tiga yang baru.",
   "Back to {0}": "Kembali ke {0}",
   "Goals for the next level:": "Target untuk level berikutnya:",
+  "Congratulations on your rosette! A thank-you pack for new riders:": "Selamat atas pitamu! Paket terima kasih untuk penunggang baru:",
+  "3,000 coins, a gold saddle pad and an extra stall.": "3,000 koin, alas pelana emas, dan satu kandang ekstra.",
+  "Rosette Gold": "Emas pita",
 };

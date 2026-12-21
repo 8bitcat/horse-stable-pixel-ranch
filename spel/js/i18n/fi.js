@@ -188,7 +188,6 @@ export default {
   "One-time purchases. Shows are won with training, never with purchases.": "Kertaostoja. Kisat voitetaan treenillä, ei koskaan ostoilla.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Tarvitset vielä {0} kolikkoa. Treeneistä, kisoista ja ratsastustunneista saa kolikoita.",
   "Only for {0}": "Vain: {0}",
-  "Congratulations on your first rosette! A thank-you pack for new riders:": "Onnea ensimmäisestä ruusukkeesta! Kiitospaketti uusille ratsastajille:",
   "Level {0} of 10: {1}": "Taso {0}/10: {1}",
   "Open level {0}!": "Avaa taso {0}!",
   "From two stalls to the Master Ranch": "Kahdesta karsinasta Mestaritilaksi",
@@ -321,7 +320,6 @@ export default {
   "Show Wardrobe": "Kisavaatekaappi",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Kaikki 12 väriä satulahuopiin, kypäriin, letteihin ja pinteleihin.",
   "Rider Pack": "Ratsupaketti",
-  "3,000 coins, a red saddle pad and an extra stall.": "3 000 kolikkoa, punainen satulahuopa ja lisäkarsina.",
   "Starter": "Aloitus",
   "Hay Loft": "Heinävintti",
   "5,000 coins: a full day of care and shows.": "5 000 kolikkoa: kokonainen päivä hoitoa ja kisoja.",
@@ -351,4 +349,7 @@ export default {
   "Three new ones come tomorrow.": "Huomenna tulee kolme uutta.",
   "Back to {0}": "Takaisin: {0}",
   "Goals for the next level:": "Seuraavan tason tavoitteet:",
+  "Congratulations on your rosette! A thank-you pack for new riders:": "Onnea ruusukkeesta! Kiitospaketti uusille ratsastajille:",
+  "3,000 coins, a gold saddle pad and an extra stall.": "3 000 kolikkoa, kultainen satulahuopa ja lisäkarsina.",
+  "Rosette Gold": "Ruusukekulta",
 };

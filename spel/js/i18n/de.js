@@ -188,7 +188,6 @@ export default {
   "One-time purchases. Shows are won with training, never with purchases.": "Einmalige Käufe. Turniere gewinnt man mit Training, nie mit Käufen.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Dir fehlen {0} Münzen. Training, Turniere und Reitstunden bringen Münzen.",
   "Only for {0}": "Nur für {0}",
-  "Congratulations on your first rosette! A thank-you pack for new riders:": "Glückwunsch zur ersten Schleife! Ein Dankeschön-Paket für neue Reiter:",
   "Level {0} of 10: {1}": "Stufe {0} von 10: {1}",
   "Open level {0}!": "Stufe {0} öffnen!",
   "From two stalls to the Master Ranch": "Von zwei Boxen zum Meisterhof",
@@ -321,7 +320,6 @@ export default {
   "Show Wardrobe": "Turnier-Garderobe",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Alle 12 Farben für Schabracken, Helme, Zöpfe und Bandagen.",
   "Rider Pack": "Reiter-Paket",
-  "3,000 coins, a red saddle pad and an extra stall.": "3.000 Münzen, eine rote Schabracke und eine extra Box.",
   "Starter": "Starter",
   "Hay Loft": "Heuboden",
   "5,000 coins: a full day of care and shows.": "5.000 Münzen: ein ganzer Tag Pflege und Turniere.",
@@ -351,4 +349,7 @@ export default {
   "Three new ones come tomorrow.": "Morgen gibt es drei neue.",
   "Back to {0}": "Zurück zu {0}",
   "Goals for the next level:": "Ziele für die nächste Stufe:",
+  "Congratulations on your rosette! A thank-you pack for new riders:": "Glückwunsch zur Schleife! Ein Dankeschön-Paket für neue Reiter:",
+  "3,000 coins, a gold saddle pad and an extra stall.": "3.000 Münzen, eine goldene Schabracke und eine extra Box.",
+  "Rosette Gold": "Schleifengold",
 };

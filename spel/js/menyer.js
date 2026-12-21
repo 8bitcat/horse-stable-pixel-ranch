@@ -311,8 +311,9 @@ const TYPER = {
       const rp = G.ryttarePortratt(hex(s.hjalm)); if(rp){ bild(rp, x + w - rp.width * 2 - 10, y + 20); if(del === 'hjalm') text(L(D.DELAR.hjalm), x + w - rp.width - 10, y + 36 + rp.height * 2, { just: 'center', storlek: 12, farg: FARG.gra }); }
       return 150; };
     const rader = [R(56, (x, y, w) => { const bw = Math.floor(w / 4); D.DELORDNING.forEach((d, i) => knapp('del_' + d, x + i * bw, y + 6, bw - 6, 44, L(D.DELAR[d]), () => { m.del = d; ljud('klick'); }, { farg: d === del ? 'gul' : 'vit', storlek: 12 })); })];
-    const kol = 4; for(let i = 0; i < D.FARGORDNING.length; i += kol) rader.push(R(78, (x, y, w) => { const cw = Math.floor(w / kol);
-      for(let j = 0; j < kol && i + j < D.FARGORDNING.length; j++){ const f = D.FARGORDNING[i + j], d = D.FARGER[f], har = s.farger[f], cx = x + j * cw, vald = del === 'hjalm' ? s.hjalm === f : h.ut[del] === f;
+    const fl = D.FARGORDNING.filter((f) => D.FARGER[f].las !== 'paket' || s.farger[f]);   // paketfärgen syns först när man har den
+    const kol = 4; for(let i = 0; i < fl.length; i += kol) rader.push(R(78, (x, y, w) => { const cw = Math.floor(w / kol);
+      for(let j = 0; j < kol && i + j < fl.length; j++){ const f = fl[i + j], d = D.FARGER[f], har = s.farger[f], cx = x + j * cw, vald = del === 'hjalm' ? s.hjalm === f : h.ut[del] === f;
         C.g.fillStyle = vald ? 'rgba(246,208,80,0.45)' : 'rgba(156,122,72,0.12)'; C.g.fillRect(cx + 2, y + 2, cw - 4, 72);
         C.g.fillStyle = d.hex; C.g.fillRect(cx + cw / 2 - 16, y + 10, 32, 28); C.g.fillStyle = FARG.mork; C.g.fillRect(cx + cw / 2 - 16, y + 36, 32, 2);
         if(!har) ikon('las', cx + cw / 2 - 16, y + 8);
@@ -409,9 +410,9 @@ const TYPER = {
   erbjudande(){
     const s = S(), k = 'ryttarpaket', d = D.KOP[k], kvar = (s.startpaket.visad + 72 * 3600e3 - Date.now()) / 1000;
     ruta(L(d.namn), 'kop_ryttarpaket', (x, y, w) => { text(L(['Only for {0}', 'Bara i {0}'], tid(kvar)), x, y + 12, { storlek: 14, farg: FARG.rod });
-      stycke(L(['Congratulations on your first rosette! A thank-you pack for new riders:', 'Grattis till första rosetten! Ett tackpaket för nya ryttare:']), x, y + 36, w, { storlek: 14 });
+      stycke(L(['Congratulations on your rosette! A thank-you pack for new riders:', 'Grattis till rosetten! Ett tackpaket för nya ryttare:']), x, y + 36, w, { storlek: 14 });
       stycke(L(d.text), x, y + 80, w, { storlek: 15, farg: FARG.gron });
-      for(const [i, k] of ['mynt', 'box', 'garderob'].entries()) ikon(k, x + w * (i + 0.5) / 3 - 16, y + 134, 2);
+      for(const [i, k] of ['mynt', 'schabrak_guld', 'box'].entries()) ikon(k, x + w * (i + 0.5) / 3 - 16, y + 134, 2);
       knapp('erbjudandeKop', x, y + 188, w, 48, P.prisText(k), async () => { if(await kopa(k, 'erbjudande') === 'ok') C.modal = null; }, { farg: 'gul' });
       knapp('erbjudandeNej', x, y + 244, w, 40, L(['Maybe later', 'Kanske senare']), () => stang(), { farg: 'vit', storlek: 13 }); }, 360);
   },

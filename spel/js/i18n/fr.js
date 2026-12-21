@@ -188,7 +188,6 @@ export default {
   "One-time purchases. Shows are won with training, never with purchases.": "Achats uniques. Les concours se gagnent à l'entraînement, jamais avec des achats.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Il te manque {0} pièces. L'entraînement, les concours et les leçons rapportent des pièces.",
   "Only for {0}": "Seulement {0}",
-  "Congratulations on your first rosette! A thank-you pack for new riders:": "Bravo pour ton premier flot ! Un pack merci pour les nouveaux cavaliers :",
   "Level {0} of 10: {1}": "Niveau {0} sur 10 : {1}",
   "Open level {0}!": "Ouvrir le niveau {0} !",
   "From two stalls to the Master Ranch": "De deux boxes au Grand Ranch",
@@ -321,7 +320,6 @@ export default {
   "Show Wardrobe": "Tenues de concours",
   "All 12 colours for saddle pads, helmets, braids and leg wraps.": "Les 12 couleurs pour tapis de selle, bombes, tresses et bandes.",
   "Rider Pack": "Pack Cavalier",
-  "3,000 coins, a red saddle pad and an extra stall.": "3 000 pièces, un tapis de selle rouge et un box en plus.",
   "Starter": "Débutant",
   "Hay Loft": "Fenil",
   "5,000 coins: a full day of care and shows.": "5 000 pièces : une journée entière de soins et de concours.",
@@ -351,4 +349,7 @@ export default {
   "Three new ones come tomorrow.": "Trois nouvelles arrivent demain.",
   "Back to {0}": "Retour vers {0}",
   "Goals for the next level:": "Objectifs pour le niveau suivant :",
+  "Congratulations on your rosette! A thank-you pack for new riders:": "Bravo pour ton flot ! Un pack merci pour les nouveaux cavaliers :",
+  "3,000 coins, a gold saddle pad and an extra stall.": "3 000 pièces, un tapis de selle doré et un box en plus.",
+  "Rosette Gold": "Or de flot",
 };
