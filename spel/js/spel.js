@@ -509,7 +509,8 @@ function startLopp(typ, h, klassId){
   T.lopp = L0; C.scen = 'bana'; C.modal = null; musik(typ === 'tran' ? 'bana' : 'tavling'); P.h('lopp_start', { typ, klass: klassId || '' });
   if(guide) guideSteg(GS.HOPP);
 }
-const markY = () => Math.round(C.H * 0.64 / 2) * 2;
+const markY = () => Math.round(C.H * 0.66 / 2) * 2;
+const BZ = 1.6;   // u2: hur mycket fortare banan rullar på skärmen när kameran är närmare (världens x → skärmens x)
 function nastaHinder(Lp){ return Lp.hinder.find((o) => !o.res); }
 function hoppa(){
   const Lp = T.lopp; if(!Lp || Lp.slut || Lp.start > 0 || Lp.hopp) return;
@@ -534,7 +535,8 @@ function loppTick(dt){
   const sdt = dt * Lp.slowmo; Lp.tid += sdt; Lp.fi += sdt * Lp.v / 30;
   Lp.v += (Lp.fart - Lp.v) * Math.min(1, sdt * 1.2); Lp.x += Lp.v * sdt;
   if(Lp.hopp){ Lp.hopp.t += sdt; if(Lp.hopp.t >= Lp.J){ const ob = Lp.hopp.o; Lp.hopp = null; ljud('landa');
-      if(ob.res === 'riv'){ ob.rivT = 0.01; Lp.res.riv++; Lp.v *= 0.7; Lp.txt.push({ s: L(['Knocked a pole', 'Rivning']), f: '#ff9a84', t: 0 }); ljud('riv'); T.skak = C.t; } } }
+      if(ob.res === 'riv'){ ob.rivT = 0.01; Lp.res.riv++; Lp.v *= 0.7; Lp.txt.push({ s: L(['Knocked a pole', 'Rivning']), f: '#ff9a84', t: 0 }); ljud('riv'); T.skak = C.t; T.missar = (T.missar | 0) + 1; }
+      else T.missar = 0; } }
   // missat hinder (inget hopp): hästen tar sig över klumpigt och river
   if(o && !Lp.hopp && o.x - Lp.x < Lp.v * Lp.J / 2 - Lp.bra){ o.res = 'riv'; Lp.hopp = { t: Lp.J * 0.3, o }; ljud('hopp'); }
   for(const ob of Lp.hinder) if(ob.rivT > 0) ob.rivT += sdt;
@@ -585,7 +587,9 @@ function ritaBana(dt){
   const Lp = T.lopp; if(!Lp){ C.scen = 'gard'; return; }
   loppTick(dt);
   const h = hast(Lp.hast), my = markY(), tema = Lp.typ === 'tran' ? 'tran' : Lp.typ === 'helg' ? 'helg' : 'tav';
-  const camX = Lp.x - Math.round(C.W * 0.3);
+  // u2: kameran närmare. Hästen och hindren är ritade på nytt i dubbel storlek (fortfarande 1 bp = 2×2 punkter), och
+  // banan rullar BZ gånger fortare på skärmen. Spelets avstånd och tider är desamma som förut.
+  const hx = Math.round(C.W * 0.27 / 2) * 2, camX = Lp.x * BZ - hx, wx = (x) => Math.round(x * BZ - camX);
   // himlen och lagren
   // himlen är 1 bp bred och ritas 2× lodrätt, förankrad mot horisonten; ovanför fylls den översta tonen ut
   const him = G.himmel(tema), hh = him.height * 2, ytop = my - 40 - hh; g.imageSmoothingEnabled = false;
@@ -602,24 +606,26 @@ function ritaBana(dt){
   for(let i = gx0 - 2; i <= gx0 + Math.ceil(C.W / 32) + 2; i++){ const r = ((i * 2654435761) >>> 0) % 7, sx = i * 32 - camX;
     if(r === 0) bild(G.buske(i), sx, fy + 18); else if(r === 3) bild(G.blommor(i), sx + 6, fy + 30); else if(r === 5) bild(G.blommor(i + 1), sx + 10, fy + 92); }
   if(Lp.typ !== 'tran'){ const pc = G.publik(Math.floor(C.t * 4) % 2); for(let x = -((camX * 0.75) % 128) - 128; x < C.W; x += 128) bild(pc, x, my - 70); }
-  // avsprångsmarkeringar och hindren
-  for(const o of Lp.hinder){ const sx = o.x - camX; if(sx < -120 || sx > C.W + 120) continue;
-    if(!o.res){ const dStar = Lp.v * Lp.J / 2 + (D.HINDER[o.id].lang ? 14 : 0); const ac = G.avsprang(); bild(ac, sx - dStar - ac.width, my + 6); }
-    const c = o.rivT > 0 ? G.hinderRiven(o.id, o.farg, Lp.hojd, Math.min(3, Math.floor(o.rivT * 8))) : G.hinder(o.id, o.farg, Lp.hojd);
+  // avsprångspilarna och hindren. a5: pilen ligger där hästens framhovar ska vara när man trycker (FRAM punkter framför
+  // hästens mitt), och den tänds och blinkar när det är dags.
+  const FRAM = 16, nasta = nastaHinder(Lp);
+  for(const o of Lp.hinder){ const sx = wx(o.x); if(sx < -200 || sx > C.W + 200) continue;
+    if(!o.res){ const dStar = Lp.v * Lp.J / 2 + (D.HINDER[o.id].lang ? 14 : 0), e = o.x - Lp.x - dStar, nu = o === nasta && !Lp.hopp && Math.abs(e) <= Lp.bra;
+      const pc = G.avsprangPil(nu ? 1 + (Math.floor(C.t * 8) & 1) : 0); bild(pc, wx(o.x - dStar) + FRAM - G.PIL_SPETS * 2, my + 6); }
+    const c = o.rivT > 0 ? G.hinderRivenStor(o.id, o.farg, Lp.hojd, Math.min(3, Math.floor(o.rivT * 8))) : G.hinderStor(o.id, o.farg, Lp.hojd);
     bildFot(c, sx, my + 4); }
-  const mf = G.malflagga(Math.floor(C.t * 6) % 4); bildFot(mf, Lp.mal - camX, my + 4);
+  const mf = G.malflaggaStor(Math.floor(C.t * 6) % 4); bildFot(mf, wx(Lp.mal), my + 4);
   // hästen
   let hy = 0, anim = 'galopp', fi = Math.floor(Lp.fi) % 6;
   if(Lp.start > 0){ anim = 'skritt'; fi = Math.floor(C.t * 6) % 4; }
-  if(Lp.hopp){ const p = Math.min(1, Lp.hopp.t / Lp.J); hy = Math.sin(Math.PI * p) * (54 + Lp.hojd * 6); anim = 'hopp'; fi = p < 0.22 ? 0 : p < 0.78 ? 1 : 2; }
+  if(Lp.hopp){ const p = Math.min(1, Lp.hopp.t / Lp.J); hy = Math.sin(Math.PI * p) * (54 + Lp.hojd * 6) * 1.45; anim = 'hopp'; fi = p < 0.22 ? 0 : p < 0.78 ? 1 : 2; }
   if(Lp.slut){ anim = Lp.slut > 0.5 ? 'glad' : 'galopp'; fi = Math.floor(C.t * 6) % (anim === 'glad' ? 4 : 6); }
-  const hx = Math.round(C.W * 0.3);
-  const sk = G.skuggaHast(30 - Math.round(hy / 12)); bild(sk, hx - sk.width, my + 2);
-  const rc = G.ryttareHast({ ras: h.ras, pals: h.pals, anim, fi, schabrak: h.ut.schabrak ? D.FARGER[h.ut.schabrak].hex : null, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null, lindor: h.ut.lindor ? D.FARGER[h.ut.lindor].hex : null, hjalm: D.FARGER[S.hjalm].hex, ryttare: true, sadel: true });
-  bildFot(rc, hx, my + 6 - Math.round(hy / 2) * 2);
-  if(!Lp.hopp && !Lp.slut && Lp.start <= 0 && Math.floor(Lp.fi * 0.5) % 6 === 0){ const dp = G.dammpuff(Math.floor(C.t * 8) % 4); bild(dp, hx - 50, my - 10); }
-  // texterna (Perfekt!, Bra!, Rivning)
-  for(const t of Lp.txt){ g.globalAlpha = Math.max(0, 1 - t.t / 1.1); text(t.s, hx, my - 130 - t.t * 40, { just: 'center', storlek: 22, farg: t.f, skugga: FARG.mork }); g.globalAlpha = 1; }
+  const sk = G.skuggaHast(62 - Math.round(hy / 8) * 2); bild(sk, hx - sk.width, my + 2);
+  const rc = G.ryttareHastStor({ ras: h.ras, pals: h.pals, anim, fi, schabrak: h.ut.schabrak ? D.FARGER[h.ut.schabrak].hex : null, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null, lindor: h.ut.lindor ? D.FARGER[h.ut.lindor].hex : null, hjalm: D.FARGER[S.hjalm].hex, ryttare: true, sadel: true });
+  const R0 = G.STOR_RYTTARE; bild(rc, hx - R0.ox * 2, my + 4 - R0.oy * 2 - Math.round(hy / 2) * 2);
+  if(!Lp.hopp && !Lp.slut && Lp.start <= 0 && Math.floor(Lp.fi * 0.5) % 6 === 0){ const dp = G.dammpuff(Math.floor(C.t * 8) % 4); bild(dp, hx - 84, my - 8); bild(G.dammpuff((Math.floor(C.t * 8) + 2) % 4), hx - 58, my - 4); }
+  // texterna (Perfekt!, Bra!, Rivning) ovanför hästen
+  for(const t of Lp.txt){ g.globalAlpha = Math.max(0, 1 - t.t / 1.1); text(t.s, hx + 30, my - 150 - Math.round(hy) - t.t * 40, { just: 'center', storlek: 22, farg: t.f, skugga: FARG.mork }); g.globalAlpha = 1; }
   // överst: paus, framsteg, fel
   rundKnapp('paus', 10, C.st + 6, 44, 'vit', 'meny', L(['Pause', 'Paus']), () => { ljud('oppna'); M.oppna('paus'); });
   const klar = Lp.hinder.filter((o) => o.res).length;
@@ -631,7 +637,8 @@ function ritaBana(dt){
   matare(80, C.st + 62, C.W - 100, 8, Math.min(1, Lp.x / Lp.mal), 'gul');
   // starten och handen
   if(Lp.start > 0) text(Lp.start > 0.5 ? L(['Ready…', 'Redo…']) : L(['Gallop!', 'Galopp!']), C.W / 2, C.H * 0.32, { just: 'center', storlek: 30, farg: FARG.ljus, skugga: FARG.mork });
-  if(!Lp.slut && Lp.start <= 0 && (S.tot.trana < 2 || Lp.guide)){ text(L(['Tap when the horse reaches the green arrow', 'Tryck när hästen når den gröna pilen']), C.W / 2, C.H - C.sb - 40, { just: 'center', storlek: 15, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 20 }); }
+  // m5: hopptexten står kvar de fem första loppen och kommer tillbaka efter två missar i rad
+  if(!Lp.slut && Lp.start <= 0 && (S.tot.trana + S.tot.tavla < 5 || (T.missar | 0) >= 2 || Lp.guide)){ text(L(['Tap when the horse reaches the green arrow', 'Tryck när hästen når den gröna pilen']), C.W / 2, C.H - C.sb - 40, { just: 'center', storlek: 15, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 20 }); }
   if(Lp.handNu){ bild(G.hand(Math.floor(C.t * 4) % 2), C.W / 2 - 16, my + 70); text(L(['Tap now!', 'Tryck nu!']), C.W / 2, my + 130, { just: 'center', storlek: 22, farg: FARG.guld, skugga: FARG.mork }); }
   kn('hoppa', 0, C.st + 80, C.W, C.H - C.st - 80, () => hoppa());
 }

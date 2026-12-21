@@ -319,6 +319,11 @@ export function hast(o){ return memo(nyckel('h', o), () => { const [w, h, ox] = 
 
 export function ryttareHast(o){ return memo(nyckel('r', o), () => { const P = Pix(48, 44), R = rasFor(o);
   hastRit(P, 25, 43, Object.assign({}, o, { ryttare: o.ryttare !== false, smuts: null, glans: 0, fol: false }), pose(o.anim || 'galopp', o.fi, R), 1); return ut(P); }); }
+// u2: hästen med ryttare i hinderbanan, dubbelt så stor. Ritad på nytt i skala 2 ur samma skelett (som närbilden i boxen),
+// inte förstorad, så att en bildpunkt är 2×2 skärmpunkter som allt annat. Marken under kroppens mitt ligger i (51, 90).
+export const STOR_RYTTARE = { b: 102, h: 92, ox: 51, oy: 90 };
+export function ryttareHastStor(o){ return memo(nyckel('R', o), () => { const M = STOR_RYTTARE, P = Pix(M.b, M.h), R = rasFor(o);
+  hastRit(P, M.ox, M.oy, Object.assign({}, o, { ryttare: o.ryttare !== false, smuts: null, glans: 0, fol: false }), pose(o.anim || 'galopp', o.fi, R), 2); return ut(P); }); }
 export function skuggaHast(b){ return memo('sh' + b, () => { const P = Pix(b, 4); P.skugga((b - 1) / 2, 1.5, b / 2 - 0.5, 1.6, 0.26); return P.canvas(); }); }
 
 const STOR_S = 1.9, STOR_OX = 38, STOR_OY = 62;
@@ -492,6 +497,46 @@ function hinderRit(id, farg, hojd, riv){ const D = HINDER[id] || HINDER.stang, k
   return ut(P, [(w - 1) / 2, B, w / 2 - 1, 1]); }
 export function hinder(id, farg, hojd){ return memo('hi' + id + farg + (hojd | 0), () => hinderRit(id, farg, hojd, null)); }
 export function hinderRiven(id, farg, hojd, fi){ return memo('hr' + id + farg + (hojd | 0) + ',' + (fi | 0), () => hinderRit(id, farg, hojd, kl(fi | 0, 0, 3))); }
+
+// ---------- hindren i närbild (u2: kameran närmare i hinderbanan) ----------
+// Ritade på nytt i större format, inte förstorade: dubbelt så höga och 1,5 gånger så breda, med 3 bp tjocka bommar
+// (ljus, bas, skugga) och 3 bp breda stöd med ljus vänsterkant. Samma hinder, färger och rivning som i liten skala.
+function bom3(P, x0, y0, x1, y1, C){ const n = Math.max(1, Math.abs(x1 - x0)); for(let i = 0; i <= n; i++){ const x = x0 + i, y = Math.round(y0 + (y1 - y0) * i / n), v = Math.floor(i / 6) & 1;
+  P.px(x, y, v ? 0xffffff : C[0]); P.px(x, y + 1, v ? 0xfff8ec : C[1]); P.px(x, y + 2, v ? VITT[2] : C[2]); if(!v && i % 6 === 5) P.px(x, y + 1, C[2]); } }
+function stod3(P, x, y0, y1, C){ const hh = y1 - y0 + 1; P.rect(x, y0, 3, hh, VITT[0]); P.rect(x, y0, 1, hh, 0xffffff); P.rect(x + 2, y0, 1, hh, VITT[2]);
+  P.rect(x, y0, 3, 3, C[1]); P.rect(x, y0, 2, 1, C[0]); P.px(x, y0 + 1, C[0]); P.rect(x + 2, y0 + 1, 1, 2, C[2]);
+  for(let y = y0 + 8; y < y1 - 3; y += 7) P.px(x + 1, y, VITT[2]);   // hålen för bomhållarna
+  P.rect(x - 1, y1, 5, 1, VITT[1]); P.px(x + 3, y1, VITT[2]); P.px(x - 1, y1, 0xfff8ec); }
+export function hinderMattStor(id, hojd){ const D = HINDER[id] || HINDER.stang, k = kl(hojd | 0, 0, 5); return [Math.round((D.b + 6) * 1.5), id === 'vatten' ? 26 : (D.h + Math.round(k * 2.4)) * 2 + 10]; }
+function hinderStorRit(id, farg, hojd, riv){ const D = HINDER[id] || HINDER.stang, k = kl(hojd | 0, 0, 5), [w, h] = hinderMattStor(id, hojd), P = Pix(w, h), C = ramp(hex(farg || '#c23e3a'));
+  const B = h - 2, topp = B - (D.h + Math.round(k * 2.4)) * 2 + 4, nb = 1 + ((k + 1) >> 1), L = 3, Rr = w - 6, b0 = L + 3, b1 = Rr - 1;
+  const bommar = (y0, y1, x0, x1) => { for(let i = 1; i <= nb; i++){ const y = Math.round(y0 + (y1 - y0) * i / (nb + 0.4)); bom3(P, x0, y, x1, y, C); } };
+  // den rivna bommen: fi 0 börjar falla, 1 faller, 2 studsar, 3 ligger på marken
+  const fall = (x0, x1, y) => { if(riv == null) return bom3(P, x0, y, x1, y, C); const f = kl(riv | 0, 0, 3), ned = B - 3 - y;
+    if(f === 0) bom3(P, x0, y + 2, x1, y + 5, C); else if(f === 1) bom3(P, x0, y + Math.round(ned * 0.45), x1, y + Math.round(ned * 0.8), C); else if(f === 2) bom3(P, x0 + 2, B - 9, x1 + 2, B - 3, C); else bom3(P, x0 + 3, B - 2, Math.min(w - 1, x1 + 3), B - 2, C); };
+  if(id === 'kryss'){ const hh = (7 + k * 2) * 2; stod3(P, L, B - hh - 8, B, C); stod3(P, Rr, B - hh - 8, B, C);
+    if(riv == null || riv < 1){ bom3(P, b0, B - hh + (riv === 0 ? 4 : 0), b1, B - 6, C); bom3(P, b0, B - 6, b1, B - hh, C); } else { bom3(P, b0, B - 6, b1, B - hh, C); fall(b0, b1, B - hh); } }
+  else if(id === 'oxer'){ const d = 15; stod3(P, L + d, topp - 6, B - 2, C); stod3(P, Rr, topp - 6, B - 2, C); bommar(topp - 2, B - 6, b0 + d, b1); bom3(P, b0 + d, topp - 2, b1, topp - 2, C);
+    stod3(P, L, topp, B, C); stod3(P, Rr - d, topp, B, C); bommar(topp + 4, B - 4, b0, b1 - d); fall(b0, b1 - d, topp + 4); }
+  else if(id === 'mur'){ const M = [0xf09a78, 0xd87458, 0xb05642, 0x884034]; stod3(P, L, topp - 4, B, C); stod3(P, Rr, topp - 4, B, C);
+    for(let y = topp + 5; y <= B; y++) for(let x = b0; x < Rr; x++){ const r = Math.floor((y - topp - 5) / 6), yy = (y - topp - 5) % 6, lod = (x - b0 + (r & 1) * 5) % 10 === 0;
+      P.px(x, y, lod ? M[2] : yy === 5 ? M[2] : yy === 0 ? M[0] : x === b0 ? M[0] : M[1]); }
+    const block = (x, y, i) => { P.rect(x, y, 6, 3, i & 1 ? 0xfff8ec : C[1]); P.rect(x, y, 6, 1, i & 1 ? 0xffffff : C[0]); P.rect(x, y + 2, 6, 1, i & 1 ? VITT[2] : C[2]); };
+    for(let i = 0, x = b0; x + 6 <= Rr; x += 6, i++){ if(riv != null && (i === 1 || i === 2)){ const f = kl(riv | 0, 0, 3), yy = [topp + 3, topp + 3 + Math.round((B - topp) * 0.5), B - 7, B - 2][f]; block(x + (f > 1 ? i * 3 : 0) + (f === 3 ? 3 : 0), Math.min(B - 2, yy + (i === 2 && f < 3 ? 2 : 0)), i); } else block(x, topp + 2, i); } }
+  else if(id === 'vatten'){ const y0 = B - 10; for(let y = y0; y <= B; y++) for(let x = 5 + (B - y > 6 ? 2 : 0); x < w - 4 - (y - y0 < 2 ? 2 : 0); x++) P.px(x, y, y <= y0 + 1 ? VATTEN[0] : y >= B - 1 ? VATTEN[3] : (x + y * 3) % 11 === 0 ? VATTEN[0] : y > B - 4 ? VATTEN[2] : VATTEN[1]);
+    for(let x = 8; x < w - 8; x += 9){ P.rect(x, y0 + 4, 3, 1, 0xffffff); P.px(x + 1, y0 + 3, VATTEN[0]); }
+    P.rect(3, y0 - 2, w - 6, 2, 0xfff8ec); P.rect(3, y0 - 1, w - 6, 1, VITT[2]);
+    for(const x of [1, w - 4]){ P.rect(x, B - 12, 3, 13, 0xfff8ec); P.rect(x, B - 12, 1, 13, 0xffffff); P.rect(x + 2, B - 12, 1, 13, VITT[2]); P.rect(x, B - 16, 3, 4, C[1]); P.rect(x, B - 16, 2, 1, C[0]); P.rect(x + 2, B - 15, 1, 3, C[2]); }
+    for(let x = 5; x < 17; x++){ P.px(x, y0 - 3, GRAS[x & 1 ? 2 : 3]); if(x & 1) P.px(x, y0 - 4, GRAS[1]); if(x % 4 === 1) P.px(x, y0 - 5, GRAS[0]); }
+    if(riv != null){ const f = kl(riv | 0, 0, 3), hh = [6, 12, 8, 2][f], mx = w >> 1; for(const dx of [-8, -3, 0, 4, 9]){ const xx = Math.round(mx + dx * (1 + f * 0.3)), yy = Math.round(y0 - hh + Math.abs(dx) / 2); P.rect(xx, yy, 2, 2, 0xffffff); P.rect(xx, yy + 2, 2, 1, VATTEN[0]); } P.rect(mx - 6 - f * 2, y0 + 3, 13 + f * 4, 1, 0xffffff); } }
+  else if(id === 'blom'){ stod3(P, L, topp - 4, B, C); stod3(P, Rr, topp - 4, B, C); if(k > 1){ const y = Math.round((topp + B - 10) / 2); bom3(P, b0, y, b1, y, C); } fall(b0, b1, topp);
+    P.rect(b0, B - 6, b1 - b0 + 1, 7, GRON[2]); P.rect(b0, B - 6, b1 - b0 + 1, 1, GRON[1]); P.rect(b0, B - 5, 1, 6, GRON[1]); P.rect(b0, B, b1 - b0 + 1, 1, GRON[3]); for(let x = b0 + 4; x < b1; x += 6) P.rect(x, B - 3, 2, 1, GRON[3]);
+    for(let x = b0 + 1; x < b1; x++){ P.px(x, B - 7, x & 1 ? GRAS[2] : GRAS[3]); if(x % 3 === 0) P.px(x, B - 8, GRAS[1]); }
+    for(let x = b0 + 2, i = 0; x < b1 - 1; x += 4, i++){ const c = [ROSA, 0xfff8ec, C[0], GUL[1]][i % 4]; P.px(x, B - 10, c); P.px(x - 1, B - 9, c); P.px(x + 1, B - 9, c); P.px(x, B - 8, c); P.px(x, B - 9, GUL[0]); } }
+  else { stod3(P, L, topp - 4, B, C); stod3(P, Rr, topp - 4, B, C); bommar(topp, B - 2, b0, b1); fall(b0, b1, topp); }
+  return ut(P, [(w - 1) / 2, B, w / 2 - 1, 1.5]); }
+export function hinderStor(id, farg, hojd){ return memo('HI' + id + farg + (hojd | 0), () => hinderStorRit(id, farg, hojd, null)); }
+export function hinderRivenStor(id, farg, hojd, fi){ return memo('HR' + id + farg + (hojd | 0) + ',' + (fi | 0), () => hinderStorRit(id, farg, hojd, kl(fi | 0, 0, 3))); }
 
 export function banaMini(){ return memo('banamini', () => { const M = Pix(112, 56), P = Pix(112, 56), cx = 55.5, cy = 29;
   for(let y = 0; y < 56; y++) for(let x = 0; x < 112; x++){ const d = ((x - cx) / 53) ** 2 + ((y - cy) / 24) ** 2; if(d > 1) continue; const t = hash(x, y, 81);
@@ -676,6 +721,25 @@ export function bakgrund(lager, tema){ const helg = tema === 'helg', tav = tema 
 export function banmark(x){ const v = (x | 0) & 3; return memo('banm' + v, () => { const P = Pix(16, 28); grasYta(P, 0, 0, 16, 6, v + 20); for(let i = 0; i < 16; i++){ const t = hash(i, v, 61); P.px(i, 5, GRAS[3]); if(t < 0.4) P.px(i, 4, GRAS[2]); P.px(i, 6, t < 0.3 ? GRAS[3] : SAND[2]); }
   sandYta(P, 0, 7, 16, 21, v + 30); P.rect(0, 7, 16, 1, SAND[1]); if(v === 1) hovspar(P, 4, 14); if(v === 2) hovspar(P, 10, 20); if(v === 3){ P.px(3, 22, SAND[2]); P.px(4, 22, SAND[2]); P.px(12, 12, SAND[2]); } return P.canvas(); }); }
 export function avsprang(){ return memo('avsp', () => { const P = Pix(12, 4); karta(P, 0, 0, ['WW..WW..WW..', '.WW..WW..WW.', '.WW..WW..WW.', 'WW..WW..WW..']); for(let x = 0; x < 12; x++) if(P.get(x, 3) >= 0) P.px(x, 3, VITT[1]); return P.canvas(); }); }
+// u2/a5: avsprångspilen, en grön pil som ligger på sanden och pekar framåt. lys 0 = vanlig (mörk sel-out-kontur),
+// 1–2 = tänd när det är dags att trycka: ljusare grönt och en gul glöd runt om (2 = vitare glöd, för att blinka)
+export const PIL_SPETS = 20;   // spetsens x i bildpunkter
+export function avsprangPil(lys){ const l = kl(lys | 0, 0, 2); return memo('pil' + l, () => { const W = 23, H = 15, P = Pix(W, H);
+  const [a, b, c] = l ? [0xfff8c8, 0xb4ec84, GRON[1]] : [GRON[0], GRON[1], GRON[2]];
+  for(let y = 5; y <= 7; y++) for(let x = 0; x < 13; x++) P.px(1 + x, 1 + y, y === 5 || x === 0 ? a : y === 7 ? c : b);   // skaftet
+  for(let y = 0; y <= 12; y++){ const dy = Math.abs(y - 6), slut = 13 + (6 - dy); for(let x = 13; x <= slut; x++) P.px(1 + x, 1 + y, x === 13 && y <= 6 ? a : y < 6 && x === slut ? a : y > 6 && (x === slut || y === 12) ? c : x === 13 ? b : b); }   // spetsen
+  P.px(4, 7, l ? 0xffffff : a); P.px(8, 7, l ? 0xffffff : a);   // två glimtar på skaftet
+  if(!l) return ut(P);
+  const G2 = l === 2 ? 0xfff8ec : 0xfff0a0, kant = []; for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) if(P.get(x, y) < 0 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => P.get(x + dx, y + dy) >= 0)) kant.push([x, y]);
+  for(const [x, y] of kant) P.px(x, y, G2); return P.canvas(); }); }
+// u2: målflaggorna i närbild, ritade på nytt i det större formatet (stolpar 3 bp breda, rutig banderoll)
+export function malflaggaStor(fi){ const f = (fi | 0) & 3; return memo('MAL' + f, () => { const P = Pix(36, 80);
+  for(const x of [2, 31]){ for(let y = 14; y < 79; y++){ const v = Math.floor((y - 14) / 6) & 1; P.px(x, y, v ? 0xffffff : ROD[0]); P.px(x + 1, y, v ? 0xfff8ec : ROD[1]); P.px(x + 2, y, v ? VITT[2] : ROD[2]); }
+    P.rect(x - 1, 78, 5, 1, VITT[1]); P.rect(x, 12, 3, 2, GUL[1]); P.px(x, 12, GUL[0]); P.px(x + 2, 13, GUL[2]); }
+  for(let y = 0; y < 14; y++) for(let x = 0; x < 26; x++){ const dy = [0, 1, 1, 0][((x >> 2) + f) & 3]; P.px(5 + x, 18 + y + dy, (((x / 3) | 0) + ((y / 3) | 0)) & 1 ? MORK : (y < 1 ? 0xffffff : 0xfff8ec)); }
+  for(let x = 0; x < 26; x++) P.px(5 + x, 17 + [0, 1, 1, 0][((x >> 2) + f) & 3], 0xfff8ec);
+  for(const [x, c, d] of [[5, ROD, 1], [33, BLA, 1]]) for(let i = 0; i < 8; i++){ const dy = [0, 0, 1, 1][(i + f) & 3]; for(let j = 0; j < 6 - Math.floor(i * 0.7); j++) P.px(x + i * d, 2 + j + dy + (i >> 1), j === 0 ? c[0] : j > 3 ? c[2] : c[1]); }
+  return ut(P, S => { S.skugga(3, 77, 4, 1.5, 0.26); S.skugga(32, 77, 4, 1.5, 0.26); }); }); }
 export function malflagga(fi){ const f = (fi | 0) & 3; return memo('mal' + f, () => { const P = Pix(24, 40);
   for(const x of [2, 20]){ for(let y = 8; y < 39; y++){ const v = ((y - 8) >> 2) & 1; P.px(x, y, v ? 0xfff8ec : ROD[1]); P.px(x + 1, y, v ? VITT[2] : ROD[2]); } P.rect(x - 1, 38, 4, 1, VITT[1]); P.px(x, 7, GUL[1]); P.px(x + 1, 7, GUL[2]); }
   for(let y = 0; y < 7; y++) for(let x = 0; x < 16; x++){ const dy = [0, 1, 0, 0][((x >> 2) + f) & 3]; P.px(4 + x, 10 + y + dy, ((x >> 1) + (y >> 1)) & 1 ? MORK : 0xfff8ec); } P.rect(4, 9, 16, 1, 0xfff8ec);
