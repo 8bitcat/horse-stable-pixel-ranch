@@ -349,4 +349,5 @@ export default {
   "A foal": "Un potro",
   "No more carrots today": "No hay más zanahorias hoy",
   "Three new ones come tomorrow.": "Mañana llegan tres nuevas.",
+  "Back to {0}": "Volver con {0}",
 };

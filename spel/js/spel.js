@@ -108,13 +108,15 @@ export function betala(n, varfor, namn){   // namn: vad som kostar (u5: «Arab k
 const fx = (o) => T.fx.push({ t: 0, ...o });
 export function fest(x = C.W / 2, y = C.H / 2){ for(let i = 0; i < 44; i++) T.fx.push({ typ: 'konf', x, y, vx: (Math.random() - 0.5) * 380, vy: -Math.random() * 400 - 80, i, t: 0, liv: 2.4 }); }
 // K17: belöningar flyger i en båge till räknaren, som studsar
-export function flyg(x, y, typ = 'mynt', vant = 0, n = 1){ for(let i = 0; i < n; i++) T.flyg.push({ x: x + (Math.random() - 0.5) * 20, y: y + (Math.random() - 0.5) * 20, typ, t: -vant - i * 0.07 }); }
+// m6/a3: o.mal = {x, y} är räknaren myntet ska till (rutans räknare), o.landa() körs när det landar.
+// Utan mål går mynten till räknaren som syns just nu: skylten på gården eller räknaren i boxen (T.myntMal).
+export function flyg(x, y, typ = 'mynt', vant = 0, n = 1, o = {}){ for(let i = 0; i < n; i++) T.flyg.push({ x: x + (Math.random() - 0.5) * 20, y: y + (Math.random() - 0.5) * 20, typ, t: -vant - i * 0.07, mal: o.mal, landa: o.landa }); }
 function ritaFlyg(dt){
-  for(const f of T.flyg){ f.t += dt; if(f.t < 0) continue; const mal = f.typ === 'rosett' ? T.hudRosett : T.hudMynt; if(!mal) { f.klar = true; continue; }
+  for(const f of T.flyg){ f.t += dt; if(f.t < 0) continue; const mal = f.mal || (f.typ === 'rosett' ? T.hudRosett : T.myntMal); if(!mal) { f.klar = true; f.landa?.(); continue; }
     const a = Math.min(1, f.t / 0.65), e = a * a * (3 - 2 * a), cx = (f.x + mal.x) / 2, cy = Math.min(f.y, mal.y) - 90, u = 1 - e;
     const px = u * u * f.x + 2 * u * e * cx + e * e * mal.x, py = u * u * f.y + 2 * u * e * cy + e * e * mal.y;
     if(f.typ === 'rosett') bild(G.rosett('bla'), px - 14, py - 22); else if(f.typ === 'hjarta') bild(G.hjartaLiten(), px - 7, py - 7); else bild(G.smaMynt(Math.floor(f.t * 12) % 4), px - 7, py - 7);
-    if(a >= 1 && !f.klar){ f.klar = true; T.studs = C.t; if(f.typ === 'mynt') ljud('mynt'); } }
+    if(a >= 1 && !f.klar){ f.klar = true; T.studs = C.t; if(f.typ === 'mynt') ljud('mynt'); f.landa?.(); } }
   T.flyg = T.flyg.filter((f) => !f.klar);
 }
 
@@ -418,6 +420,10 @@ function ritaBoxScen(dt){
     const x = f.x + (f.tx - f.x) * e, y = f.y + (f.ty - f.y) * e - Math.sin(Math.PI * k) * 60;
     if(k < 1){ const ic = G.verktyg(f.verk); bild(ic, x - ic.width, y - ic.height); } }
   for(const f of T.fx){ if(f.typ !== 'hjartaUpp') continue; const yy = f.y - f.t * 50; g.globalAlpha = Math.max(0, 1 - f.t / 1.2); bild(G.hjartaLiten(), f.x - 7, yy); g.globalAlpha = 1; }
+  // m6/a3: myntens räknare i boxen, till höger på väggen, så att mynten från skötseln har ett mål
+  { const studs = T.studs && C.t - T.studs < 0.25 ? -2 : 0, mt = tal(S.mynt), mw = Math.round((bredd(mt, 15) + 54) / 2) * 2, mx = C.W - 12 - mw, my = B.top + 100;   // under lapparna, där häcken satt förut
+    panel(mx, my, mw, 36, 'mork'); ikon('mynt', mx + 4, my + 2 + studs); text(mt, mx + 40, my + 24 + studs, { storlek: 15, farg: FARG.ljus });
+    T.myntMal = { x: mx + 20, y: my + 18 }; }
   // överst: tillbaka, namnet, behoven
   knapp('tillbaka', 8, C.st + 6, 116, 44, L(['‹ Farm', '‹ Gården']), () => stangBox(), { farg: 'brun', storlek: 15 });
   text(h.namn, C.W / 2 + 30, C.st + 26, { just: 'center', storlek: 20, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 170 });
@@ -666,7 +672,7 @@ function ritaHud(){
   const studs = T.studs && C.t - T.studs < 0.25 ? -2 : 0, mtxt = tal(S.mynt), mw = bredd(mtxt, 17);
   const mx = x + w - 112 - mw;
   ikon('mynt', mx, y + 10 + studs); text(mtxt, mx + 36, y + 34 + studs, { storlek: 17, farg: FARG.ljus, skugga: FARG.mork });
-  T.hudMynt = { x: mx + 16, y: y + 26 };
+  T.hudMynt = { x: mx + 16, y: y + 26 }; T.myntMal = T.hudMynt;
   kn('hudMynt', mx - 4, y + 6, mw + 44, 38, () => { ljud('oppna'); M.oppna('butik', { fran: 'mynt' }); });
   knapp('meny', x + w - 104, y + 40, 96, 34, L(['Menu', 'Meny']), () => { ljud('oppna'); M.oppna('meny'); }, { farg: 'brun', storlek: 14, ikon: 'meny' });
   // målraden: nästa mål med stapel (K10)
@@ -845,7 +851,7 @@ function loop(nu){
   for(const f of T.fx) f.t += dt; T.fx = T.fx.filter((f) => f.t < (f.liv || 1.4));
   sparTid += dt; if(sparTid > 5){ sparTid = 0; spara(); }
   g.setTransform(C.dpr, 0, 0, C.dpr, 0, 0); g.imageSmoothingEnabled = false;
-  C.KN.length = 0;
+  C.KN.length = 0; T.myntMal = null;
   if(C.scen === 'gard'){ ritaGard(dt); ritaHud(); ritaBricka(); }
   else if(C.scen === 'box') ritaBoxScen(dt);
   else if(C.scen === 'bana') ritaBana(dt);

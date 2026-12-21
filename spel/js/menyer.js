@@ -104,6 +104,10 @@ function rad(x, y, w, h, ik, rubrik, under, knappText, fn, o = {}){
   else if(o.id) kn(o.id, x, y + 2, w, h - 4, fn || (() => {}));
 }
 const R = (h, rita) => ({ h, rita });
+// m6/a3: mynten flyger till räknaren i rutan, och räknaren räknar upp när de landar
+function flygTill(m, fx, fy, tx, ty, n){ m.landat = 0; m.nFlyg = n; F.flyg(fx, fy, 'mynt', 0, n, { mal: { x: tx, y: ty }, landa: () => { m.landat++; m.studs = C.t; } }); }
+function raknare(m, x, y){ const n = m.nFlyg || 1, v = m.landat == null ? 0 : m.landat >= n ? m.mynt || 0 : Math.round((m.mynt || 0) * m.landat / n), st = m.studs && C.t - m.studs < 0.15 ? -2 : 0;
+  ikon('mynt', x, y + st); text('+' + tal(v), x + 38, y + 26 + st, { storlek: 22 }); }
 // u4: «Fart 1/5 · Hopp 1/5 · Lydnad 1/5» flödar på fler rader i stället för att klippas
 const stjarnLayout = (h, maxW) => { const namn = [L(['Speed', 'Fart']), L(['Jump', 'Hopp']), L(['Obedience', 'Lydnad'])], delar = []; let cx = 0, r = 0;
   ['fart', 'hopp', 'lydnad'].forEach((k, i) => { const t = `${namn[i]} ${F.stjarnor(h.stats[i])}/5`, bw = 20 + bredd(t, 11); if(cx > 0 && cx + bw > maxW){ r++; cx = 0; } delar.push({ k, t, cx, r }); cx += bw + 12; });
@@ -225,11 +229,11 @@ const TYPER = {
           C.g.globalAlpha = tand ? 1 : 0.25; ikon('stjarna', cx - 16, y + 12, 2); C.g.globalAlpha = 1;
           text(namn[i], cx, y + 70, { just: 'center', storlek: 14 }); text(`+${m.okning[i]}`, cx, y + 90, { just: 'center', storlek: 14, farg: FARG.gron }); }
         stycke(m.riv ? L(['{0} knocked poles. Tap when the horse reaches the green arrow!', '{0} rivningar. Tryck när hästen når den gröna pilen!'], m.riv) : L(['Clear round! {0} perfect take-offs.', 'Felfri runda! {0} perfekta avsprång.'], m.perfekt), x, y + 120, w, { storlek: 14, farg: m.riv ? FARG.rod : FARG.gron });
-        if(!m.flugit && dt > 1.3){ m.flugit = true; F.flyg(x + w / 2, y + 170, 'mynt', 0, 5); }
-        ikon('mynt', x + w / 2 - 50, y + 150); text('+' + tal(m.mynt || 0), x + w / 2 - 12, y + 176, { storlek: 22 });
+        if(!m.flugit && dt > 1.3){ m.flugit = true; flygTill(m, x + w / 2, y + 30, x + w / 2 - 34, y + 166, 5); }
+        raknare(m, x + w / 2 - 50, y + 150);
         stycke(L(['{0}: speed {1} · jump {2} · obedience {3} stars', '{0}: fart {1} · hopp {2} · lydnad {3} stjärnor'], h.namn, F.stjarnor(h.stats[0]), F.stjarnor(h.stats[1]), F.stjarnor(h.stats[2])), x, y + 206, w, { storlek: 12, farg: FARG.gra });
         const igen = !F.kanRida(h);
-        knapp('resNasta', x, y + 236, w, 48, S().guide.klar ? (igen ? L(['Train again', 'Träna igen']) : L(['Care for {0}', 'Sköt om {0}'], h.namn)) : L(['Continue', 'Fortsätt']), () => {
+        knapp('resNasta', x, y + 236, w, 48, S().guide.klar ? (igen ? L(['Train again', 'Träna igen']) : L(['Back to {0}', 'Tillbaka till {0}'], h.namn)) : L(['Continue', 'Fortsätt']), () => {
           if(!S().guide.klar){ F.tillbakaFranLopp(); return; }
           if(igen){ C.modal = null; F.forsokLopp('tran', h.id); } else { F.tillbakaFranLopp(); F.oppnaBox(h.id); } }, { farg: 'gron', ikon: igen ? 'trana' : 'ho' });
         if(S().guide.klar) knapp('resGard', x, y + 292, w, 40, L(['Back to the farm', 'Tillbaka till gården']), () => F.tillbakaFranLopp(), { farg: 'vit', storlek: 14 });
@@ -239,8 +243,8 @@ const TYPER = {
         else { stycke(L(['So close! Fewer knocked poles gives a better place. Train to get more stars.', 'Så nära! Färre rivningar ger bättre plats. Träna för fler stjärnor.']), x, y + 8, w, { storlek: 14, farg: FARG.gra }); }
         const ly = y + 96; m.lista.slice(0, 6).forEach((a, i) => { const yy = ly + i * 26; if(a.jag){ C.g.fillStyle = 'rgba(246,208,80,0.35)'; C.g.fillRect(x, yy - 18, w, 24); }
           text(`${i + 1}. ${a.namn}`, x + 6, yy, { storlek: 14, max: w - 130 }); text(L(['{0} faults', '{0} fel'], a.fel), x + w - 70, yy, { just: 'right', storlek: 13, farg: FARG.gra }); text(`${a.tid.toFixed(1)} s`, x + w - 4, yy, { just: 'right', storlek: 13, farg: FARG.gra }); });
-        if(!m.flugit && dt > 1.0){ m.flugit = true; F.flyg(x + w / 2, ly + 170, 'mynt', 0, m.rosett ? 8 : 3); }
-        ikon('mynt', x + w / 2 - 50, ly + 160); text('+' + tal(m.mynt || 0), x + w / 2 - 12, ly + 186, { storlek: 22 });
+        if(!m.flugit && dt > 1.0){ m.flugit = true; flygTill(m, x + w / 2, m.rosett ? y + 40 : ly - 40, x + w / 2 - 34, ly + 176, m.rosett ? 8 : 3); }
+        raknare(m, x + w / 2 - 50, ly + 160);
         let ry = ly + 208;
         for(const e of extra){ if(e.ok) bild(G.mini('ok'), x + 2, ry - 15); e.r.forEach((t, i) => text(t, e.ok ? x + 26 : x + w / 2, ry + i * 17, { just: e.ok ? 'left' : 'center', storlek: 13, farg: FARG.gron })); ry += e.r.length * 17 + 5; }
         const by = Math.max(ly + 224, ry - 2);
@@ -250,9 +254,9 @@ const TYPER = {
         if(m.rosett){
           // u3/m8: efter en vinst leder huvudknappen hem till gården, där nivån och gåvan väntar
           knapp('resGard', x, by, w, 48, L(['Back to the farm', 'Tillbaka till gården']), () => F.tillbakaFranLopp(), { farg: 'gul' });
-          knapp('resNasta', x, by + 56, w, 40, nastaOk ? L(['Next class: {0}', 'Nästa klass: {0}'], L(nasta.namn)) : igen ? L(['Ride again', 'Rid igen']) : L(['Care for {0}', 'Sköt om {0}'], h.namn), rid, { farg: 'vit', storlek: 14 });
+          knapp('resNasta', x, by + 56, w, 40, nastaOk ? L(['Next class: {0}', 'Nästa klass: {0}'], L(nasta.namn)) : igen ? L(['Ride again', 'Rid igen']) : L(['Back to {0}', 'Tillbaka till {0}'], h.namn), rid, { farg: 'vit', storlek: 14 });
         } else {
-          knapp('resNasta', x, by, w, 48, igen ? L(['Try again', 'Försök igen']) : L(['Care for {0}', 'Sköt om {0}'], h.namn), rid, { farg: 'gron' });
+          knapp('resNasta', x, by, w, 48, igen ? L(['Try again', 'Försök igen']) : L(['Back to {0}', 'Tillbaka till {0}'], h.namn), rid, { farg: 'gron' });
           knapp('resGard', x, by + 56, w, 40, L(['Back to the farm', 'Tillbaka till gården']), () => F.tillbakaFranLopp(), { farg: 'vit', storlek: 14 });
         }
       } }, hh, { las: true });

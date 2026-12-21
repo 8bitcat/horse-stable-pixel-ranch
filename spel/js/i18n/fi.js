@@ -349,4 +349,5 @@ export default {
   "A foal": "Varsa",
   "No more carrots today": "Ei enää porkkanoita tänään",
   "Three new ones come tomorrow.": "Huomenna tulee kolme uutta.",
+  "Back to {0}": "Takaisin: {0}",
 };

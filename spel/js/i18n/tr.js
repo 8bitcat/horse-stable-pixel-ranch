@@ -349,4 +349,5 @@ export default {
   "A foal": "Bir tay",
   "No more carrots today": "Bugünlük havuç bitti",
   "Three new ones come tomorrow.": "Yarın üç yenisi gelir.",
+  "Back to {0}": "Geri dön: {0}",
 };

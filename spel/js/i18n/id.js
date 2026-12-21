@@ -349,4 +349,5 @@ export default {
   "A foal": "Seekor anak kuda",
   "No more carrots today": "Wortel habis untuk hari ini",
   "Three new ones come tomorrow.": "Besok ada tiga yang baru.",
+  "Back to {0}": "Kembali ke {0}",
 };

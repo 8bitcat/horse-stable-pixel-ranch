@@ -349,4 +349,5 @@ export default {
   "A foal": "Źrebak",
   "No more carrots today": "Na dziś koniec marchewek",
   "Three new ones come tomorrow.": "Jutro będą trzy nowe.",
+  "Back to {0}": "Wróć do: {0}",
 };
