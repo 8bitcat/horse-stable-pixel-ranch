@@ -347,4 +347,6 @@ export default {
   "A new stall": "Kandang baharu",
   "The entry fee for {0}": "Yuran penyertaan {0}",
   "A foal": "Seekor anak kuda",
+  "No more carrots today": "Tiada lagi lobak merah hari ini",
+  "Three new ones come tomorrow.": "Tiga yang baru datang esok.",
 };

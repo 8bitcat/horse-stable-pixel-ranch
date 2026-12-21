@@ -347,4 +347,6 @@ export default {
   "A new stall": "Yeni bir boks",
   "The entry fee for {0}": "{0} katılım ücreti",
   "A foal": "Bir tay",
+  "No more carrots today": "Bugünlük havuç bitti",
+  "Three new ones come tomorrow.": "Yarın üç yenisi gelir.",
 };

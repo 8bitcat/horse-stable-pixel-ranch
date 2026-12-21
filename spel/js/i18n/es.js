@@ -347,4 +347,6 @@ export default {
   "A new stall": "Un nuevo box",
   "The entry fee for {0}": "La inscripción a {0}",
   "A foal": "Un potro",
+  "No more carrots today": "No hay más zanahorias hoy",
+  "Three new ones come tomorrow.": "Mañana llegan tres nuevas.",
 };

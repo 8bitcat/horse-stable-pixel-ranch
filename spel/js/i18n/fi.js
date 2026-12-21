@@ -347,4 +347,6 @@ export default {
   "A new stall": "Uusi karsina",
   "The entry fee for {0}": "Osallistumismaksu luokkaan {0}",
   "A foal": "Varsa",
+  "No more carrots today": "Ei enää porkkanoita tänään",
+  "Three new ones come tomorrow.": "Huomenna tulee kolme uutta.",
 };

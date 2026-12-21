@@ -381,7 +381,9 @@ export function stangBox(){ T.box = null; T.verktyg = null; C.scen = 'gard'; lju
 function boxGeo(){
   const ix = Math.round((C.W - 390) / 4) * 2, top = C.st + 136, bh = Math.round(Math.min(520, Math.max(220, C.H - C.sb - 66 - 24 - 52 - 8 - top)) / 2) * 2;   // verktyg och knappar nedtill, nära tummen
   const hx = ix + 36, hy = top + bh - 30;   // hästens övre vänstra hörn räknas från fotlinjen
-  return { ix, top, bh, hx, hy, krubba: [ix + 300, top + 96], hink: [ix + 326, top + bh - 46], karra: [ix + 6, top + bh - 50],
+  // u6/m2: höhäcken står på golvet där mulen är när hästen äter (förr satt den på väggen uppe till höger)
+  const ma = G.STOR.munAter, kx = Math.round((hx + ma[0] * 2 - 28) / 2) * 2, ky = Math.round((hy - 128 + ma[1] * 2 - 10) / 2) * 2;
+  return { ix, top, bh, hx, hy, krubba: [kx, ky], hink: [ix + 326, top + bh - 46], karra: [ix + 6, top + bh - 50],
     godsel: [[ix + 150, top + bh - 20], [ix + 220, top + bh - 14], [ix + 90, top + bh - 12]] };
 }
 function hastStorPos(B){ const c = G.hastStor({ ras: 'ponny', pals: 'fux', anim: 'idle', fi: 0, smuts: [], glans: 0 }); return { x: B.hx, y: B.hy - c.height * 2, w: c.width * 2, h: c.height * 2 }; }
@@ -391,7 +393,7 @@ function ritaBoxScen(dt){
   const B = boxGeo(), a = T.boxAnim; a.t += dt; if(a.typ !== 'idle' && a.t > a.dur){ T.boxAnim = { typ: 'idle', t: 0 }; }
   g.fillStyle = '#56321e'; g.fillRect(0, 0, C.W, C.H);
   bild(G.boxInne(195, Math.round(B.bh / 2)), B.ix, B.top);
-  bild(G.krubba(T.krubba > 0 || h.behov.mat > 70), B.krubba[0], B.krubba[1]);
+  bild(G.hohack(T.krubba > 0 || h.behov.mat > 70), B.krubba[0], B.krubba[1]);
   bild(G.hink(T.hink > 0 || h.behov.mat > 50), B.hink[0], B.hink[1]);
   bild(G.skottkarra(Math.min(3, T.karra || 0)), B.karra[0], B.karra[1]);
   T.krubba = Math.max(0, T.krubba - dt); T.hink = Math.max(0, T.hink - dt);
@@ -406,6 +408,8 @@ function ritaBoxScen(dt){
   bild(c, hp.x, hp.y);
   if(T.glans > 0){ T.glans -= dt; for(let i = 0; i < 4; i++){ const k = G.STOR?.smuts?.[(i * 2 + Math.floor(C.t * 3)) % 8] || [40, 30]; bild(G.glans(Math.floor(C.t * 8 + i) % 4), hp.x + k[0] * 2 - 7, hp.y + k[1] * 2 - 7); } }
   kn('hastStor', hp.x + 20, hp.y + 10, hp.w - 40, hp.h - 20, (x, y) => tryckHast(h, x, y));
+  // u6: en hand på halsen visar att man kan klappa hästen, tills man har klappat tre gånger
+  if(S.guide.klar && !T.verktyg && (S.klappat | 0) < 3 && a.typ === 'idle' && !C.modal){ const hand = G.hand(Math.floor(C.t * 2) % 2); bild(hand, hp.x + Math.round((hp.w * 0.5 - 12) / 2) * 2, hp.y + Math.round(hp.h * 0.42 / 2) * 2 + (Math.floor(C.t * 2) % 2) * 4); }
   // borsten följer fingret
   if(T.verktyg === 'borste' && T.borstPos){ const bc = G.verktyg('borste'); bild(bc, T.borstPos.x - bc.width, T.borstPos.y - bc.height); }
   if(T.verktyg === 'borste' && h.smuts.some(Boolean) && !T.borstPos){ const hand = G.hand(Math.floor(C.t * 3) % 2), px = hp.x + hp.w * (0.35 + 0.25 * Math.sin(C.t * 2)), py = hp.y + hp.h * 0.45; bild(hand, px, py); }
@@ -444,12 +448,12 @@ function verktyg(h, id, bx, by){
   ljudStart(); const B = boxGeo(), hp = T.hastPos || hastStorPos(B), mun = G.STOR?.mun || [80, 20];
   const mx = hp.x + mun[0] * 2, my = hp.y + mun[1] * 2;
   if(id === 'ho'){ if(h.behov.mat >= 95){ ljud('frust'); toast(L(['{0} is full.', '{0} är mätt.'], h.namn), 'ho'); return; }
-    T.fx.push({ box: true, verk: 'ho', x: bx, y: by, tx: B.krubba[0] + 30, ty: B.krubba[1] + 20, t: 0, liv: 0.6 }); ljud('ho');
-    setTimeout(() => { T.krubba = 3; T.boxAnim = { typ: 'ater', t: 0, dur: 2.2 }; h.behov.mat = Math.min(100, h.behov.mat + D.SKOTSEL.ho.mat); h.behov.glad = Math.min(100, h.behov.glad + D.SKOTSEL.ho.glad); belona(h, 'ho', B.krubba[0] + 30, B.krubba[1]); guideHandling('ho'); }, 600); }
+    T.fx.push({ box: true, verk: 'ho', x: bx, y: by, tx: B.krubba[0] + 28, ty: B.krubba[1] + 10, t: 0, liv: 0.6 }); ljud('ho');
+    setTimeout(() => { T.krubba = 3; T.boxAnim = { typ: 'ater', t: 0, dur: 2.2 }; h.behov.mat = Math.min(100, h.behov.mat + D.SKOTSEL.ho.mat); h.behov.glad = Math.min(100, h.behov.glad + D.SKOTSEL.ho.glad); belona(h, 'ho', B.krubba[0] + 28, B.krubba[1]); guideHandling('ho'); }, 600); }
   else if(id === 'vatten'){ T.fx.push({ box: true, verk: 'vatten', x: bx, y: by, tx: B.hink[0] + 14, ty: B.hink[1], t: 0, liv: 0.5 }); ljud('vatten');
     setTimeout(() => { T.hink = 3; h.behov.mat = Math.min(100, h.behov.mat + D.SKOTSEL.vatten.mat); h.behov.glad = Math.min(100, h.behov.glad + 4); belona(h, 'vatten', B.hink[0], B.hink[1]); }, 500); }
   else if(id === 'morot'){ const d = dagStr(); if(h.morot.dag !== d) h.morot = { dag: d, n: 0 };
-    if(h.morot.n >= D.SKOTSEL.morot.perDag){ if(S.morotExtra > 0){ S.morotExtra--; h.morot.n--; } else { ljud('nej'); toast(L(['No more carrots today. New ones come tomorrow!', 'Inga fler morötter i dag. Nya kommer i morgon!']), 'morot'); return; } }
+    if(h.morot.n >= D.SKOTSEL.morot.perDag){ if(S.morotExtra > 0){ S.morotExtra--; h.morot.n--; } else { ljud('nej'); if(S.guide.klar && S.sessioner >= 2) M.oppna('morotSlut', { id: h.id }); else toast(L(['No more carrots today. New ones come tomorrow!', 'Inga fler morötter i dag. Nya kommer i morgon!']), 'morot'); return; } }
     h.morot.n++; T.fx.push({ box: true, verk: 'morot', x: bx, y: by, tx: mx, ty: my, t: 0, liv: 0.55 });
     setTimeout(() => { ljud('mums'); T.boxAnim = { typ: 'tugg', t: 0, dur: 1.8 }; h.behov.glad = Math.min(100, h.behov.glad + D.SKOTSEL.morot.glad); h.behov.mat = Math.min(100, h.behov.mat + D.SKOTSEL.morot.mat); h.hjartan = Math.min(100, h.hjartan + 2); belona(h, 'morot', mx, my); guideHandling('morot'); }, 550); }
   else if(id === 'borste'){ if(!h.smuts.some(Boolean)){ T.glans = 1.2; ljud('borste'); toast(L(['The coat already shines!', 'Pälsen glänser redan!']), 'borste'); return; }
@@ -469,7 +473,7 @@ function borsta(h, x, y){
 }
 function tryckHast(h, x, y){
   if(T.verktyg === 'borste'){ borsta(h, x, y); return; }
-  ljud('gnagg'); T.boxAnim = { typ: 'glad', t: 0, dur: 1.2 }; fx({ typ: 'hjartaUpp', x, y: y - 20, liv: 1.2 });
+  ljud('gnagg'); T.boxAnim = { typ: 'glad', t: 0, dur: 1.2 }; fx({ typ: 'hjartaUpp', x, y: y - 20, liv: 1.2 }); S.klappat = (S.klappat | 0) + 1;
 }
 
 // =====================================================================================================================

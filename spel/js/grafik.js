@@ -328,7 +328,9 @@ export function skuggaHast(b){ return memo('sh' + b, () => { const P = Pix(b, 4)
 
 const STOR_S = 1.9, STOR_OX = 38, STOR_OY = 62;
 export const STOR = (() => { const R = RAS.arab, G = geo(R, pose('idle', 0, R));
+  const A = geo(R, pose('ater', 0, R));   // u6/m2: munnen när hästen äter, där höhäcken står
   return { mun: [Math.round(STOR_OX + (G.muz[0] - 0.6) * STOR_S), Math.round(STOR_OY + (G.muz[1] + G.dy + 0.8) * STOR_S)],
+    munAter: [Math.round(STOR_OX + A.muz[0] * STOR_S), Math.round(STOR_OY + (A.muz[1] + A.dy) * STOR_S)],
     smuts: [[27, 35], [33, 40], [38, 34], [44, 39], [49, 35], [30, 30], [42, 30], [47, 41]], kropp: [22, 28, 55, 44] }; })();
 export function hastStor(o){ return memo(nyckel('s', o), () => { const P = Pix(88, 64), R = rasFor(o), a = o.anim === 'glad' ? 'nick' : o.anim || 'idle';
   hastRit(P, STOR_OX + (o.fol ? 4 : 0), STOR_OY, Object.assign({}, o, { ryttare: false }), pose(a, o.fi, R), o.fol ? 1.7 : STOR_S);
@@ -658,6 +660,15 @@ export function boxInne(b, h){ return memo('boxinne' + b + 'x' + h, () => { cons
   for(let y = gy + 6; y < Math.min(h, gy + 34); y++) for(let x = fx + 10 + ((y - gy) >> 1); x < fx + 44 + ((y - gy) >> 1); x++) if(x < b && ((x + y) & 1) === 0) P.px(x, y, 0xfff0a0, 0.55);
   for(let k = 0; k < 3; k++){ const d = 12 - k * 4; P.rect(0, 0, d, h, 0x2a1c1e, 0.1); P.rect(b - d, 0, d, h, 0x2a1c1e, 0.1); P.rect(0, 0, b, 4 - k, 0x2a1c1e, 0.1); P.rect(0, h - 3 + k, b, 3 - k, 0x2a1c1e, 0.08); }
   return P.canvas(); }); }
+// u6/m2: höhäcken på golvet framför hästens mule (28×18): en lådkrubba i trä med en hötuss ovanpå
+export function hohack(fylld){ return memo('hohack' + (fylld ? 1 : 0), () => { const P = Pix(28, 18);
+  if(fylld){ for(let x = 2; x < 26; x++){ const t = hash(x, 5, 17), kant = Math.min(x - 2, 25 - x), n = Math.min(7, 2 + kant + ((t * 2) | 0)); for(let k = 0; k < n; k++) P.px(x, 7 - k, k === n - 1 ? HO[0] : k < 2 ? HO[3] : x < 10 ? HO[1] : HO[2]); }
+    for(let x = 4; x < 24; x++){ if(hash(x, 6, 17) < 0.35) P.rect(x, 3 + ((hash(x, 8, 17) * 2) | 0), 1, 2, HO[3]); if(hash(x, 7, 17) < 0.3) P.px(x, 2 + ((hash(x, 9, 17) * 2) | 0), HO[0]); } P.px(1, 6, HO[1]); P.px(26, 5, HO[2]); }
+  else { P.rect(3, 5, 22, 2, INNE); P.px(9, 6, HO[2]); P.px(17, 5, HO[3]); }
+  P.rect(1, 7, 26, 9, TRA[1]); P.rect(1, 7, 26, 1, TRA[0]); P.rect(1, 11, 26, 1, TRA[2]); P.rect(1, 15, 26, 1, TRA[3]);
+  P.rect(1, 7, 1, 9, TRA[0]); P.rect(26, 7, 1, 9, TRA[3]); for(const x of [7, 14, 20]) P.rect(x, 8, 1, 7, TRA[2]);
+  P.px(3, 9, STAL[1]); P.px(24, 9, STAL[2]); P.px(3, 13, STAL[1]); P.px(24, 13, STAL[2]);
+  P.rect(2, 16, 3, 2, TRA[3]); P.rect(23, 16, 3, 2, TRA[4]); return ut(P, [14, 17, 13, 1]); }); }
 export function krubba(fylld){ return memo('krubba' + (fylld ? 1 : 0), () => { const P = Pix(30, 22);
   if(fylld){ for(let x = 3; x < 27; x++){ const t = hash(x, 2, 31), n = 2 + ((t * 4) | 0); for(let k = 0; k < n; k++) P.px(x, 6 - k, k === n - 1 ? HO[0] : HO[1]); } P.rect(3, 6, 24, 7, HO[1]); for(let x = 3; x < 27; x++){ if(hash(x, 3, 31) < 0.35) P.rect(x, 7, 1, 5, HO[2]); if(hash(x, 4, 31) < 0.2) P.px(x, 8, HO[0]); } P.px(1, 9, HO[1]); P.px(28, 8, HO[1]); P.px(6, 19, HO[1]); P.px(22, 20, HO[2]); }
   else { P.rect(3, 5, 24, 8, INNE); P.rect(3, 5, 24, 2, INNE2); P.px(8, 12, HO[2]); P.px(15, 12, HO[3]); P.px(20, 11, HO[2]); }

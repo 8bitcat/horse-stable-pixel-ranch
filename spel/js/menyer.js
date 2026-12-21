@@ -392,6 +392,15 @@ const TYPER = {
       knapp('bristTrana', x + hw + 8, yy, hw, 46, L(['Train', 'Träna']), () => { C.modal = null; F.valjTrana(); }, { farg: 'gron', ikon: 'trana', storlek: 14 });
       knapp('bristOk', x, yy + 54, w, 40, L(['OK', 'Okej']), () => stang(), { farg: 'vit', storlek: 14 }); }, hh);
   },
+  // ---------- u6/m12/p2: morötterna är slut ----------
+  morotSlut(m){
+    const k = 'morotspase', d = D.KOP[k];
+    if(!m.visat){ m.visat = true; P.h('erbjudande_visat', { kop: k, fran: 'morot' }); }
+    ruta(L(['No more carrots today', 'Slut på morötter i dag']), 'morot', (x, y, w) => {
+      stycke(L(['Three new ones come tomorrow.', 'Tre nya kommer i morgon.']), x, y + 12, w, { storlek: 15 });
+      knapp('morotKop', x, y + 44, w, 48, `${L(d.namn)} · +10 · ${P.prisText(k)}`, async () => { if(await kopa(k, 'morot') === 'ok') C.modal = null; }, { farg: 'gul', ikon: 'kop_morotspase', storlek: 14 });
+      knapp('morotOk', x, y + 100, w, 40, L(['OK', 'Okej']), () => stang(), { farg: 'vit', storlek: 14 }); }, 214);
+  },
   // ---------- startpaketet (K23) ----------
   erbjudande(){
     const s = S(), k = 'ryttarpaket', d = D.KOP[k], kvar = (s.startpaket.visad + 72 * 3600e3 - Date.now()) / 1000;
