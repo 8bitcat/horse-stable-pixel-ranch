@@ -47,3 +47,4 @@ Provkört i Playwright vid 390×844 (sv, en, de) och 430×932 (fi), som ny spela
 - **Tre regler:** statistik (stats8), betygsfrågan (Apples ruta i glada ögonblick: rosett, tre stjärnor, ny nivå, vuxet föl; tidigast efter 3 glada ögonblick eller 3 speldagar och högst var 120:e dag) och Fler spel (flerspel8 i Menyn) finns.
 | 2026-12-21 | Namnet under ikonen är «Horse Stable», startskärmen är gräsgrön (#7fae4e) | Hela namnet kapas på hemskärmen |
 | 2026-12-21 | app/ios (Capacitor-projektet) kopierades från Hospital: bundle-id, ikon, startbild och push-servern bytta | bygg.sh behöver entitlements (push) och Assets.xcassets |
+| 2026-12-21 | App Store-bilderna bara i 6,9" (5 per språk). Granskningsfilmen ligger som bilaga i App Review | Apple kräver inte 6,5" när 6,9" finns |
