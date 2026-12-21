@@ -1,4 +1,4 @@
-// Museum Tycoon – kompisar och dagens resultat mot pixelranch.8bitcat.io (kontraktet: server/README.md).
+// Horse Stable: Pixel Ranch – kompisar och dagens resultat mot pixelranch.8bitcat.io (kontraktet: server/README.md).
 // Inga beroenden utöver fetch och localStorage (nycklar med prefixet «pixelranch.»). Ritar ingenting.
 // Varje anrop har 4 s tidsgräns och kastar aldrig: utan nät blir svaret null eller { ok:false, fel:'nat' },
 // och spelet fungerar som vanligt.
