@@ -94,7 +94,7 @@ function rad(x, y, w, h, ik, rubrik, under, knappText, fn, o = {}){
 }
 const R = (h, rita) => ({ h, rita });
 const stjarnRad = (h, x, y) => { const namn = [L(['Speed', 'Fart']), L(['Jump', 'Hopp']), L(['Obedience', 'Lydnad'])], ik = ['fart', 'hopp', 'lydnad'];
-  ik.forEach((k, i) => { const xx = x + i * 78; ikon(k, xx, y - 22, 1); text(`${namn[i]} ${F.stjarnor(h.stats[i])}/5`, xx + 18, y - 8, { storlek: 11, farg: FARG.gra, max: 56 }); }); };
+  ik.forEach((k, i) => { const xx = x + i * 78; bild(G.mini(k), xx - 1, y - 23); text(`${namn[i]} ${F.stjarnor(h.stats[i])}/5`, xx + 20, y - 8, { storlek: 11, farg: FARG.gra, max: 54 }); }); };
 
 export function rita(dt){
   const m = C.modal; if(!m) return;
@@ -188,7 +188,7 @@ const TYPER = {
         // K17: stjärnorna tänds en i taget
         for(let i = 0; i < 3; i++){ const tand = dt > 0.3 + i * 0.35 && m.stjarnor[i]; const cx = x + w / 2 + (i - 1) * 96;
           if(dt > 0.3 + i * 0.35 && !m['lj' + i]){ m['lj' + i] = true; ljud(m.stjarnor[i] ? 'pling' : 'klick'); }
-          C.g.globalAlpha = tand ? 1 : 0.25; ikon('stjarna', cx - 24, y + 4, 3); C.g.globalAlpha = 1;
+          C.g.globalAlpha = tand ? 1 : 0.25; ikon('stjarna', cx - 16, y + 12, 2); C.g.globalAlpha = 1;
           text(namn[i], cx, y + 70, { just: 'center', storlek: 14 }); text(`+${m.okning[i]}`, cx, y + 90, { just: 'center', storlek: 14, farg: FARG.gron }); }
         stycke(m.riv ? L(['{0} knocked poles. Tap when the horse reaches the green arrow!', '{0} rivningar. Tryck när hästen når den gröna pilen!'], m.riv) : L(['Clear round! {0} perfect take-offs.', 'Felfri runda! {0} perfekta avsprång.'], m.perfekt), x, y + 120, w, { storlek: 14, farg: m.riv ? FARG.rod : FARG.gron });
         if(!m.flugit && dt > 1.3){ m.flugit = true; F.flyg(x + w / 2, y + 170, 'mynt', 0, 5); }
@@ -201,7 +201,7 @@ const TYPER = {
         if(S().guide.klar) knapp('resGard', x, y + 292, w, 40, L(['Back to the farm', 'Tillbaka till gården']), () => F.tillbakaFranLopp(), { farg: 'vit', storlek: 14 });
       } else {
         // K18: vinsten firas med rosett, konfetti och ljud innan listan
-        if(m.rosett){ bild(G.rosett(m.rosett), x + w / 2 - 28, y - 4 - Math.round(Math.max(0, 0.4 - dt) * 60), 4); if(!m.fest){ m.fest = true; F.fest(C.W / 2, y + 40); } }
+        if(m.rosett){ bild(G.rosett(m.rosett), x + w / 2 - 14, y + 18 - Math.round(Math.max(0, 0.4 - dt) * 30) * 2); if(!m.fest){ m.fest = true; F.fest(C.W / 2, y + 40); } }
         else { stycke(L(['So close! Fewer knocked poles gives a better place. Train to get more stars.', 'Så nära! Färre rivningar ger bättre plats. Träna för fler stjärnor.']), x, y + 8, w, { storlek: 14, farg: FARG.gra }); }
         const ly = y + 96; m.lista.slice(0, 6).forEach((a, i) => { const yy = ly + i * 26; if(a.jag){ C.g.fillStyle = 'rgba(246,208,80,0.35)'; C.g.fillRect(x, yy - 18, w, 24); }
           text(`${i + 1}. ${a.namn}`, x + 6, yy, { storlek: 14, max: w - 130 }); text(L(['{0} faults', '{0} fel'], a.fel), x + w - 70, yy, { just: 'right', storlek: 13, farg: FARG.gra }); text(`${a.tid.toFixed(1)} s`, x + w - 4, yy, { just: 'right', storlek: 13, farg: FARG.gra }); });
@@ -342,7 +342,7 @@ const TYPER = {
     ruta(L(d.namn), 'kop_ryttarpaket', (x, y, w) => { text(L(['Only for {0}', 'Bara i {0}'], tid(kvar)), x, y + 12, { storlek: 14, farg: FARG.rod });
       stycke(L(['Congratulations on your first rosette! A thank-you pack for new riders:', 'Grattis till första rosetten! Ett tackpaket för nya ryttare:']), x, y + 36, w, { storlek: 14 });
       stycke(L(d.text), x, y + 80, w, { storlek: 15, farg: FARG.gron });
-      ikon('mynt', x + 10, y + 126, 3); ikon('box', x + 120, y + 126, 3); ikon('garderob', x + 230, y + 126, 3);
+      for(const [i, k] of ['mynt', 'box', 'garderob'].entries()) ikon(k, x + w * (i + 0.5) / 3 - 16, y + 134, 2);
       knapp('erbjudandeKop', x, y + 188, w, 48, P.prisText(k), async () => { if(await kopa(k, 'erbjudande') === 'ok') C.modal = null; }, { farg: 'gul' });
       knapp('erbjudandeNej', x, y + 244, w, 40, L(['Maybe later', 'Kanske senare']), () => stang(), { farg: 'vit', storlek: 13 }); }, 360);
   },
@@ -409,7 +409,7 @@ const TYPER = {
         C.g.fillStyle = D.PALS[p].sall >= 2 ? 'rgba(246,208,80,0.25)' : 'rgba(156,122,72,0.13)'; C.g.fillRect(cx, y + 2, cw, 104);
         bild(G.portratt({ ras: 'ponny', pals: p, okand: !har }), cx + cw / 2 - 24, y + 8);
         text(har ? L(D.PALS[p].namn) : '???', cx + cw / 2, y + 76, { just: 'center', storlek: 13, max: cw - 6 });
-        const n = D.PALS[p].sall + 1; for(let k = 0; k < n; k++) ikon('stjarna', cx + cw / 2 - n * 8 + k * 16, y + 84, 1); } }));
+        const n = D.PALS[p].sall + 1; for(let k = 0; k < n; k++) bild(G.mini('stjarna'), cx + cw / 2 - n * 9 + k * 18, y + 82); } }));
     if(klar) rader.push(R(70, (x, y, w) => knapp('palsTa', x, y + 10, w, 48, s.palsbokTagen ? L(['Collected', 'Hämtad']) : L(['Collect 5 000 coins', 'Hämta 5 000 mynt']), () => { if(s.palsbokTagen) return; s.palsbokTagen = true; F.mynt(5000); F.fest(); F.flyg(C.W / 2, y, 'mynt', 0, 10); F.spara(); }, { farg: s.palsbokTagen ? 'gra' : 'gul', ikon: 'mynt' })));
     ark(L(['Coat book', 'Pälsboken']), 'pals', rader, { huvud: (x, y, w) => { text(L(['{0} of {1} colours', '{0} av {1} färger'], antal, alla.length), x, y + 16, { storlek: 15, farg: FARG.gron }); stycke(L(['Foals are born with new colours. Fill the book for 5 000 coins!', 'Föl föds med nya färger. Fyll boken för 5 000 mynt!']), x, y + 36, w, { storlek: 12, farg: FARG.gra }); return 50; } });
   },

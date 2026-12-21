@@ -804,6 +804,14 @@ const IK = {
 };
 export function ikon(namn){ return memo('ik' + namn, () => { const P = Pix(16, 16); (IK[namn] || IK.info)(P); return ut(P); }); }
 export const ikonNamn = () => Object.keys(IK);
+// små ikoner (9×9 bildpunkter) där en 16-ikon inte får plats: ritas ×2 som allt annat, aldrig en 16-ikon i skala 1
+const MINI = {
+  stjarna: ['.........', '....Y....', '...YGg...', '.YYGGGgg.', '..YGGGg..', '...GGg...', '..Gg.gg..', '..g...g..', '.........'],
+  fart: ['.........', '.....Yg..', '....Yg...', '...YGg...', '..YGGGg..', '....Gg...', '...Gg....', '..Gg.....', '.........'],
+  hopp: ['.........', '...EEE...', '..E...E..', '.E.....E.', '.........', '.W.....W.', '.WRRrRRW.', '.W.....W.', '.........'],
+  lydnad: ['.........', '.........', '.sss.sss.', '.s.sSs.s.', '.sss.sss.', '.........', '.........', '.........', '.........'],
+};
+export function mini(namn){ return memo('mini' + namn, () => { const P = Pix(9, 9); karta(P, 0, 0, MINI[namn] || MINI.stjarna); return ut(P); }); }
 export function rosett(typ){ return memo('ros' + typ, () => { const P = Pix(14, 22), regn = typ === 'regnbage', C = FARG[typ] || FARG.bla, RG = [ROD, [0xffc070, 0xf6a04a, 0xd07428], GUL, GRON, BLA, LILA];
   const band = (x, c, d) => { for(let y = 10; y < 21; y++){ const xx = x + Math.round((y - 10) * 0.12 * d); P.rect(xx, y, 3, 1, c[1]); P.px(xx, y, c[0]); P.px(xx + 2, y, c[2]); } P.d[20 * 14 + x + Math.round(10 * 0.12 * d) + 1] = -1; };
   band(3, regn ? ROD : C, -1); band(8, regn ? BLA : C, 1);
