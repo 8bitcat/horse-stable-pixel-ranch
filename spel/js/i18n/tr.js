@@ -352,4 +352,7 @@ export default {
   "Congratulations on your rosette! A thank-you pack for new riders:": "Rozetin için tebrikler! Yeni biniciler için bir teşekkür paketi:",
   "3,000 coins, a gold saddle pad and an extra stall.": "3 000 altın, altın renkli bir eyer pedi ve ekstra bir boks.",
   "Rosette Gold": "Rozet altını",
+  "Only from a foal: {0} + {1}": "Sadece taydan: {0} + {1}",
+  "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Tay işaretli renkler sadece doğumla gelir. Hangi ebeveynlerin gerektiğini görmek için birine dokun.",
+  "Rare colours need the right parents: see the coat book.": "Nadir renkler doğru ebeveynleri ister: don kitabına bak.",
 };

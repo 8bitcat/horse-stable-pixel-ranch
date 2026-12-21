@@ -352,4 +352,7 @@ export default {
   "Congratulations on your rosette! A thank-you pack for new riders:": "Glückwunsch zur Schleife! Ein Dankeschön-Paket für neue Reiter:",
   "3,000 coins, a gold saddle pad and an extra stall.": "3.000 Münzen, eine goldene Schabracke und eine extra Box.",
   "Rosette Gold": "Schleifengold",
+  "Only from a foal: {0} + {1}": "Nur durch ein Fohlen: {0} + {1}",
+  "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Farben mit Fohlen-Zeichen gibt es nur durch Geburt. Tippe darauf, um die nötigen Eltern zu sehen.",
+  "Rare colours need the right parents: see the coat book.": "Seltene Farben brauchen die richtigen Eltern: siehe Fellbuch.",
 };

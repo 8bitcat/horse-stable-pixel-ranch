@@ -141,7 +141,7 @@ const TYPER = {
       const ledig = F.ledigBox();
       rader.push(R(46, (x, y, w) => stycke(ledig < 0 ? L(['All stalls are taken. Build a new stall first.', 'Alla boxar är upptagna. Bygg en ny box först.']) : L(['A new horse moves into a free stall.', 'En ny häst flyttar in i en ledig box.']), x, y + 18, w, { storlek: 13, farg: ledig < 0 ? FARG.rod : FARG.gra })));
       for(const id of D.RASORDNING){ const d = D.RASER[id], last = d.niva > s.niva;
-        d.pals.forEach((pals, j) => { if(j > 1 && last) return;
+        d.pals.filter((p) => !D.BARA_FOL[p]).forEach((pals, j) => { if(j > 1 && last) return;   // m16: sällsynta färger bara med föl
           const p = G.portratt({ ras: id, pals, okand: false }), rub = `${L(d.namn)} · ${L(D.PALS[pals].namn)}`, under = last ? L(['Opens at level {0}', 'Öppnar på nivå {0}'], d.niva + 1) : L(['Speed {0} · Jump {1} · Obedience {2}', 'Fart {0} · Hopp {1} · Lydnad {2}'], F.stjarnor(d.bas[0]) + 1, F.stjarnor(d.bas[1]) + 1, F.stjarnor(d.bas[2]) + 1);
           const H = 82 + Math.max(0, radExtra(W0(), p, rub, under, last ? null : tal(d.pris), { knappIkon: 'mynt' }) - 17);
           rader.push(R(H, (x, y, w) => {
@@ -329,7 +329,8 @@ const TYPER = {
     const pagar = s.hastar.some((h) => h.fol);
     const rader = l.map((h) => R(78, (x, y, w) => { const v = val.includes(h.id);
       rad(x, y, w, 78, G.portratt({ ras: h.ras, pals: h.pals }), h.namn, `${L(D.RASER[h.ras].namn)} · ${L(D.PALS[h.pals].namn)}`, v ? '✓' : L(['Pick', 'Välj']), () => { ljud('klick'); m.val = v ? val.filter((q) => q !== h.id) : [...val.slice(-1), h.id]; }, { id: 'folVal_' + h.id, farg: v ? 'gul' : 'vit', markerad: v }); }));
-    ark(L(['Have a foal', 'Få ett föl']), 'fol', rader, { huvud: (x, y, w) => { stycke(pagar ? L(['A foal is already growing up in the paddock.', 'Ett föl växer redan upp i hagen.']) : L(['Pick two horses. The foal grows up in {0} and is born with a coat colour from the parents – or a brand new one!', 'Välj två hästar. Fölet växer upp på {0} och föds med en pälsfärg från föräldrarna – eller en helt ny!'], tid((s.tot.fol ? D.FOL.tim : D.FOL.forstaTim) * 3600)), x, y + 16, w, { storlek: 13, farg: FARG.gra }); return 54; },
+    ark(L(['Have a foal', 'Få ett föl']), 'fol', rader, { huvud: (x, y, w) => { const hh0 = stycke(pagar ? L(['A foal is already growing up in the paddock.', 'Ett föl växer redan upp i hagen.']) : L(['Pick two horses. The foal grows up in {0} and is born with a coat colour from the parents – or a brand new one!', 'Välj två hästar. Fölet växer upp på {0} och föds med en pälsfärg från föräldrarna – eller en helt ny!'], tid((s.tot.fol ? D.FOL.tim : D.FOL.forstaTim) * 3600)), x, y + 16, w, { storlek: 13, farg: FARG.gra }) + 4;
+      const h2 = pagar ? 0 : stycke(L(['Rare colours need the right parents: see the coat book.', 'Sällsynta färger kräver rätt föräldrar: se pälsboken.']), x, y + 16 + hh0, w, { storlek: 13, farg: FARG.gron }); return hh0 + h2 + 16; },
       fot: (x, y, w) => knapp('folStart', x, y + 4, w, 48, L(['Have a foal · {0}', 'Få ett föl · {0}'], tal(D.FOL.pris)), () => {
         if(pagar || val.length < 2){ ljud('nej'); toast(pagar ? L(['Wait until the foal has grown.', 'Vänta tills fölet har vuxit upp.']) : L(['Pick two horses.', 'Välj två hästar.']), 'fol'); return; }
         if(!F.betala(D.FOL.pris, 'fol', L(['A foal', 'Ett föl']))) return; const [a, b] = val.map(F.hast), pals = F.folPals(a, b), ras = Math.random() < 0.5 ? a.ras : b.ras;
@@ -487,9 +488,11 @@ const TYPER = {
         C.g.fillStyle = D.PALS[p].sall >= 2 ? 'rgba(246,208,80,0.25)' : 'rgba(156,122,72,0.13)'; C.g.fillRect(cx, y + 2, cw, 104);
         bild(G.portratt({ ras: 'ponny', pals: p, okand: !har }), cx + cw / 2 - 24, y + 8);
         text(har ? L(D.PALS[p].namn) : '???', cx + cw / 2, y + 76, { just: 'center', storlek: 13, max: cw - 6 });
-        const n = D.PALS[p].sall + 1; for(let k = 0; k < n; k++) bild(G.mini('stjarna'), cx + cw / 2 - n * 9 + k * 18, y + 82); } }));
+        const n = D.PALS[p].sall + 1; for(let k = 0; k < n; k++) bild(G.mini('stjarna'), cx + cw / 2 - n * 9 + k * 18, y + 82);
+        const par = D.BARA_FOL[p]; if(par && !har){ ikon('fol', cx + cw - 34, y + 4); kn('pals_' + p, cx, y + 2, cw, 104, () => { ljud('klick'); toast(L(['Only from a foal: {0} + {1}', 'Bara med föl: {0} + {1}'], L(D.PALS[par[0]].namn), L(D.PALS[par[1]].namn)), 'fol'); }); } } }));
     if(klar) rader.push(R(70, (x, y, w) => knapp('palsTa', x, y + 10, w, 48, s.palsbokTagen ? L(['Collected', 'Hämtad']) : L(['Collect 5 000 coins', 'Hämta 5 000 mynt']), () => { if(s.palsbokTagen) return; s.palsbokTagen = true; F.mynt(5000); F.fest(); F.flyg(C.W / 2, y, 'mynt', 0, 10); F.spara(); }, { farg: s.palsbokTagen ? 'gra' : 'gul', ikon: 'mynt' })));
-    ark(L(['Coat book', 'Pälsboken']), 'pals', rader, { huvud: (x, y, w) => { text(L(['{0} of {1} colours', '{0} av {1} färger'], antal, alla.length), x, y + 16, { storlek: 15, farg: FARG.gron }); stycke(L(['Foals are born with new colours. Fill the book for 5 000 coins!', 'Föl föds med nya färger. Fyll boken för 5 000 mynt!']), x, y + 36, w, { storlek: 12, farg: FARG.gra }); return 50; } });
+    ark(L(['Coat book', 'Pälsboken']), 'pals', rader, { huvud: (x, y, w) => { text(L(['{0} of {1} colours', '{0} av {1} färger'], antal, alla.length), x, y + 16, { storlek: 15, farg: FARG.gron }); const h1 = stycke(L(['Foals are born with new colours. Fill the book for 5 000 coins!', 'Föl föds med nya färger. Fyll boken för 5 000 mynt!']), x, y + 36, w, { storlek: 12, farg: FARG.gra });
+      const h2 = stycke(L(['Colours marked with a foal can only be born. Tap one to see which parents it needs.', 'Färger med ett föl-märke kan bara födas. Tryck på en för att se vilka föräldrar som behövs.']), x, y + 38 + h1, w, { storlek: 12, farg: FARG.gra }); return 34 + h1 + h2 + 4; } });
   },
   // ---------- kompisar ----------
   kompisar(m){

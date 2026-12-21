@@ -352,4 +352,7 @@ export default {
   "Congratulations on your rosette! A thank-you pack for new riders:": "Complimenti per la coccarda! Un pacchetto di benvenuto per i nuovi cavalieri:",
   "3,000 coins, a gold saddle pad and an extra stall.": "3.000 monete, un sottosella dorato e un box in più.",
   "Rosette Gold": "Oro coccarda",
+  "Only from a foal: {0} + {1}": "Solo con un puledro: {0} + {1}",
+  "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "I colori con un puledro si ottengono solo con una nascita. Toccane uno per vedere quali genitori servono.",
+  "Rare colours need the right parents: see the coat book.": "I colori rari richiedono i genitori giusti: guarda l'album.",
 };

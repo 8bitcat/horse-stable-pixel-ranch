@@ -84,11 +84,16 @@ export function nyHast(o){
 }
 function hittaNamn(){ const tagna = new Set(S.hastar.map((h) => h.namn)); return D.HASTNAMN.find((n) => !tagna.has(n)) || 'Häst ' + S.nid; }
 // Fölet får en färg från föräldrarna eller (oftare om den saknas i pälsboken) en ny färg
+// m16/s6: fölets färg beror på föräldrarna. Rätt par (eller en förälder med färgen) ger en sällsynt färg i 35 % av fallen,
+// annars ärver fölet en förälders färg, och ibland (25 %) kommer en vanlig färg som saknas i pälsboken.
 export function folPals(a, b){
-  const saknas = D.PALSBOK.filter((p) => !S.pals[p]);
+  const pa = a.pals === 'saga' ? 'black' : a.pals, pb = b.pals === 'saga' ? 'black' : b.pals;
+  const mojliga = Object.entries(D.BARA_FOL).filter(([f, [x, y]]) => pa === f || pb === f || (pa === x && pb === y) || (pa === y && pb === x)).map(([f]) => f);
   const r = Math.random();
-  if(saknas.length && r < 0.45){ const vikt = saknas.map((p) => 4 - Math.min(3, D.PALS[p].sall)); let x = Math.random() * vikt.reduce((s, v) => s + v, 0); for(let i = 0; i < saknas.length; i++){ x -= vikt[i]; if(x <= 0) return saknas[i]; } return saknas[0]; }
-  const p = r < 0.72 ? a.pals : b.pals; return p === 'saga' ? 'black' : p;
+  if(mojliga.length && r < 0.35) return mojliga[Math.floor(Math.random() * mojliga.length)];
+  const saknas = D.PALSBOK.filter((p) => !S.pals[p] && !D.BARA_FOL[p]);
+  if(saknas.length && r > 0.75){ const vikt = saknas.map((p) => 4 - Math.min(3, D.PALS[p].sall)); let x = Math.random() * vikt.reduce((s, v) => s + v, 0); for(let i = 0; i < saknas.length; i++){ x -= vikt[i]; if(x <= 0) return saknas[i]; } return saknas[0]; }
+  return Math.random() < 0.5 ? pa : pb;
 }
 function folTick(nu){
   for(const h of S.hastar){ if(!h.fol || h.vuxen > nu) continue;

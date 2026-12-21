@@ -352,4 +352,7 @@ export default {
   "Congratulations on your rosette! A thank-you pack for new riders:": "Onnea ruusukkeesta! Kiitospaketti uusille ratsastajille:",
   "3,000 coins, a gold saddle pad and an extra stall.": "3 000 kolikkoa, kultainen satulahuopa ja lisäkarsina.",
   "Rosette Gold": "Ruusukekulta",
+  "Only from a foal: {0} + {1}": "Vain varsan kautta: {0} + {1}",
+  "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Varsamerkityt värit saa vain syntymällä. Napauta väriä nähdäksesi tarvittavat vanhemmat.",
+  "Rare colours need the right parents: see the coat book.": "Harvinaiset värit vaativat oikeat vanhemmat: katso värikirja.",
 };

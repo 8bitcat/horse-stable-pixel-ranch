@@ -18,6 +18,9 @@ export const PALS = {
   saga:      { namn: ['Silver dun', 'Silverblack'],  sall: 9, kop: true },
 };
 export const PALSBOK = ['fux', 'brun', 'svart', 'skimmel', 'palomino', 'black', 'isabell', 'skack', 'tigrerad', 'rodskimmel'];
+// m16/s6: tre sällsynta färger går inte att köpa, bara att få med föl, och då bara från rätt föräldrar.
+// Varje färg har ett föräldrapar som pälsboken tipsar om; en förälder med färgen räcker också.
+export const BARA_FOL = { isabell: ['palomino', 'black'], rodskimmel: ['fux', 'skimmel'], tigrerad: ['skack', 'skimmel'] };
 
 // ---------- raser ----------
 // niva = gårdsnivån (0–9) där rasen går att köpa. bas = startvärden för fart, hopp och lydnad (0–100).

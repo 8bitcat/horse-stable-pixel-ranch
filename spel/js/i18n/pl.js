@@ -352,4 +352,7 @@ export default {
   "Congratulations on your rosette! A thank-you pack for new riders:": "Brawo za rozetę! Prezent dla nowych jeźdźców:",
   "3,000 coins, a gold saddle pad and an extra stall.": "3 000 monet, złoty czaprak i dodatkowy boks.",
   "Rosette Gold": "Złoto rozety",
+  "Only from a foal: {0} + {1}": "Tylko ze źrebaka: {0} + {1}",
+  "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Maści ze znakiem źrebaka można tylko wyhodować. Dotknij jednej, by zobaczyć potrzebnych rodziców.",
+  "Rare colours need the right parents: see the coat book.": "Rzadkie maści wymagają właściwych rodziców: zajrzyj do księgi maści.",
 };

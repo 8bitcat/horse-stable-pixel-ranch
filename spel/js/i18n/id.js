@@ -352,4 +352,7 @@ export default {
   "Congratulations on your rosette! A thank-you pack for new riders:": "Selamat atas pitamu! Paket terima kasih untuk penunggang baru:",
   "3,000 coins, a gold saddle pad and an extra stall.": "3,000 koin, alas pelana emas, dan satu kandang ekstra.",
   "Rosette Gold": "Emas pita",
+  "Only from a foal: {0} + {1}": "Hanya dari anak kuda: {0} + {1}",
+  "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Warna bertanda anak kuda hanya didapat dari kelahiran. Ketuk untuk melihat induk yang dibutuhkan.",
+  "Rare colours need the right parents: see the coat book.": "Warna langka butuh induk yang tepat: lihat buku warna.",
 };

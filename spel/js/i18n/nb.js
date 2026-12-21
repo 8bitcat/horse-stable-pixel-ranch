@@ -352,4 +352,7 @@ export default {
   "Congratulations on your rosette! A thank-you pack for new riders:": "Gratulerer med rosetten! En takkepakke til nye ryttere:",
   "3,000 coins, a gold saddle pad and an extra stall.": "3 000 mynter, et gullfarget salunderlag og en ekstra boks.",
   "Rosette Gold": "Rosettgull",
+  "Only from a foal: {0} + {1}": "Bare med et føll: {0} + {1}",
+  "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Farger med et føll kan bare fødes. Trykk på en for å se hvilke foreldre som trengs.",
+  "Rare colours need the right parents: see the coat book.": "Sjeldne farger krever riktige foreldre: se pelsboka.",
 };

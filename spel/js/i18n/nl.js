@@ -352,4 +352,7 @@ export default {
   "Congratulations on your rosette! A thank-you pack for new riders:": "Gefeliciteerd met je rozet! Een bedankpakket voor nieuwe ruiters:",
   "3,000 coins, a gold saddle pad and an extra stall.": "3 000 munten, een gouden zadeldekje en een extra box.",
   "Rosette Gold": "Rozetgoud",
+  "Only from a foal: {0} + {1}": "Alleen via een veulen: {0} + {1}",
+  "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Kleuren met een veulen kun je alleen door geboorte krijgen. Tik erop om te zien welke ouders nodig zijn.",
+  "Rare colours need the right parents: see the coat book.": "Zeldzame kleuren vragen de juiste ouders: kijk in het vachtboek.",
 };

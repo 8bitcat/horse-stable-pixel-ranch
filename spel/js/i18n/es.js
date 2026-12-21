@@ -352,4 +352,7 @@ export default {
   "Congratulations on your rosette! A thank-you pack for new riders:": "¡Felicidades por tu escarapela! Un pack de agradecimiento para nuevos jinetes:",
   "3,000 coins, a gold saddle pad and an extra stall.": "3.000 monedas, un sudadero dorado y un box extra.",
   "Rosette Gold": "Oro de escarapela",
+  "Only from a foal: {0} + {1}": "Solo con un potro: {0} + {1}",
+  "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Los colores con un potro solo se consiguen al nacer. Toca uno para ver qué padres necesita.",
+  "Rare colours need the right parents: see the coat book.": "Los colores raros necesitan los padres adecuados: mira el álbum.",
 };
