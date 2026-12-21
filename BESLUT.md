@@ -19,3 +19,29 @@ Rekommenderade val som togs utan att fråga (startsignal från Kontrolltornet 20
 | 2026-12-21 | All grafik ritas i kod i Drömgården-stilen (kit.js, 2×2) av en Fable-agent mot kontraktet spel/GRAFIK.md | Carl: «gör det i drömgården stil» |
 | 2026-12-21 | 15 språk: en och sv i koden, 13 i js/i18n/*.js | Grundregel 0 |
 | 2026-12-21 | Kategori Games › Simulation, sekundär Family. Ålder 4+. Inte Kids-kategorin | Konceptet |
+| 2026-12-21 | `nastaNiva(true)` tvingar nästa nivå, bara för test och butiksbilder | Bilderna ska visa en gård på nivå 6 utan att spela i timmar |
+| 2026-12-21 | Guiden saktar ner banan vid avsprånget och väntar på trycket | Första hoppet ska lyckas, så spelaren förstår «tryck i rätt stund» |
+| 2026-12-21 | 4.3-kollen (likhetskoll.py): högst 25 % mot Hospital Tycoon, 0–5 % mot alla andra spel | Under gränsen 30 % |
+| 2026-12-21 | Ljudet väntar inte på bygget. Hinner gpu:97 inte bli klart får 1.0 syntljud, och musiken och ljuden kommer som självuppdatering | Samma val som Hospital Tycoon. ljud.js spelar syntljud för varje fil som saknas |
+| 2026-12-21 | Granskningsfilm 143 s (tools/granskningsfilm.cjs): guiden, en tävling, gården, butiken utan köp, gåvan, uppdragen, pälsboken, kompisarna och menyn | Nya appar behöver en skärminspelning (2.1) |
+
+## 21 dec – kontrollen K1–K27 före första inskicket
+Provkört i Playwright vid 390×844 (sv, en, de) och 430×932 (fi), som ny spelare, med notch och hemlinje (`?notch=1`). testa.cjs ger «inga fel».
+- **K1** Alla tryckytor är minst 44×44 pt (`kn()` i ui.js gör små ytor större). ✕ är 44 pt. **K2** HUD, snabbraden och bottenlisten ligger innanför notch och hemlinje.
+  **K3** Snabbraden och bottenlisten har ord under ikonerna (Gåva, Uppdrag, Pälsbok, Kompisar, Lektioner; Hästar, Träna, Tävla, Bygg, Butik).
+  **K4** i18n-koll ger 0 fel på 13 språk. Tecken som Pixelify Sans saknar (☰ ✓ ★ ▼) är ritade ikoner.
+- **K5** Guidebubblan läggs bort från målet. Lappar ligger ovanför snabbraden på gården, ovanför verktygen i boxen och längst ner när en ruta är öppen.
+  **K6** Långa listor tonas ut nedtill med en ritad pil och «N till». **K7** ✕ uppe till höger, «Hoppa över» i bubblans hörn.
+- **K8** Banan har en pausknapp (Paus: fortsätt, ge upp). Gården har Meny med musik, ljud, notiser, språk, guiden, mål, kompisar, Fler spel, dela, betyg, återställ köp, integritet och support.
+- **K9** Rutor som öppnas av sig själva (notisfrågan, erbjudandet, ny nivå, föl fött) öppnas bara när ingen annan ruta är öppen och aldrig under guiden.
+  **K10** Målraden visar nästa mål med siffror, till exempel «Ett föl föds 0/1».
+- **K11** Låsta byggen och hästar säger «Öppnar på nivå N». **K12** Byggen och boxar köps direkt från byggmenyn.
+- **K13** Första passet (390×844): guiden startar direkt, första hö och morot ger reaktion inom ~5 s, första hoppet sker efter ~15 s och guiden är klar på ~23 s. Ingen väntan längre än ~2 s.
+- **K14** Guiden går igenom boxen (hö, morot, borsta), första hoppbanan och slutar med att spelaren hämtar dagens gåva. **K15** Steg som pekar på något har ingen Nästa-knapp. Ett fel tryck ignoreras och målet skakar.
+- **K16** Rutor glider upp och tonas in. **K17** Mynt och rosetter flyger i en båge till räknaren, som studsar. **K18** En ny nivå ger konfetti, ljud och nivårutan. Ett nytt bygge står med byggställning tills det är klart.
+- **K19** Hästarna går omkring i hagen med gångcykel och riktning, och i banan galopperar, hoppar och landar hästen. **K20** Fel tryck ger nej-ljud och skakning. En rivning skakar skärmen.
+- **K21** Händelserna `guide_steg_N`, `butik_oppnad` (med flik), `erbjudande_visat`, `kop_start`, `kop`, `kop_avbrutet`, `kop_fel` och `pengar_racker_inte` skickas.
+- **K22** «För lite mynt» öppnar en ruta med det som saknas och gratisvägen. Rutan visas en gång per pass och aldrig i guiden. **K23** Ingen köpknapp under första passet. Startpaketet visas tidigast i pass 3 och efter första rosetten, och Butik har en prick medan det gäller.
+- **K24** Butiken visar erbjudandet överst. Alla köp och Återställ köp syns utan att man rullar, vid 390×844.
+- **K25** Prickar på Gåva, Uppdrag, Pälsbok, Bygg, Tävla (helgcupen) och Butik. **K26** Notisfrågan är spelets egen ruta efter guiden. **K27** Varje App Store-bild har en rubrik på bildens språk, och bild 1 visar gården med stallet och hästar i hagen.
+- **Tre regler:** statistik (stats8), betygsfrågan (efter en vunnen tävling, högst en gång per version) och Fler spel (flerspel8 i Menyn) finns.
