@@ -70,13 +70,13 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     await pg.waitForTimeout(1200); await byggGard(pg); await stang(); await pg.waitForTimeout(400);
     if (IAP) {
       const mapp = path.join(ROT, 'app', 'store', 'iap'); fs.mkdirSync(mapp, { recursive: true });
-      await tryck(/^navButik$/); await pg.waitForTimeout(600);
+      await tryck(/^navButik$/); await pg.waitForTimeout(600); await ev(() => { window.SPEL.C.toast.length = 0; }); await pg.waitForTimeout(80);
       await pg.screenshot({ path: path.join(mapp, 'granskning.jpg'), type: 'jpeg', quality: 92 });
       console.log('✓ app/store/iap/granskning.jpg'); await pg.close(); continue;
     }
     const mapp = path.join(ROT, 'app', 'store', 'skarmbilder', lang); fs.mkdirSync(mapp, { recursive: true });
     for (const f of fs.readdirSync(mapp)) if (f.startsWith('iphone69-')) fs.unlinkSync(path.join(mapp, f));
-    const raa = []; const bild = async (vanta) => { await pg.waitForTimeout(vanta); raa.push(await pg.screenshot()); };
+    const raa = []; const bild = async (vanta) => { await pg.waitForTimeout(vanta); await ev(() => { window.SPEL.C.toast.length = 0; }); await pg.waitForTimeout(60); raa.push(await pg.screenshot()); };
     await pg.waitForTimeout(6000); await stang();                                    // hästarna strövar ut i hagen
     await bild(200);                                                                 // 1 gården
     await tryck(/^box0$/); await pg.waitForTimeout(500); await tryck(/^verk_borste$/);           // 2 borsta Kanel

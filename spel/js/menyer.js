@@ -259,10 +259,11 @@ const TYPER = {
     const s = S(), h = F.hast(m.id) || F.vuxna()[0]; if(!h){ C.modal = null; return; }
     const del = m.del || 'schabrak';
     const huvud = (x, y, w) => {
-      C.g.fillStyle = 'rgba(127,174,78,0.35)'; C.g.fillRect(x, y + 4, w, 110);
-      const c = G.ryttareHast({ ras: h.ras, pals: h.pals, anim: 'skritt', fi: Math.floor(C.t * 5) % 4, schabrak: hex(h.ut.schabrak), flator: hex(h.ut.flator), lindor: hex(h.ut.lindor), hjalm: hex(s.hjalm), ryttare: del === 'hjalm', sadel: true });
-      bildFot(c, x + w / 2, y + 108);
-      return 120; };
+      C.g.fillStyle = 'rgba(127,174,78,0.35)'; C.g.fillRect(x, y + 4, w, 140);
+      const c = G.hastStor({ ras: h.ras, pals: h.pals, anim: 'idle', fi: Math.floor(C.t * 3) % 4, schabrak: hex(h.ut.schabrak), flator: hex(h.ut.flator), lindor: hex(h.ut.lindor), sadel: true, smuts: [], glans: 0 });
+      bild(c, x + Math.round((w - c.width * 2 - 64) / 4) * 2, y + 140 - c.height * 2);
+      const rp = G.ryttarePortratt(hex(s.hjalm)); if(rp){ bild(rp, x + w - rp.width * 2 - 10, y + 20); if(del === 'hjalm') text(L(D.DELAR.hjalm), x + w - rp.width - 10, y + 36 + rp.height * 2, { just: 'center', storlek: 12, farg: FARG.gra }); }
+      return 150; };
     const rader = [R(56, (x, y, w) => { const bw = Math.floor(w / 4); D.DELORDNING.forEach((d, i) => knapp('del_' + d, x + i * bw, y + 6, bw - 6, 44, L(D.DELAR[d]), () => { m.del = d; ljud('klick'); }, { farg: d === del ? 'gul' : 'vit', storlek: 12 })); })];
     const kol = 4; for(let i = 0; i < D.FARGORDNING.length; i += kol) rader.push(R(78, (x, y, w) => { const cw = Math.floor(w / kol);
       for(let j = 0; j < kol && i + j < D.FARGORDNING.length; j++){ const f = D.FARGORDNING[i + j], d = D.FARGER[f], har = s.farger[f], cx = x + j * cw, vald = del === 'hjalm' ? s.hjalm === f : h.ut[del] === f;
