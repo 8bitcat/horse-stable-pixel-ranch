@@ -617,6 +617,10 @@ function ritaBana(dt){
 // =====================================================================================================================
 function ritaHud(){
   const x = 6, y = C.st + 4, w = C.W - 12, h = 80;
+  // bandet bakom skylten och snabbraden målas om varje bild (annars ligger gamla bildrutor kvar där gården inte ritar),
+  // och det tar emot tryck i glappen mellan knapparna så att de inte går igenom till gården under
+  g.fillStyle = '#2a1c1e'; g.fillRect(0, 0, C.W, topY() - 6);
+  kn('hudBand', 0, 0, C.W, topY() - 6, () => {});
   bild(G.skylt(Math.round(w / 2), h / 2), x, y);
   text(L(['Level {0}/10', 'Nivå {0}/10'], S.niva + 1), x + 16, y + 30, { storlek: 13, farg: '#f2e0b8' });
   text(gardNamn(), x + 16, y + 52, { storlek: 17, farg: FARG.ljus, skugga: FARG.mork, max: w * 0.46 });
@@ -654,6 +658,7 @@ export const startpaketAktivt = () => S.startpaket.visad && !S.kop.ryttarpaket &
 function ritaBricka(){
   const h = 92 + C.sb, y = C.H - h;
   bild(G.bricka(Math.ceil(C.W / 2), Math.ceil(h / 2)), 0, y);
+  kn('brickaBand', 0, y, C.W, h, () => {});   // tryck mellan knapparna går inte igenom till gården
   const d = 52, gap = (C.W - 5 * d) / 6;
   const nav = [['navHastar', 'hastar', 'brun', L(['Horses', 'Hästar']), () => M.oppna('hastar')], ['navTrana', 'trana', 'gron', L(['Train', 'Träna']), () => valjTrana()],
     ['navTavla', 'tavla', 'bla', L(['Show', 'Tävla']), () => valjTavla()], ['navBygg', 'bygg', 'gul', L(['Build', 'Bygg']), () => M.oppna('bygg')],

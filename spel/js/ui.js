@@ -17,9 +17,11 @@ export const nere = (id) => C.tryck && C.tryck.id === id;
 // ---------- text ----------
 export function font(storlek = 16){ return `${storlek}px Pix, monospace`; }
 export function text(s, x, y, o = {}){
-  const g = C.g, st = o.storlek || 16; g.font = font(st); g.textAlign = o.just || 'left'; g.textBaseline = 'alphabetic';
+  const g = C.g; let st = o.storlek || 16; g.font = font(st); g.textAlign = o.just || 'left'; g.textBaseline = 'alphabetic';
   s = String(s);
-  if(o.max){ while(s.length > 1 && g.measureText(s).width > o.max) s = s.slice(0, -2) + '…'; }
+  // för lång text: först mindre typsnitt (steg om 2, ner till 70 % och minst 12), sist «…»
+  if(o.max){ const minst = Math.max(12, Math.round(st * 0.7)); while(st - 2 >= minst && g.measureText(s).width > o.max){ st -= 2; g.font = font(st); }
+    while(s.length > 1 && g.measureText(s).width > o.max) s = s.slice(0, -2) + '…'; }
   if(o.skugga){ g.fillStyle = o.skugga; g.fillText(s, Math.round(x), Math.round(y) + 2); }
   g.fillStyle = o.farg || FARG.text; g.fillText(s, Math.round(x), Math.round(y));
   return g.measureText(s).width;

@@ -54,6 +54,12 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
 
   // ---- gården, boxen och bottenlisten ----
   await p.waitForTimeout(1500); await bild('gard-efter-guiden');
+  // tryck i glappen mellan knapparna i bottenlisten och snabbraden får inte gå igenom till gården
+  for(const [a, b2] of [['navHastar', 'navTrana'], ['navTavla', 'navBygg'], ['sidGava', 'sidUppdrag']]){
+    const k = await kn(), A = k.find((q) => q.id === a), B = k.find((q) => q.id === b2);
+    if(A && B){ await p.mouse.click((A.x + A.w + B.x) / 2, A.y + A.h / 2); await p.waitForTimeout(400); const s = await S();
+      if(s.modal || s.scen !== 'gard'){ fel.push(`tryck mellan ${a} och ${b2} gick igenom: ${JSON.stringify(s)}`); await stang(); await p.evaluate(() => { window.SPEL.C.scen = 'gard'; }); } }
+  }
   await tryck(/^box0$/, 700); await bild('box-kanel');
   await tryck(/^verk_vatten$/, 500); await tryck(/^verk_grep$/, 400); await bild('box-grep');
   await tryck(/^kla$/, 500); await bild('ruta-garderob'); await stang();
