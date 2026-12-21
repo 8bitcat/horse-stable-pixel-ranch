@@ -187,8 +187,6 @@ export default {
   "Restore works in the iPhone app.": "Gjenoppretting fungerer i iPhone-appen.",
   "One-time purchases. Shows are won with training, never with purchases.": "Engangskjøp. Stevner vinnes med trening, aldri med kjøp.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Du mangler {0} mynter. Trening, stevner og ridetimer gir alle sammen mynter.",
-  "Ride a show": "Ri et stevne",
-  "Hay Loft · {0}": "Høyloft · {0}",
   "Only for {0}": "Bare for {0}",
   "Congratulations on your first rosette! A thank-you pack for new riders:": "Gratulerer med din første rosett! En takkepakke til nye ryttere:",
   "Level {0} of 10: {1}": "Nivå {0} av 10: {1}",
@@ -344,4 +342,9 @@ export default {
   "Care for a horse once": "Stell en hest én gang",
   "Train once": "Tren 1 gang",
   "Ride 1 show": "Ri 1 stevne",
+  "{0} costs {1}. You have {2} and need {3} more.": "{0} koster {1}. Du har {2} og mangler {3}.",
+  "Or earn coins:": "Eller tjen mynter:",
+  "A new stall": "En ny boks",
+  "The entry fee for {0}": "Startavgiften til {0}",
+  "A foal": "Et føll",
 };

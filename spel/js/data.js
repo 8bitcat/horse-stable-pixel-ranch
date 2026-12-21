@@ -139,11 +139,11 @@ export const GAVOR = [{ mynt: 120 }, { mynt: 200 }, { mynt: 300, morot: 1 }, { m
 // usd = reservpris innan App Store svarat. kr = ungefärligt pris för statistiken. once = engångsköp.
 // Prisstegen (G3): Morotspåsen $0.99 … Mästargården $19.99.
 export const KOP = {
-  mastargard: { usd: '$19.99', kr: 199, once: true, namn: ['Master Ranch Pack', 'Mästargården'], text: ['30,000 coins, Saga the fjord horse, the Show Wardrobe and two extra stalls.', '30 000 mynt, fjordhästen Saga, Tävlingsgarderoben och två extra boxar.'], marke: ['Best value', 'Bäst värde'] },
+  mastargard: { usd: '$19.99', kr: 199, once: true, mynt: 30000, namn: ['Master Ranch Pack', 'Mästargården'], text: ['30,000 coins, Saga the fjord horse, the Show Wardrobe and two extra stalls.', '30 000 mynt, fjordhästen Saga, Tävlingsgarderoben och två extra boxar.'], marke: ['Best value', 'Bäst värde'] },
   saga:       { usd: '$3.99',  kr: 39,  once: true, namn: ['Saga the Fjord Horse', 'Fjordhästen Saga'], text: ['A unique silver dun fjord horse with a quicker take-off, and her own stall.', 'En unik fjordhäst i silverblack med snabbare hoppstart, och en egen box.'], marke: ['Most popular', 'Populärast'] },
   garderob:   { usd: '$4.99',  kr: 49,  once: true, namn: ['Show Wardrobe', 'Tävlingsgarderob'], text: ['All 12 colours for saddle pads, helmets, braids and leg wraps.', 'Alla 12 färger till schabrak, hjälmar, flätor och benlindor.'] },
   ryttarpaket:{ usd: '$1.99',  kr: 19,  once: true, namn: ['Rider Pack', 'Ryttarpaket'], text: ['3,000 coins, a red saddle pad and an extra stall.', '3 000 mynt, ett rött schabrak och en extra box.'], marke: ['Starter', 'Start'] },
-  hoskulle:   { usd: '$2.99',  kr: 29,  namn: ['Hay Loft', 'Höskulle'], text: ['5,000 coins: a full day of care and shows.', '5 000 mynt: ett helt dygns skötsel och tävlingar.'] },
-  morotspase: { usd: '$0.99',  kr: 10,  namn: ['Bag of Carrots', 'Morotspåse'], text: ['1,500 coins and 10 extra carrots.', '1 500 mynt och 10 extra morötter.'] },
+  hoskulle:   { usd: '$2.99',  kr: 29,  mynt: 5000, namn: ['Hay Loft', 'Höskulle'], text: ['5,000 coins: a full day of care and shows.', '5 000 mynt: ett helt dygns skötsel och tävlingar.'] },
+  morotspase: { usd: '$0.99',  kr: 10,  mynt: 1500, namn: ['Bag of Carrots', 'Morotspåse'], text: ['1,500 coins and 10 extra carrots.', '1 500 mynt och 10 extra morötter.'] },
 };
 export const KOPORDNING = ['mastargard', 'saga', 'garderob', 'ryttarpaket', 'hoskulle', 'morotspase'];

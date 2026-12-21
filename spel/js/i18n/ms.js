@@ -187,8 +187,6 @@ export default {
   "Restore works in the iPhone app.": "Pemulihan berfungsi dalam aplikasi iPhone.",
   "One-time purchases. Shows are won with training, never with purchases.": "Pembelian sekali sahaja. Pertandingan dimenangi dengan latihan, bukan dengan pembelian.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Kamu perlukan {0} syiling lagi. Latihan, pertandingan dan kelas menunggang semuanya memberi syiling.",
-  "Ride a show": "Bertanding",
-  "Hay Loft · {0}": "Stor Jerami · {0}",
   "Only for {0}": "Hanya untuk {0}",
   "Congratulations on your first rosette! A thank-you pack for new riders:": "Tahniah atas roset pertama kamu! Pakej terima kasih untuk penunggang baru:",
   "Level {0} of 10: {1}": "Tahap {0} daripada 10: {1}",
@@ -344,4 +342,9 @@ export default {
   "Care for a horse once": "Jaga kuda sekali",
   "Train once": "Berlatih 1 kali",
   "Ride 1 show": "Masuk 1 pertandingan",
+  "{0} costs {1}. You have {2} and need {3} more.": "{0} berharga {1}. Anda ada {2} dan perlu {3} lagi.",
+  "Or earn coins:": "Atau dapatkan syiling:",
+  "A new stall": "Kandang baharu",
+  "The entry fee for {0}": "Yuran penyertaan {0}",
+  "A foal": "Seekor anak kuda",
 };

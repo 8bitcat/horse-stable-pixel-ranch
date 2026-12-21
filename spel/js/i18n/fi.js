@@ -187,8 +187,6 @@ export default {
   "Restore works in the iPhone app.": "Palautus toimii iPhone-sovelluksessa.",
   "One-time purchases. Shows are won with training, never with purchases.": "Kertaostoja. Kisat voitetaan treenillä, ei koskaan ostoilla.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Tarvitset vielä {0} kolikkoa. Treeneistä, kisoista ja ratsastustunneista saa kolikoita.",
-  "Ride a show": "Ratsasta kisa",
-  "Hay Loft · {0}": "Heinävintti · {0}",
   "Only for {0}": "Vain: {0}",
   "Congratulations on your first rosette! A thank-you pack for new riders:": "Onnea ensimmäisestä ruusukkeesta! Kiitospaketti uusille ratsastajille:",
   "Level {0} of 10: {1}": "Taso {0}/10: {1}",
@@ -344,4 +342,9 @@ export default {
   "Care for a horse once": "Hoida hevosta kerran",
   "Train once": "Treenaa kerran",
   "Ride 1 show": "Ratsasta 1 kisa",
+  "{0} costs {1}. You have {2} and need {3} more.": "{0} maksaa {1}. Sinulla on {2}, ja tarvitset vielä {3}.",
+  "Or earn coins:": "Tai ansaitse kolikoita:",
+  "A new stall": "Uusi karsina",
+  "The entry fee for {0}": "Osallistumismaksu luokkaan {0}",
+  "A foal": "Varsa",
 };

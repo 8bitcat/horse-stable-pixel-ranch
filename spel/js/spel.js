@@ -98,10 +98,10 @@ function folTick(nu){
 // ---------- mynt ----------
 export function mynt(n, kalla){ S.mynt += n; if(n > 0 && kalla !== 'kop'){ S.tot.mynt += n; } }
 let bristVisad = false;
-export function betala(n, varfor){
+export function betala(n, varfor, namn){   // namn: vad som kostar (u5: «Arab kostar 3 200»)
   if(S.mynt < n){ ljud('nej'); const saknas = Math.ceil(n - S.mynt);
-    if(S.guide.klar && !bristVisad){ bristVisad = true; P.h('pengar_racker_inte', { saknas, varfor: varfor || '' }); M.oppna('brist', { saknas }); }
-    else toast(L(['Not enough coins', 'Inte tillräckligt med mynt']), 'mynt');
+    if(S.guide.klar && !bristVisad){ bristVisad = true; P.h('pengar_racker_inte', { saknas, varfor: varfor || '' }); M.oppna('brist', { saknas, pris: n, har: S.mynt, namn: namn || null }); }
+    else toast(L(['Not enough coins', 'För lite mynt']), 'mynt');
     return false; }
   S.mynt -= n; ljud('mynt'); return true;
 }
@@ -356,14 +356,14 @@ function platsTryck(id){
 }
 export function byggStart(id){
   const d = D.BYGG[id]; if(S.bygg[id] || d.niva > S.niva) return false;
-  if(!betala(d.pris, 'bygg_' + id)) return false;
+  if(!betala(d.pris, 'bygg_' + id, L(d.namn))) return false;
   S.bygg[id] = { klar: Date.now() + d.tid * 1000 }; P.h('bygg', { id }); ljud('bygg'); spara();
   const p = GL?.platser.find((q) => q.id === id); if(p){ fx({ typ: 'puff', x: p.x + p.w / 2, y: p.y + p.h - 14 }); cam.y = p.y - 60; klampa(); }
   return true;
 }
 export function boxStart(){
   if(S.boxar >= boxTak() || (S.boxBygger && S.boxBygger > Date.now())) return false;
-  if(!betala(D.boxPris(S.boxar), 'box')) return false;
+  if(!betala(D.boxPris(S.boxar), 'box', L(['A new stall', 'En ny box']))) return false;
   const t = D.boxTid(S.boxar); if(t <= 10){ S.boxar++; S.boxBygger = 0; } else S.boxBygger = Date.now() + t * 1000;
   ljud('bygg'); P.h('box', { n: S.boxar }); spara(); cam.y = 0; return true;
 }
@@ -484,7 +484,7 @@ export function valjTavla(){ M.oppna('tavla', {}); }
 export function forsokLopp(typ, hastId, klassId){
   const h = hast(hastId), fel = kanRida(h);
   if(fel){ ljud('nej'); M.oppna('trott', { id: hastId, text: fel }); return false; }
-  if(typ === 'tav'){ const k = D.KLASSER.find((q) => q.id === klassId); if(!k || k.niva > S.niva) return false; if(k.avgift && !betala(k.avgift, 'avgift')) return false; }
+  if(typ === 'tav'){ const k = D.KLASSER.find((q) => q.id === klassId); if(!k || k.niva > S.niva) return false; if(k.avgift && !betala(k.avgift, 'avgift', L(['The entry fee for {0}', 'Avgiften till {0}'], L(k.namn)))) return false; }
   startLopp(typ, h, klassId); return true;
 }
 const HFARG = ['#c23e3a', '#3d6cb8', '#4c8a36', '#d8a030', '#7a4ca8', '#e07a30'];

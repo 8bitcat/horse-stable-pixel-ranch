@@ -187,8 +187,6 @@ export default {
   "Restore works in the iPhone app.": "Herstellen werkt in de iPhone-app.",
   "One-time purchases. Shows are won with training, never with purchases.": "Eenmalige aankopen. Wedstrijden win je met training, nooit met aankopen.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Je hebt nog {0} munten nodig. Trainen, wedstrijden en rijlessen leveren allemaal munten op.",
-  "Ride a show": "Start wedstrijd",
-  "Hay Loft · {0}": "Hooizolder · {0}",
   "Only for {0}": "Alleen voor {0}",
   "Congratulations on your first rosette! A thank-you pack for new riders:": "Gefeliciteerd met je eerste rozet! Een bedankpakket voor nieuwe ruiters:",
   "Level {0} of 10: {1}": "Niveau {0} van 10: {1}",
@@ -344,4 +342,9 @@ export default {
   "Care for a horse once": "Verzorg één keer een paard",
   "Train once": "Train 1 keer",
   "Ride 1 show": "Rijd 1 wedstrijd",
+  "{0} costs {1}. You have {2} and need {3} more.": "{0} kost {1}. Je hebt {2} en hebt er nog {3} nodig.",
+  "Or earn coins:": "Of verdien munten:",
+  "A new stall": "Een nieuwe box",
+  "The entry fee for {0}": "Het inschrijfgeld voor {0}",
+  "A foal": "Een veulen",
 };

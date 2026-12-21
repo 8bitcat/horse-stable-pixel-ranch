@@ -142,7 +142,7 @@ const TYPER = {
           const H = 82 + Math.max(0, radExtra(W0(), p, rub, under, last ? null : tal(d.pris), { knappIkon: 'mynt' }) - 17);
           rader.push(R(H, (x, y, w) => {
           rad(x, y, w, H, p, rub, under,
-            last ? null : tal(d.pris), () => { if(ledig < 0){ ljud('nej'); oppna('nyBox'); return; } if(!F.betala(d.pris, 'hast')) return; const h = F.nyHast({ ras: id, pals }); ljud('gnagg'); F.fest(); toast(L(['{0} moved in!', '{0} har flyttat in!'], h.namn), 'hastar'); F.spara(); C.modal = null; },
+            last ? null : tal(d.pris), () => { if(ledig < 0){ ljud('nej'); oppna('nyBox'); return; } if(!F.betala(d.pris, 'hast', L(d.namn))) return; const h = F.nyHast({ ras: id, pals }); ljud('gnagg'); F.fest(); toast(L(['{0} moved in!', '{0} har flyttat in!'], h.namn), 'hastar'); F.spara(); C.modal = null; },
             { id: 'kop_' + id + '_' + pals, knappIkon: 'mynt', knappAv: s.mynt < d.pris, av: last, farg: 'gul' }); if(last) ikon('las', x + w - 40, y + 24); })); }); }
       if(!s.hastar.some((h) => h.saga)) rader.push(R(82, (x, y, w) => rad(x, y, w, 82, G.portratt({ ras: 'fjord', pals: 'saga' }), L(['Saga the Fjord Horse', 'Fjordhästen Saga']), L(['Unique silver dun · only as a purchase', 'Unik silverblack · finns bara som köp']), kopTillat() ? P.prisText('saga') : null, () => kopa('saga', 'hastar'), { id: 'sagaRad', farg: 'gul' })));
     } else {
@@ -327,7 +327,7 @@ const TYPER = {
     ark(L(['Have a foal', 'Få ett föl']), 'fol', rader, { huvud: (x, y, w) => { stycke(pagar ? L(['A foal is already growing up in the paddock.', 'Ett föl växer redan upp i hagen.']) : L(['Pick two horses. The foal grows up in {0} and is born with a coat colour from the parents – or a brand new one!', 'Välj två hästar. Fölet växer upp på {0} och föds med en pälsfärg från föräldrarna – eller en helt ny!'], tid((s.tot.fol ? D.FOL.tim : D.FOL.forstaTim) * 3600)), x, y + 16, w, { storlek: 13, farg: FARG.gra }); return 54; },
       fot: (x, y, w) => knapp('folStart', x, y + 4, w, 48, L(['Have a foal · {0}', 'Få ett föl · {0}'], tal(D.FOL.pris)), () => {
         if(pagar || val.length < 2){ ljud('nej'); toast(pagar ? L(['Wait until the foal has grown.', 'Vänta tills fölet har vuxit upp.']) : L(['Pick two horses.', 'Välj två hästar.']), 'fol'); return; }
-        if(!F.betala(D.FOL.pris, 'fol')) return; const [a, b] = val.map(F.hast), pals = F.folPals(a, b), ras = Math.random() < 0.5 ? a.ras : b.ras;
+        if(!F.betala(D.FOL.pris, 'fol', L(['A foal', 'Ett föl']))) return; const [a, b] = val.map(F.hast), pals = F.folPals(a, b), ras = Math.random() < 0.5 ? a.ras : b.ras;
         const ny = !s.pals[pals], h = F.nyHast({ ras, pals, fol: true, vuxen: Date.now() + (s.tot.fol ? D.FOL.tim : D.FOL.forstaTim) * 3600e3, foraldrar: [a.id, b.id], stats: [0, 1, 2].map((i) => Math.round((a.stats[i] + b.stats[i]) / 2 + 4)) });
         s.tot.fol++; F.spara(); ljud('gnagg'); F.fest(); P.h('fol', { pals }); C.modal = null; oppna('folFodd', { id: h.id, ny }); }, { farg: pagar || val.length < 2 ? 'gra' : 'gul', ikon: 'fol' }) });
   },
@@ -371,12 +371,26 @@ const TYPER = {
       stycke(L(['One-time purchases. Shows are won with training, never with purchases.', 'Engångsköp. Tävlingar vinns med träning, aldrig med köp.']), x + w / 2, y + 58, w, { just: 'center', storlek: 11, farg: FARG.gra, rad: 13 }); } });
   },
   // ---------- K22: för lite mynt ----------
+  // u5/m13/p3: kort rubrik, vad som fattas, det minsta paketet som räcker först och Mästargården som andra val när det fattas mycket
   brist(m){
-    ruta(L(['Not enough coins', 'Inte tillräckligt med mynt']), 'mynt', (x, y, w) => {
-      stycke(L(['You need {0} more coins. Training, shows and riding lessons all earn coins.', 'Det saknas {0} mynt. Träning, tävlingar och ridlektioner ger mynt.'], tal(m.saknas)), x, y + 10, w, { storlek: 15, rad: 19 });
-      knapp('bristTavla', x, y + 84, w, 46, L(['Ride a show', 'Rid en tävling']), () => { C.modal = null; oppna('tavla'); }, { farg: 'bla', ikon: 'tavla' });
-      if(kopTillat()) knapp('bristKop', x, y + 138, w, 46, L(['Hay Loft · {0}', 'Höskulle · {0}'], P.prisText('hoskulle')), async () => { P.h('erbjudande_visat', { kop: 'hoskulle', fran: 'brist' }); if(await kopa('hoskulle', 'brist') === 'ok') C.modal = null; }, { farg: 'gul', ikon: 'kop_hoskulle' });
-      knapp('bristOk', x, y + (kopTillat() ? 192 : 138), w, 40, L(['OK', 'Okej']), () => stang(), { farg: 'vit', storlek: 14 }); }, kopTillat() ? 310 : 256);
+    const s = S(), kop = kopTillat(), paket = [];
+    if(kop){ if(m.saknas <= D.KOP.morotspase.mynt) paket.push('morotspase', 'hoskulle');
+      else { paket.push('hoskulle'); if(m.saknas > D.KOP.hoskulle.mynt && !s.kop.mastargard) paket.push('mastargard'); } }
+    const iw = Math.min(C.W - 28, 362) - 32;
+    const text1 = m.namn ? L(['{0} costs {1}. You have {2} and need {3} more.', '{0} kostar {1}. Du har {2} och behöver {3} till.'], m.namn, tal(m.pris), tal(m.har), tal(m.saknas))
+      : L(['You need {0} more coins. Training, shows and riding lessons all earn coins.', 'Det saknas {0} mynt. Träning, tävlingar och ridlektioner ger mynt.'], tal(m.saknas));
+    const th = radbryt(text1, iw, 15).length * 19;
+    if(paket.length && !m.visat){ m.visat = true; P.h('erbjudande_visat', { kop: paket[0], fran: 'brist' }); }
+    const hh = 58 + th + 16 + paket.length * 54 + (paket.length ? 26 : 0) + 54 + 52;
+    ruta(L(['Not enough coins', 'För lite mynt']), 'mynt', (x, y, w) => {
+      let yy = y + 10 + stycke(text1, x, y + 10, w, { storlek: 15, rad: 19 }) + 4;
+      for(const k of paket){ const d = D.KOP[k];
+        knapp('brist_' + k, x, yy, w, 46, `${L(d.namn)} · ${tal(d.mynt)} · ${P.prisText(k)}`, async () => { if(await kopa(k, 'brist') === 'ok') C.modal = null; }, { farg: k === paket[0] ? 'gul' : 'vit', ikon: 'kop_' + k, storlek: 14 }); yy += 54; }
+      if(paket.length){ text(L(['Or earn coins:', 'Eller tjäna mynt:']), x, yy + 16, { storlek: 13, farg: FARG.gra }); yy += 26; }
+      const hw = Math.floor((w - 8) / 2);
+      knapp('bristTavla', x, yy, hw, 46, L(['Show', 'Tävla']), () => { C.modal = null; oppna('tavla'); }, { farg: 'bla', ikon: 'tavla', storlek: 14 });
+      knapp('bristTrana', x + hw + 8, yy, hw, 46, L(['Train', 'Träna']), () => { C.modal = null; F.valjTrana(); }, { farg: 'gron', ikon: 'trana', storlek: 14 });
+      knapp('bristOk', x, yy + 54, w, 40, L(['OK', 'Okej']), () => stang(), { farg: 'vit', storlek: 14 }); }, hh);
   },
   // ---------- startpaketet (K23) ----------
   erbjudande(){

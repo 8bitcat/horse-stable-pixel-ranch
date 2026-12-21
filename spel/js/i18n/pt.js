@@ -187,8 +187,6 @@ export default {
   "Restore works in the iPhone app.": "Restaurar funciona no app para iPhone.",
   "One-time purchases. Shows are won with training, never with purchases.": "Compras únicas. Provas se ganham com treino, nunca com compras.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "Faltam {0} moedas. Treinos, provas e aulas de equitação dão moedas.",
-  "Ride a show": "Ir à prova",
-  "Hay Loft · {0}": "Paiol · {0}",
   "Only for {0}": "Só {0}",
   "Congratulations on your first rosette! A thank-you pack for new riders:": "Parabéns pela primeira roseta! Um pacote de agradecimento para novos cavaleiros:",
   "Level {0} of 10: {1}": "Nível {0} de 10: {1}",
@@ -344,4 +342,9 @@ export default {
   "Care for a horse once": "Cuide de um cavalo 1 vez",
   "Train once": "Treine 1 vez",
   "Ride 1 show": "Corra 1 prova",
+  "{0} costs {1}. You have {2} and need {3} more.": "{0} custa {1}. Você tem {2} e faltam {3}.",
+  "Or earn coins:": "Ou ganhe moedas:",
+  "A new stall": "Uma nova baia",
+  "The entry fee for {0}": "A inscrição em {0}",
+  "A foal": "Um potro",
 };

@@ -187,8 +187,6 @@ export default {
   "Restore works in the iPhone app.": "Geri yükleme iPhone uygulamasında çalışır.",
   "One-time purchases. Shows are won with training, never with purchases.": "Tek seferlik satın alımlar. Yarışlar satın alımla değil, antrenmanla kazanılır.",
   "You need {0} more coins. Training, shows and riding lessons all earn coins.": "{0} altın daha lazım. Antrenman, yarışlar ve binicilik dersleri altın kazandırır.",
-  "Ride a show": "Yarışa katıl",
-  "Hay Loft · {0}": "Samanlık · {0}",
   "Only for {0}": "Sadece {0}",
   "Congratulations on your first rosette! A thank-you pack for new riders:": "İlk rozetin için tebrikler! Yeni biniciler için bir teşekkür paketi:",
   "Level {0} of 10: {1}": "Seviye {0} / 10: {1}",
@@ -344,4 +342,9 @@ export default {
   "Care for a horse once": "Bir ata bir kez bak",
   "Train once": "1 kez antrenman yap",
   "Ride 1 show": "1 yarışa katıl",
+  "{0} costs {1}. You have {2} and need {3} more.": "{0} {1} tutar. {2} paran var, {3} daha lazım.",
+  "Or earn coins:": "Ya da para kazan:",
+  "A new stall": "Yeni bir boks",
+  "The entry fee for {0}": "{0} katılım ücreti",
+  "A foal": "Bir tay",
 };
