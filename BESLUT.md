@@ -44,4 +44,4 @@ Provkört i Playwright vid 390×844 (sv, en, de) och 430×932 (fi), som ny spela
 - **K22** «För lite mynt» öppnar en ruta med det som saknas och gratisvägen. Rutan visas en gång per pass och aldrig i guiden. **K23** Ingen köpknapp under första passet. Startpaketet visas tidigast i pass 3 och efter första rosetten, och Butik har en prick medan det gäller.
 - **K24** Butiken visar erbjudandet överst. Alla köp och Återställ köp syns utan att man rullar, vid 390×844.
 - **K25** Prickar på Gåva, Uppdrag, Pälsbok, Bygg, Tävla (helgcupen) och Butik. **K26** Notisfrågan är spelets egen ruta efter guiden. **K27** Varje App Store-bild har en rubrik på bildens språk, och bild 1 visar gården med stallet och hästar i hagen.
-- **Tre regler:** statistik (stats8), betygsfrågan (efter en vunnen tävling, högst en gång per version) och Fler spel (flerspel8 i Menyn) finns.
+- **Tre regler:** statistik (stats8), betygsfrågan (Apples ruta i glada ögonblick: rosett, tre stjärnor, ny nivå, vuxet föl; tidigast efter 3 glada ögonblick eller 3 speldagar och högst var 120:e dag) och Fler spel (flerspel8 i Menyn) finns.
