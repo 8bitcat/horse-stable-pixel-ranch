@@ -4,12 +4,12 @@ const fs = require('fs'), path = require('path'), http = require('http'), { exec
 const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
 const SPEL = path.resolve(__dirname, '..', 'spel'), UT = path.join(SPEL, 'assets', 'ui');
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
-const SIDA = `<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><script src="js/kit.js"></script><script src="js/figur.js"></script>
+const SIDA = `<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><script src="js/kit.js"></script>
 <script type="module">
 import * as G from './js/grafik.js';
 const stor = (c, k, W, bg) => { const d = document.createElement('canvas'); d.width = d.height = W; const g = d.getContext('2d'); g.imageSmoothingEnabled = false;
   g.fillStyle = bg; g.fillRect(0, 0, W, W); const w = c.width * k, h = c.height * k; g.drawImage(c, Math.round((W - w) / 2), Math.round((W - h) / 2), w, h); return d.toDataURL('image/png'); };
-window.__ut = { appicon: () => stor(G.appikon(), 16, 1024, G.SPLASHBG || '#fee4ac'), splash: () => stor(G.splash(), 28, 2732, G.SPLASHBG || '#fee4ac') };
+window.__ut = { appicon: () => stor(G.appikon(), 16, 1024, "#7fae4e"), splash: () => stor(G.appikon(), 20, 2732, "#7fae4e") };
 </script>`;
 const srv = http.createServer((q, s) => { const u = decodeURIComponent(q.url.split('?')[0]);
   if(u === '/__ikon.html'){ s.writeHead(200, { 'Content-Type': TYP['.html'] }); return s.end(SIDA); }
