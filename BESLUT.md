@@ -24,6 +24,7 @@ Rekommenderade val som togs utan att fråga (startsignal från Kontrolltornet 20
 | 2026-12-21 | 4.3-kollen (likhetskoll.py): högst 25 % mot Hospital Tycoon, 0–5 % mot alla andra spel | Under gränsen 30 % |
 | 2026-12-21 | Ljudet väntar inte på bygget. Hinner gpu:97 inte bli klart får 1.0 syntljud, och musiken och ljuden kommer som självuppdatering | Samma val som Hospital Tycoon. ljud.js spelar syntljud för varje fil som saknas |
 | 2026-12-21 | Granskningsfilm 143 s (tools/granskningsfilm.cjs): guiden, en tävling, gården, butiken utan köp, gåvan, uppdragen, pälsboken, kompisarna och menyn | Nya appar behöver en skärminspelning (2.1) |
+| 2026-12-21 | Apprapporten för 1.0 (UX, Spelmoment, Animationer, Utbyggnad, Försäljning): https://kingensdator.taildec823.ts.net/rapport/horse-stable-pixel-ranch/. 44 förslag, 41 som ren självuppdatering. Ingen kod ändrad | Första rapporten efter 1.0 i TestFlight (rules/rapport.md) |
 
 ## 21 dec – kontrollen K1–K27 före första inskicket
 Provkört i Playwright vid 390×844 (sv, en, de) och 430×932 (fi), som ny spelare, med notch och hemlinje (`?notch=1`). testa.cjs ger «inga fel».
