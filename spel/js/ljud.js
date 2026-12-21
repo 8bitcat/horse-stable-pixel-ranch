@@ -30,7 +30,11 @@ export function ljudStart(){
 }
 const SYNT = { pling: [1568, 1568, 0.35, 'triangle'], mynt: [1200, 1800, 0.08, 'square'], kassa: [900, 1500, 0.14, 'square'], stad: [700, 300, 0.12, 'sine'],
   kop: [880, 1320, 0.12, 'triangle'], klick: [600, 600, 0.03, 'square'], fanfar: [660, 1320, 0.5, 'triangle'], buss: [110, 90, 0.35, 'sawtooth'], oj: [400, 200, 0.2, 'sine'],
-  bygg: [220, 160, 0.08, 'square'], gava: [660, 1320, 0.25, 'triangle'], hjarta: [880, 1100, 0.12, 'sine'], dorr: [300, 260, 0.08, 'triangle'] };
+  bygg: [220, 160, 0.08, 'square'], gava: [660, 1320, 0.25, 'triangle'], hjarta: [880, 1100, 0.12, 'sine'], dorr: [300, 260, 0.08, 'triangle'],
+  oppna: [520, 780, 0.06, 'triangle'], stang: [700, 420, 0.06, 'triangle'], nej: [220, 150, 0.14, 'square'], gnagg: [520, 380, 0.4, 'sawtooth'], frust: [180, 90, 0.2, 'sawtooth'],
+  hovar: [160, 120, 0.05, 'square'], galopp: [140, 110, 0.05, 'square'], hopp: [330, 660, 0.12, 'triangle'], landa: [140, 80, 0.1, 'square'], riv: [500, 180, 0.22, 'square'],
+  ho: [260, 220, 0.08, 'triangle'], mums: [300, 240, 0.1, 'triangle'], borste: [900, 700, 0.06, 'sawtooth'], grep: [180, 140, 0.08, 'square'], vatten: [700, 500, 0.12, 'sine'],
+  niva: [523, 1046, 0.45, 'triangle'], applad: [1000, 800, 0.3, 'sawtooth'] };
 let sistLjud = {};
 export function ljud(namn){
   if(!AC || !INST.effekter) return;

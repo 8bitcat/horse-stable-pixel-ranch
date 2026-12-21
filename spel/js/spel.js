@@ -1,0 +1,838 @@
+// Horse Stable: Pixel Ranch – huvudfilen: ritytan, gården (stallet, hagen, byggnaderna), boxen där man sköter hästen,
+// hinderbanan (träning och tävling), skylten överst, bottenlisten, guiden, sparningen och kopplingarna till telefonen.
+// Menyerna och rutorna ritas i menyer.js.
+//   ?lang=de  ?notch=1 (simulerar iPhone-notch)  ?testkop=1  ?testnotis=1  ?ny=1 (börja om)
+import { L } from './i18n.js';
+import * as G from './grafik.js';
+import * as D from './data.js';
+import { C, FARG, kn, traff, text, bredd, radbryt, stycke, ikon, bild, bildFot, panel, rundKnapp, knapp, matare, toast, ritaToast, tal, tid } from './ui.js';
+import * as M from './menyer.js';
+import { ljudStart, ljud, musik } from './ljud.js';
+import * as P from './plattform.js';
+
+const KEY = 'pixelranch.spel';
+const Q = new URLSearchParams(location.search);
+const cv = document.getElementById('spel'), g = cv.getContext('2d');
+C.g = g; C.ljud = (n) => ljud(n);
+const pad = (n) => String(n).padStart(2, '0');
+export const dagStr = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const slump = (a) => a[Math.floor(Math.random() * a.length)];
+
+// ---------- spara och ladda ----------
+function nyttSpel(){
+  const nu = Date.now();
+  return {
+    v: 1, mynt: 250, niva: 0, rosetter: { tot: 0, bla: 0, rod: 0, gul: 0, regnbage: 0 }, nivaStat: { trana: 0 },
+    tot: { trana: 0, tavla: 0, skota: 0, fol: 0, mynt: 0 },
+    hastar: [{ id: 1, namn: 'Kanel', ras: 'ponny', pals: 'fux', stats: [...D.RASER.ponny.bas], behov: { mat: 38, ren: 30, glad: 55 },
+      godsel: 2, godselT: 0, smuts: [1, 1, 0, 1, 1, 0, 1, 0], t: nu, hjartan: 0, ut: { schabrak: 'rod', flator: null, lindor: null }, box: 0, rosetter: 0, morot: { dag: '', n: 0 } }],
+    boxar: 2, boxBygger: 0, bygg: {}, hjalm: 'rod', farger: { rod: true, bla: true }, pals: { fux: true },
+    gava: { senast: '', svit: 0 }, dag: null, speldagar: [], sessioner: 0, guide: { steg: 0, klar: false }, introKlar: false, forstaVinst: false,
+    kop: {}, tx: [], startpaket: { visad: 0 }, helg: '', lektion: { t: nu }, klass: {}, morotExtra: 0, nid: 2, sistSedd: nu, tips: {}, palsbokTagen: false,
+  };
+}
+let S, befintlig = false;
+try { const r = Q.has('ny') ? null : localStorage.getItem(KEY); if(r){ S = Object.assign(nyttSpel(), JSON.parse(r)); befintlig = true; } } catch { /* ok */ }
+if(!S) S = nyttSpel();
+const T = { fx: [], flyg: [], vandrare: new Map(), anim: new Map(), lopp: null, box: null, verktyg: null, ko: [], tipsNu: null, skak: 0, studs: 0 };
+C.S = S; C.T = T;
+export function spara(){ S.sistSedd = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* fullt */ } }
+
+// ---------- storlek och notch ----------
+function storlekar(){
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  C.W = window.innerWidth; C.H = window.innerHeight; C.dpr = dpr;
+  cv.width = Math.round(C.W * dpr); cv.height = Math.round(C.H * dpr); cv.style.width = C.W + 'px'; cv.style.height = C.H + 'px';
+  const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)'; document.body.appendChild(pr);
+  const cs = getComputedStyle(pr); C.st = parseFloat(cs.paddingTop) || 0; C.sb = parseFloat(cs.paddingBottom) || 0; pr.remove();
+  if(Q.has('notch')){ C.st = 47; C.sb = 34; }
+  klampa();
+}
+window.addEventListener('resize', storlekar);
+
+// ---------- hästarna ----------
+export const hast = (id) => S.hastar.find((h) => h.id === id);
+export const vuxna = () => S.hastar.filter((h) => !h.fol);
+export const byggKlar = (id) => !!(S.bygg[id] && S.bygg[id].klar <= Date.now());
+export const snittBehov = (h) => (h.behov.mat + h.behov.ren + h.behov.glad) / 3;
+export const boxTak = () => [3, 4, 4, 5, 5, 6, 6, 7, 8, 8][S.niva];
+export const stjarnor = (v) => Math.max(0, Math.min(5, Math.floor(v / 20)));
+function hastTick(h, nu){
+  if(!S.guide.klar){ h.t = nu; return; }   // guiden står still: hästen blir inte hungrigare medan man lär sig
+  if(h.fol){ h.t = nu; return; }
+  const dt = (nu - h.t) / 3600e3; h.t = nu; if(dt <= 0) return;
+  const bete = byggKlar('bete') ? 0.7 : 1;
+  h.behov.mat = Math.max(0, h.behov.mat - dt * 100 / D.BEHOV_TIM.mat);
+  h.behov.ren = Math.max(0, h.behov.ren - dt * 100 / D.BEHOV_TIM.ren);
+  h.behov.glad = Math.max(0, h.behov.glad - dt * 100 / D.BEHOV_TIM.glad * bete);
+  h.godselT = (h.godselT || 0) + dt; while(h.godselT >= D.GODSEL_TIM){ h.godselT -= D.GODSEL_TIM; h.godsel = Math.min(3, (h.godsel || 0) + 1); }
+  smutsFolj(h);
+}
+function smutsFolj(h){ const mal = Math.min(8, Math.round((100 - h.behov.ren) / 12.5)); let n = h.smuts.filter(Boolean).length;
+  for(let i = 0; i < 8 && n < mal; i++){ const j = (i * 3 + h.id) % 8; if(!h.smuts[j]){ h.smuts[j] = 1; n++; } } }
+// En häst är ute i hagen när den är glad och mätt (och inte är den man tittar på)
+const iHagen = (h) => !h.fol && h.box >= 0 && S.guide.klar && h.behov.mat >= 60 && h.behov.glad >= 60 && h.behov.ren >= 50 && (T.box !== h.id);
+export function ledigBox(){ for(let i = 0; i < S.boxar; i++) if(!S.hastar.some((h) => !h.fol && h.box === i)) return i; return -1; }
+export function nyHast(o){
+  const h = { id: S.nid++, namn: o.namn || hittaNamn(), ras: o.ras, pals: o.pals, stats: o.stats ? [...o.stats] : [...D.RASER[o.ras].bas],
+    behov: { mat: 80, ren: 80, glad: 80 }, godsel: 0, godselT: 0, smuts: [0, 0, 0, 0, 0, 0, 0, 0], t: Date.now(), hjartan: 0,
+    ut: { schabrak: null, flator: null, lindor: null }, box: o.fol ? -1 : ledigBox(), rosetter: 0, morot: { dag: '', n: 0 }, saga: !!o.saga };
+  if(o.fol){ h.fol = true; h.vuxen = o.vuxen; h.foraldrar = o.foraldrar; }
+  S.hastar.push(h); if(!o.saga && D.PALS[h.pals] && !D.PALS[h.pals].kop) S.pals[h.pals] = true;
+  return h;
+}
+function hittaNamn(){ const tagna = new Set(S.hastar.map((h) => h.namn)); return D.HASTNAMN.find((n) => !tagna.has(n)) || 'Häst ' + S.nid; }
+// Fölet får en färg från föräldrarna eller (oftare om den saknas i pälsboken) en ny färg
+export function folPals(a, b){
+  const saknas = D.PALSBOK.filter((p) => !S.pals[p]);
+  const r = Math.random();
+  if(saknas.length && r < 0.45){ const vikt = saknas.map((p) => 4 - Math.min(3, D.PALS[p].sall)); let x = Math.random() * vikt.reduce((s, v) => s + v, 0); for(let i = 0; i < saknas.length; i++){ x -= vikt[i]; if(x <= 0) return saknas[i]; } return saknas[0]; }
+  const p = r < 0.72 ? a.pals : b.pals; return p === 'saga' ? 'black' : p;
+}
+function folTick(nu){
+  for(const h of S.hastar){ if(!h.fol || h.vuxen > nu) continue;
+    h.fol = false; h.box = ledigBox(); h.behov = { mat: 80, ren: 80, glad: 90 }; h.t = nu;
+    ko('folVuxen', { id: h.id }); P.gladtOgonblick('fol', S.speldagar.length); spara(); }
+}
+
+// ---------- mynt ----------
+export function mynt(n, kalla){ S.mynt += n; if(n > 0 && kalla !== 'kop'){ S.tot.mynt += n; } }
+let bristVisad = false;
+export function betala(n, varfor){
+  if(S.mynt < n){ ljud('nej'); const saknas = Math.ceil(n - S.mynt);
+    if(S.guide.klar && !bristVisad){ bristVisad = true; P.h('pengar_racker_inte', { saknas, varfor: varfor || '' }); M.oppna('brist', { saknas }); }
+    else toast(L(['Not enough coins', 'Inte tillräckligt med mynt']), 'mynt');
+    return false; }
+  S.mynt -= n; ljud('mynt'); return true;
+}
+const fx = (o) => T.fx.push({ t: 0, ...o });
+export function fest(x = C.W / 2, y = C.H / 2){ for(let i = 0; i < 44; i++) T.fx.push({ typ: 'konf', x, y, vx: (Math.random() - 0.5) * 380, vy: -Math.random() * 400 - 80, i, t: 0, liv: 2.4 }); }
+// K17: belöningar flyger i en båge till räknaren, som studsar
+export function flyg(x, y, typ = 'mynt', vant = 0, n = 1){ for(let i = 0; i < n; i++) T.flyg.push({ x: x + (Math.random() - 0.5) * 20, y: y + (Math.random() - 0.5) * 20, typ, t: -vant - i * 0.07 }); }
+function ritaFlyg(dt){
+  for(const f of T.flyg){ f.t += dt; if(f.t < 0) continue; const mal = f.typ === 'rosett' ? T.hudRosett : T.hudMynt; if(!mal) { f.klar = true; continue; }
+    const a = Math.min(1, f.t / 0.65), e = a * a * (3 - 2 * a), cx = (f.x + mal.x) / 2, cy = Math.min(f.y, mal.y) - 90, u = 1 - e;
+    const px = u * u * f.x + 2 * u * e * cx + e * e * mal.x, py = u * u * f.y + 2 * u * e * cy + e * e * mal.y;
+    if(f.typ === 'rosett') bild(G.rosett('bla'), px - 14, py - 22); else if(f.typ === 'hjarta') bild(G.hjartaLiten(), px - 7, py - 7); else bild(G.smaMynt(Math.floor(f.t * 12) % 4), px - 7, py - 7);
+    if(a >= 1 && !f.klar){ f.klar = true; T.studs = C.t; if(f.typ === 'mynt') ljud('mynt'); } }
+  T.flyg = T.flyg.filter((f) => !f.klar);
+}
+
+// ---------- dagen: uppdrag, gåva, helgcup, lektioner ----------
+function dagen(){
+  const d = dagStr();
+  if(S.dag?.datum === d) return;
+  if(!S.speldagar.includes(d)) S.speldagar = [...S.speldagar.slice(-60), d];
+  const n = S.niva;
+  S.dag = { datum: d, uppdrag: [
+    { typ: 'skota', n: 6 + Math.min(6, n), mynt: 150 + n * 60 },
+    { typ: 'trana', n: 2 + Math.floor(n / 3), mynt: 200 + n * 80 },
+    { typ: 'tavla', n: 1 + Math.floor(n / 4), mynt: 300 + n * 120 },
+  ].map((u) => ({ ...u, tagen: false })), st: { skota: 0, trana: 0, tavla: 0 } };
+}
+export function uppdragVarde(u){ return S.dag.st[u.typ] || 0; }
+export const uppdragKlart = () => S.dag.uppdrag.filter((u) => !u.tagen && uppdragVarde(u) >= u.n).length;
+export const gavaKlar = () => S.gava.senast !== dagStr();
+export const arHelg = () => { const d = new Date().getDay(); return d === 0 || d === 6; };
+export const helgKlar = () => S.helg === dagStr();
+export const lektionNiva = () => S.niva >= D.LEKTION.niva;
+export function lektionKassa(){ if(!lektionNiva()) return 0; const glada = vuxna().filter((h) => h.box >= 0 && h.behov.glad >= 50).length;
+  const tim = Math.min(D.LEKTION.maxTim, (Date.now() - S.lektion.t) / 3600e3); return Math.floor(tim * glada * D.LEKTION.perTim); }
+export function hamtaLektion(x, y){ const n = lektionKassa(); if(n <= 0){ toast(L(['The riding school till is empty. Happy horses earn lesson money.', 'Ridskolans kassa är tom. Glada hästar tjänar pengar på lektioner.']), 'lektion'); return; }
+  mynt(n); S.lektion.t = Date.now(); flyg(x, y, 'mynt', 0, 6); fx({ typ: 'mynt', skarm: true, x, y, v: n }); spara(); }
+
+// ---------- nivåmålen ----------
+export function malVarde(m){
+  switch(m.typ){
+    case 'rosetter': return [S.rosetter.tot, m.n];
+    case 'bygg': return [byggKlar(m.id) ? 1 : 0, 1];
+    case 'boxar': return [S.boxar, m.n];
+    case 'hastar': return [vuxna().length, m.n];
+    case 'trana': return [S.nivaStat.trana, m.n];
+    case 'klass': return [S.klass[m.id] ? 1 : 0, 1];
+    case 'fol': return [S.tot.fol, m.n];
+    case 'pals': return [D.PALSBOK.filter((p) => S.pals[p]).length, m.n];
+  }
+  return [0, 1];
+}
+export function malText(m){
+  switch(m.typ){
+    case 'rosetter': return L(['Win {0} rosettes', 'Vinn {0} rosetter'], m.n);
+    case 'bygg': return L(['Build: {0}', 'Bygg: {0}'], L(D.BYGG[m.id].namn));
+    case 'boxar': return L(['Have {0} stalls', 'Ha {0} boxar'], m.n);
+    case 'hastar': return L(['Own {0} horses', 'Äg {0} hästar'], m.n);
+    case 'trana': return L(['Train {0} times', 'Träna {0} gånger'], m.n);
+    case 'klass': return L(['Win a rosette in {0}', 'Vinn en rosett i {0}'], L(D.KLASSER.find((k) => k.id === m.id).namn));
+    case 'fol': return L(['A foal is born', 'Ett föl föds']);
+    case 'pals': return L(['{0} colours in the coat book', '{0} färger i pälsboken'], m.n);
+  }
+  return '';
+}
+export const malKlara = () => D.NIVAER[S.niva].mal.filter((m) => { const [a, b] = malVarde(m); return a >= b; }).length;
+export const nivaKlar = () => S.niva < D.NIVAER.length - 1 && malKlara() >= 3;
+export const gardNamn = () => L(D.NIVAER[S.niva].namn);
+export function nastaNiva(){
+  if(!nivaKlar()) return;
+  S.niva++; S.nivaStat = { trana: 0 };
+  P.h('niva_upp', { niva: S.niva + 1 });
+  ljud('niva'); fest(); ko('nyNiva', {}, true);
+  P.gladtOgonblick('niva', S.speldagar.length);
+  musik('stall'); spara(); P.tillServern();
+}
+
+// ---------- kön för rutor som öppnas av sig själva (K9) ----------
+// En ruta i taget, aldrig under guiden eller ovanpå en annan ruta, och bara på gården.
+export function ko(typ, o = {}, forst = false){ if(T.ko.some((k) => k.typ === typ && JSON.stringify(k.o) === JSON.stringify(o))) return; if(forst) T.ko.unshift({ typ, o }); else T.ko.push({ typ, o }); }
+let autoRutor = 0;
+function koTick(){
+  if(C.modal || !T.ko.length || C.scen !== 'gard' || (!S.guide.klar && !['nyNiva'].includes(T.ko[0].typ))) return;
+  const k = T.ko.shift();
+  if(['notis', 'erbjudande', 'saga'].includes(k.typ)){ if(autoRutor >= 1) return; autoRutor++; }   // högst en egen ruta per start
+  M.oppna(k.typ, k.o);
+}
+
+// ---------- K14: engångstips med pil ----------
+export function tips(id, txt, knId){ if(S.tips[id] || !S.guide.klar) return; S.tips[id] = true; T.tipsNu = { txt, knId, t: C.t }; spara(); }
+function ritaTips(){
+  const tp = T.tipsNu; if(!tp || C.modal) return; if(C.t - tp.t > 7){ T.tipsNu = null; return; }
+  const k = C.KN.find((k) => k.id === tp.knId); const w = Math.min(C.W - 32, 300), rad = radbryt(tp.txt, w - 24, 14), h = rad.length * 18 + 22;
+  let y = k ? k.y - h - 22 : C.H / 2, x = k ? Math.max(16, Math.min(C.W - w - 16, k.x + k.w / 2 - w / 2)) : (C.W - w) / 2;
+  if(k && y < C.st + 10) y = k.y + k.h + 18;
+  const a = Math.min(1, (C.t - tp.t) / 0.2, (7 - (C.t - tp.t)) / 0.4); g.globalAlpha = Math.max(0, a);
+  panel(Math.round(x / 2) * 2, Math.round(y / 2) * 2, Math.round(w / 2) * 2, Math.round(h / 2) * 2, 'papper'); stycke(tp.txt, x + 12, y + 24, w - 24, { storlek: 14, rad: 18 });
+  if(k) bild(G.hand(Math.floor(C.t * 3) % 2), k.x + k.w / 2 - 16, (y < k.y ? k.y - 30 : k.y + k.h) + Math.round(Math.sin(C.t * 6) * 2) * 2);
+  g.globalAlpha = 1;
+}
+
+// =====================================================================================================================
+// GÅRDEN
+// =====================================================================================================================
+const cam = { y: 0 };
+const topY = () => C.st + 188, botY = () => C.H - C.sb - 96;
+let GL = null;
+function gardLayout(){
+  const WW = 390, ox = Math.round((C.W - WW) / 4) * 2, lay = { ox, stall: [], box: [] };
+  let y = 6;
+  const tvaStall = S.boxar >= 4 && boxTak() > 4;
+  for(let r = 0; r < (tvaStall ? 2 : 1); r++){ lay.stall.push({ x: ox + 19, y, r }); for(let i = 0; i < 4; i++) lay.box.push({ i: r * 4 + i, x: ox + 19 + (12 + i * 40) * 2, y: y + 88, w: 60, h: 60 }); y += 172; }
+  lay.grus1 = y; y += 34;
+  lay.hage = { x: ox + 11, y, b: 184, h: 78 }; y += 156 + 16;
+  lay.grus2 = y; y += 34;
+  lay.platser = ['bana', ...D.BYGGORDNING, 'rosettvagg'].map((id, i) => ({ id, x: ox + 5 + (i % 2) * 190, y: y + Math.floor(i / 2) * 150, w: 190, h: 146 }));
+  lay.hojd = y + 4 * 150 + 10;
+  return lay;
+}
+function klampa(){ if(!GL) return; const vh = botY() - topY(); cam.y = Math.max(0, Math.min(Math.max(0, GL.hojd - vh), cam.y)); }
+const wy = (y) => Math.round((y - cam.y + topY()) / 2) * 2;   // världens y → skärmens y
+export function visaPa(y){ cam.y = y - (botY() - topY()) / 2 + topY() - topY(); klampa(); }
+
+function ritaGard(dt){
+  GL = gardLayout(); klampa();
+  const nu = Date.now(), t0 = topY(), t1 = botY();
+  g.save(); g.beginPath(); g.rect(0, t0 - 6, C.W, t1 - t0 + 12); g.clip();
+  // marken
+  const ty0 = Math.floor((cam.y - 8) / 32), ty1 = Math.ceil((cam.y + t1 - t0 + 8) / 32), tx1 = Math.ceil(C.W / 32) + 1, ox = GL.ox % 32 - 32;
+  const grusRad = (ty) => { const y = ty * 32; return (y >= GL.grus1 && y < GL.grus1 + 32) || (y >= GL.grus2 && y < GL.grus2 + 32); };
+  for(let ty = ty0; ty <= ty1; ty++) for(let tx = 0; tx <= tx1; tx++){
+    const x = ox + tx * 32, y = wy(ty * 32);
+    if(grusRad(ty)) bild(G.grus(tx, ty, 2 | 8 | (grusRad(ty - 1) ? 1 : 0) | (grusRad(ty + 1) ? 4 : 0)), x, y); else bild(G.gras(tx, ty), x, y);
+  }
+  // stallen och boxarna
+  for(const st of GL.stall) bild(G.stall(4, S.niva), st.x, wy(st.y));
+  for(const b of GL.box) ritaBox(b, nu);
+  // hagen
+  const hg = GL.hage, hx = hg.x, hy = wy(hg.y);
+  bild(G.vattenkar(), hx + 300, hy + 30); bild(G.hobal(0), hx + 24, hy + 26);
+  bild(G.hage(hg.b, hg.h), hx, hy);
+  const iHage = S.hastar.filter((h) => h.fol || h.box < 0 || iHagen(h));
+  const sagaLast = !S.hastar.some((h) => h.saga);
+  const figurer = iHage.map((h) => ({ h, v: vandra(h, dt, hg) }));
+  if(sagaLast) figurer.push({ h: { id: -1, ras: 'fjord', pals: 'saga', saga: true, ut: {} }, v: vandra({ id: -1 }, dt, hg, true) });
+  figurer.sort((a, b) => a.v.y - b.v.y);
+  for(const { h, v } of figurer){
+    const c = G.hast({ ras: h.ras, pals: h.pals, fol: !!h.fol, anim: v.anim, fi: Math.floor(v.fi) % 4, flator: h.ut?.flator ? D.FARGER[h.ut.flator].hex : null });
+    const sx = hx + v.x, sy = hy + v.y; bildFot(c, sx, sy, v.dir < 0);
+    if(h.id === -1){ bild(G.bubbla('las'), sx - 18, sy - c.height * 2 - 34); kn('saga', sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, () => { ljud('gnagg'); M.oppna('saga'); }); }
+    else { if(h.fol){ const kvar = (h.vuxen - nu) / 1000; text(tid(kvar), sx, sy + 16, { just: 'center', storlek: 12, farg: FARG.ljus, skugga: FARG.mork }); }
+      else if(h.box < 0){ bild(G.bubbla('utrop'), sx - 18, sy - c.height * 2 - 34); }
+      kn('hage' + h.id, sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, () => { ljud('frust'); if(h.fol) M.oppna('folInfo', { id: h.id }); else if(h.box < 0) M.oppna('ingenBox', { id: h.id }); else oppnaBox(h.id); }); }
+  }
+  bild(G.hageFram(hg.b), hx, hy + (hg.h - 12) * 2);
+  // platserna: banan, byggnaderna och rosettväggen
+  for(const p of GL.platser) ritaPlats(p, nu);
+  // effekter i världen
+  for(const f of T.fx){ if(f.skarm || f.typ === 'konf') continue; const a = 1 - f.t / (f.liv || 1.4), yy = wy(f.y) - f.t * 36; g.globalAlpha = Math.max(0, Math.min(1, a * 2));
+    if(f.typ === 'mynt'){ bild(G.smaMynt(Math.floor(f.t * 10) % 4), f.x - 22, yy - 12); text('+' + tal(f.v), f.x - 4, yy, { storlek: 16, farg: FARG.guld, skugga: FARG.mork }); }
+    if(f.typ === 'puff'){ const c = G.puff(Math.min(3, Math.floor(f.t * 6))); bild(c, f.x - c.width, wy(f.y) - c.height * 2); }
+    g.globalAlpha = 1; }
+  g.restore();
+  void dt;
+}
+function ritaBox(b, nu){
+  const y = wy(b.y), x = b.x, byggd = b.i < S.boxar, h = S.hastar.find((q) => !q.fol && q.box === b.i);
+  if(byggd){
+    if(h && !iHagen(h)){
+      const a = T.anim.get(h.id) || 'idle';
+      const c = G.hastHuvud({ ras: h.ras, pals: h.pals, anim: a, fi: Math.floor(C.t * 4 + h.id) % 4, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null });
+      bild(c, x + 30 - c.width, y + 50 - c.height * 2);
+      bild(G.boxDorr('oppen'), x, y + 32);
+      const bub = behovBubbla(h); if(bub) bild(G.bubbla(bub), x + 38, y - 18 + Math.round(Math.sin(C.t * 4 + h.id) * 2) * 2);
+    } else bild(G.boxDorr('tom'), x, y + 32);
+    if(h){ bild(G.namnskylt('#e8b878'), x + 12, y - 14); text(h.namn, x + 30, y - 2, { just: 'center', storlek: 11, farg: FARG.ljus, skugga: FARG.mork, max: 70 });
+      for(let i = 0; i < Math.min(3, h.godsel || 0); i++) bild(G.godselHog(i), x + 4 + i * 18, y + 62); }
+    kn('box' + b.i, x - 6, y - 16, 72, 84, () => { if(h){ ljud('oppna'); oppnaBox(h.id); } else { ljud('oppna'); M.oppna('hastar', { flik: 'kop' }); } });
+  } else if(b.i === S.boxar && b.i < boxTak()){
+    const bygger = S.boxBygger && S.boxBygger > nu;
+    if(bygger){ bild(G.boxDorr('stangd'), x, y); bild(G.byggplats(30, 30, Math.floor(C.t * 4) % 4), x, y); const kv = tid((S.boxBygger - nu) / 1000); panel(x - 8, y + 18, 76, 26, 'mork'); text(kv, x + 30, y + 36, { just: 'center', storlek: 11, farg: FARG.ljus, max: 70 }); }
+    else { bild(G.boxDorr('stangd'), x, y); bild(G.bubbla('utrop'), x + 21, y - 14); text(tal(D.boxPris(S.boxar)), x + 30, y + 74, { just: 'center', storlek: 12, farg: FARG.ljus, skugga: FARG.mork }); }
+    kn('box' + b.i, x - 6, y - 16, 72, 84, () => { ljud('oppna'); M.oppna('nyBox'); });
+  } else {
+    bild(G.boxDorr('las'), x, y);
+    kn('box' + b.i, x - 6, y - 16, 72, 84, () => { ljud('nej'); const n = [3, 4, 4, 5, 5, 6, 6, 7, 8, 8].findIndex((m) => m > b.i); toast(L(['More stalls open at level {0}.', 'Fler boxar öppnar på nivå {0}.'], n + 1), 'las'); });
+  }
+}
+export function behovBubbla(h){ if(h.behov.mat < 40) return 'ho'; if((h.godsel || 0) >= 2) return 'grep'; if(h.behov.ren < 40) return 'borste'; if(h.behov.glad < 40) return 'morot'; if(Math.sin(C.t * 0.7 + h.id * 2) > 0.92) return 'hjarta'; return null; }
+// En häst eller ett föl som strövar i hagen: går mot en punkt, betar en stund, går vidare
+function vandra(h, dt, hg, saga = false){
+  let v = T.vandrare.get(h.id);
+  const xmin = saga ? 300 : 40, xmax = saga ? 350 : (saga ? 350 : 280);
+  if(!v){ v = { x: xmin + Math.random() * (xmax - xmin), y: 60 + Math.random() * 80, mx: 0, my: 0, paus: Math.random() * 2, anim: 'graze', fi: 0, dir: 1 }; v.mx = v.x; v.my = v.y; T.vandrare.set(h.id, v); }
+  v.fi += dt * (v.anim === 'walk' || v.anim === 'trot' ? 7 : 3);
+  if(v.paus > 0){ v.paus -= dt; v.anim = v.anim === 'happy' ? 'happy' : 'graze'; if(v.paus <= 0){ v.mx = xmin + Math.random() * (xmax - xmin); v.my = 60 + Math.random() * 80; } return v; }
+  const dx = v.mx - v.x, dy = v.my - v.y, d = Math.hypot(dx, dy), f = (h.fol ? 34 : 24) * dt;
+  if(d < 2){ v.paus = 2 + Math.random() * 4; v.anim = Math.random() < 0.2 ? 'happy' : 'graze'; return v; }
+  v.x += dx / d * Math.min(f, d); v.y += dy / d * Math.min(f, d); v.dir = dx < 0 ? -1 : 1; v.anim = h.fol ? 'trot' : 'walk';
+  return v;
+}
+function ritaPlats(p, nu){
+  const y = wy(p.y), cx = p.x + p.w / 2, by = y + p.h - 14;
+  if(y > C.H || y + p.h < 0) return;
+  if(p.id === 'bana'){ bildFot(G.banaMini(), cx, by); etikett(L(['Training course', 'Träningsbana']), cx, by + 12);
+    kn('platsBana', p.x, y, p.w, p.h, () => { ljud('klick'); valjTrana(); }); return; }
+  if(p.id === 'rosettvagg'){ const c = G.hastskoSkylt(); bildFot(c, cx, by - 54);
+    const typer = ['bla', 'rod', 'gul', 'regnbage']; let ix = cx - 64; for(const t of typer){ bild(G.rosett(t), ix, by - 46); text(String(S.rosetter[t] || 0), ix + 14, by + 2, { just: 'center', storlek: 13, farg: FARG.ljus, skugga: FARG.mork }); ix += 34; }
+    etikett(L(['Rosette wall', 'Rosettväggen']), cx, by + 12); kn('platsRosett', p.x, y, p.w, p.h, () => { ljud('oppna'); M.oppna('mal'); }); return; }
+  const d = D.BYGG[p.id], st = S.bygg[p.id], [b, h] = G.BYGGSTORLEK?.[p.id] || [64, 56];
+  if(st && st.klar <= nu){ bildFot(G.byggnad(p.id, Math.floor(C.t * 4) % 4), cx, by); etikett(L(d.namn), cx, by + 12);
+    kn('plats_' + p.id, p.x, y, p.w, p.h, () => { ljud('oppna'); platsTryck(p.id); }); }
+  else if(st){ bildFot(G.byggplats(b, h, Math.floor(C.t * 4) % 4), cx, by); const kv = tid((st.klar - nu) / 1000); const w = bredd(kv, 13) + 44;
+    panel(Math.round((cx - w / 2) / 2) * 2, by - h - 6, Math.round(w / 2) * 2, 30, 'mork'); ikon('klocka', cx - w / 2 + 4, by - h - 7); text(kv, cx - w / 2 + 38, by - h + 14, { storlek: 13, farg: FARG.ljus });
+    kn('plats_' + p.id, p.x, y, p.w, p.h, () => { ljud('klick'); toast(L(['{0} is being built.', '{0} byggs.'], L(d.namn)), 'bygg'); }); }
+  else { const last = d.niva > S.niva; bildFot(G.tomt(Math.min(b, 88), Math.min(h, 40), last), cx, by);
+    etikett(last ? L(['{0} · level {1}', '{0} · nivå {1}'], L(d.namn), d.niva + 1) : `${L(d.namn)} · ${tal(d.pris)}`, cx, by + 12, last ? '#d8c8ac' : FARG.ljus);
+    kn('plats_' + p.id, p.x, y, p.w, p.h, () => { ljud('oppna'); M.oppna('bygg', { id: p.id }); }); }
+}
+function etikett(s, cx, y, farg = FARG.ljus){ text(s, cx, y, { just: 'center', storlek: 13, farg, skugga: FARG.mork, max: 180 }); }
+function platsTryck(id){
+  if(id === 'folstall') M.oppna('fol');
+  else if(id === 'sadel') M.oppna('garderob', { id: (vuxna()[0] || {}).id });
+  else if(id === 'arena' || id === 'ridhus') valjTavla();
+  else M.oppna('byggInfo', { id });
+}
+export function byggStart(id){
+  const d = D.BYGG[id]; if(S.bygg[id] || d.niva > S.niva) return false;
+  if(!betala(d.pris, 'bygg_' + id)) return false;
+  S.bygg[id] = { klar: Date.now() + d.tid * 1000 }; P.h('bygg', { id }); ljud('bygg'); spara();
+  const p = GL?.platser.find((q) => q.id === id); if(p){ fx({ typ: 'puff', x: p.x + p.w / 2, y: p.y + p.h - 14 }); cam.y = p.y - 60; klampa(); }
+  return true;
+}
+export function boxStart(){
+  if(S.boxar >= boxTak() || (S.boxBygger && S.boxBygger > Date.now())) return false;
+  if(!betala(D.boxPris(S.boxar), 'box')) return false;
+  const t = D.boxTid(S.boxar); if(t <= 10){ S.boxar++; S.boxBygger = 0; } else S.boxBygger = Date.now() + t * 1000;
+  ljud('bygg'); P.h('box', { n: S.boxar }); spara(); cam.y = 0; return true;
+}
+function byggTick(nu){
+  if(S.boxBygger && S.boxBygger <= nu){ S.boxBygger = 0; S.boxar++; ljud('bygg'); if(S.guide.klar) toast(L(['The new stall is ready!', 'Den nya boxen är klar!']), 'box');
+    for(const h of S.hastar) if(!h.fol && h.box < 0){ h.box = ledigBox(); break; } spara(); }
+  for(const id of Object.keys(S.bygg)){ const b = S.bygg[id]; if(!b.firad && b.klar <= nu){ b.firad = true; ljud('bygg'); if(S.guide.klar){ toast(L(['{0} is ready!', '{0} är klar!'], L(D.BYGG[id].namn)), 'bygg'); fest(C.W / 2, C.H * 0.45); } spara(); } }
+}
+
+// =====================================================================================================================
+// BOXEN: skötseln
+// =====================================================================================================================
+export function oppnaBox(id){ const h = hast(id); if(!h || h.fol) return; hastTick(h, Date.now()); T.box = id; T.verktyg = null; T.boxAnim = { typ: 'idle', t: 0 }; T.krubba = 0; T.hink = 0; C.scen = 'box'; C.modal = null; P.h('box_oppnad'); }
+export function stangBox(){ T.box = null; T.verktyg = null; C.scen = 'gard'; ljud('stang'); spara(); }
+function boxGeo(){
+  const ix = Math.round((C.W - 390) / 4) * 2, top = C.st + 136, bh = Math.min(300, Math.max(220, C.H - C.sb - top - 190));
+  const hx = ix + 36, hy = top + bh - 30;   // hästens övre vänstra hörn räknas från fotlinjen
+  return { ix, top, bh, hx, hy, krubba: [ix + 300, top + 96], hink: [ix + 326, top + bh - 46], karra: [ix + 6, top + bh - 50],
+    godsel: [[ix + 150, top + bh - 20], [ix + 220, top + bh - 14], [ix + 90, top + bh - 12]] };
+}
+function hastStorPos(B){ const c = G.hastStor({ ras: 'ponny', pals: 'fux', anim: 'idle', fi: 0, smuts: [], glans: 0 }); return { x: B.hx, y: B.hy - c.height * 2, w: c.width * 2, h: c.height * 2 }; }
+function ritaBoxScen(dt){
+  const h = hast(T.box); if(!h){ C.scen = 'gard'; return; }
+  hastTick(h, Date.now());
+  const B = boxGeo(), a = T.boxAnim; a.t += dt; if(a.typ !== 'idle' && a.t > a.dur){ T.boxAnim = { typ: 'idle', t: 0 }; }
+  g.fillStyle = '#56321e'; g.fillRect(0, 0, C.W, C.H);
+  bild(G.boxInne(195, Math.round(B.bh / 2)), B.ix, B.top);
+  bild(G.krubba(T.krubba > 0 || h.behov.mat > 70), B.krubba[0], B.krubba[1]);
+  bild(G.hink(T.hink > 0 || h.behov.mat > 50), B.hink[0], B.hink[1]);
+  bild(G.skottkarra(Math.min(3, T.karra || 0)), B.karra[0], B.karra[1]);
+  T.krubba = Math.max(0, T.krubba - dt); T.hink = Math.max(0, T.hink - dt);
+  // gödseln på halmen
+  for(let i = 0; i < Math.min(3, h.godsel || 0); i++){ const [gx, gy] = B.godsel[i]; bild(G.godsel(i), gx - 12, gy - 16);
+    kn('godsel' + i, gx - 24, gy - 30, 48, 40, () => mocka(h, i, gx, gy)); }
+  // hästen
+  const anim = a.typ === 'idle' ? 'idle' : a.typ, fi = Math.floor(C.t * (anim === 'idle' ? 3 : 6)) % 4;
+  const o = { ras: h.ras, pals: h.pals, anim, fi, smuts: h.smuts.map(Boolean), glans: T.glans > 0 ? 1 : (h.behov.ren > 95 ? 0.5 : 0),
+    schabrak: null, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null, lindor: null, sadel: false };
+  const c = G.hastStor(o); const hp = { x: B.hx, y: B.hy - c.height * 2, w: c.width * 2, h: c.height * 2 }; T.hastPos = hp;
+  bild(c, hp.x, hp.y);
+  if(T.glans > 0){ T.glans -= dt; for(let i = 0; i < 4; i++){ const k = G.STOR?.smuts?.[(i * 2 + Math.floor(C.t * 3)) % 8] || [40, 30]; bild(G.glans(Math.floor(C.t * 8 + i) % 4), hp.x + k[0] * 2 - 7, hp.y + k[1] * 2 - 7); } }
+  kn('hastStor', hp.x + 20, hp.y + 10, hp.w - 40, hp.h - 20, (x, y) => tryckHast(h, x, y));
+  // borsten följer fingret
+  if(T.verktyg === 'borste' && T.borstPos){ const bc = G.verktyg('borste'); bild(bc, T.borstPos.x - bc.width, T.borstPos.y - bc.height); }
+  if(T.verktyg === 'borste' && h.smuts.some(Boolean) && !T.borstPos){ const hand = G.hand(Math.floor(C.t * 3) % 2), px = hp.x + hp.w * (0.35 + 0.25 * Math.sin(C.t * 2)), py = hp.y + hp.h * 0.45; bild(hand, px, py); }
+  // effekterna i boxen
+  for(const f of T.fx){ if(!f.box) continue; const k = Math.min(1, f.t / (f.liv || 0.8)), e = k * k * (3 - 2 * k);
+    const x = f.x + (f.tx - f.x) * e, y = f.y + (f.ty - f.y) * e - Math.sin(Math.PI * k) * 60;
+    if(k < 1){ const ic = G.verktyg(f.verk); bild(ic, x - ic.width, y - ic.height); } }
+  for(const f of T.fx){ if(f.typ !== 'hjartaUpp') continue; const yy = f.y - f.t * 50; g.globalAlpha = Math.max(0, 1 - f.t / 1.2); bild(G.hjartaLiten(), f.x - 7, yy); g.globalAlpha = 1; }
+  // överst: tillbaka, namnet, behoven
+  knapp('tillbaka', 8, C.st + 6, 116, 44, L(['‹ Farm', '‹ Gården']), () => stangBox(), { farg: 'brun', storlek: 15 });
+  text(h.namn, C.W / 2 + 30, C.st + 26, { just: 'center', storlek: 20, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 170 });
+  text(`${L(D.RASER[h.ras].namn)} · ${L(D.PALS[h.pals].namn)}`, C.W / 2 + 30, C.st + 44, { just: 'center', storlek: 12, farg: '#f0e4cc', max: C.W - 170 });
+  rundKnapp('kla', C.W - 54, C.st + 4, 44, 'vit', 'garderob', '', () => { ljud('oppna'); M.oppna('garderob', { id: h.id }); });
+  const bars = [['ho', L(['Food', 'Mat']), h.behov.mat, 'gul'], ['borste', L(['Clean', 'Ren']), h.behov.ren, 'bla'], ['hjarta', L(['Happy', 'Glad']), h.behov.glad, 'rod']];
+  const bw = Math.floor((C.W - 24) / 3);
+  bars.forEach(([ik, nm, v, f], i) => { const x = 12 + i * bw; ikon(ik, x, C.st + 62); text(nm, x + 36, C.st + 76, { storlek: 13, farg: FARG.ljus, max: bw - 40 }); matare(x + 36, C.st + 82, bw - 46, 12, v / 100, f); });
+  text(L(['Stars: speed {0} · jump {1} · obedience {2}', 'Stjärnor: fart {0} · hopp {1} · lydnad {2}'], stjarnor(h.stats[0]), stjarnor(h.stats[1]), stjarnor(h.stats[2])), C.W / 2, C.st + 120, { just: 'center', storlek: 12, farg: '#f0e4cc', max: C.W - 20 });
+  // verktygen
+  const ty = B.top + B.bh + 8, d = 52, gap = (C.W - 5 * d) / 6;
+  D.SKOTSELORDNING.forEach((id, i) => { const vald = T.verktyg === id, x = Math.round(gap + i * (d + gap));
+    let et = L(D.SKOTSEL[id].namn); if(id === 'morot') et += ` ${morotKvar(h)}`;
+    rundKnapp('verk_' + id, x, ty, d, vald ? 'gul' : 'vit', D.SKOTSEL[id].ikon, et, () => verktyg(h, id, x + d / 2, ty + d / 2), { etikettFarg: FARG.ljus }); });
+  // träna och tävla
+  const ay = ty + d + 24, aw = Math.floor((C.W - 36) / 2);
+  knapp('trana', 12, ay, aw, 48, L(['Train', 'Träna']), () => { ljud('klick'); forsokLopp('tran', h.id); }, { farg: 'gron', ikon: 'trana' });
+  knapp('tavla', 24 + aw, ay, aw, 48, L(['Show', 'Tävla']), () => { ljud('oppna'); M.oppna('tavla', { hast: h.id }); }, { farg: 'bla', ikon: 'tavla', av: !S.guide.klar });
+}
+export const morotKvar = (h) => { const n = h.morot.dag !== dagStr() ? 0 : h.morot.n; return Math.max(0, D.SKOTSEL.morot.perDag - n) + (S.morotExtra | 0); };
+function belona(h, id, x, y){
+  const d = D.SKOTSEL[id]; mynt(d.mynt); flyg(x, y, 'mynt', 0.2, 1); h.hjartan = Math.min(100, h.hjartan + 1);
+  S.tot.skota++; S.dag.st.skota++; for(let i = 0; i < 2; i++) fx({ typ: 'hjartaUpp', x: (T.hastPos?.x || 100) + 120 + i * 18, y: (T.hastPos?.y || 300) + 20, liv: 1.2 });
+  if(snittBehov(h) >= 85 && !h.klarIdag){ h.klarIdag = dagStr(); ljud('gnagg'); toast(L(['{0} is happy and ready to train!', '{0} är nöjd och redo att träna!'], h.namn), 'hjarta'); }
+  spara();
+}
+function verktyg(h, id, bx, by){
+  ljudStart(); const B = boxGeo(), hp = T.hastPos || hastStorPos(B), mun = G.STOR?.mun || [80, 20];
+  const mx = hp.x + mun[0] * 2, my = hp.y + mun[1] * 2;
+  if(id === 'ho'){ if(h.behov.mat >= 95){ ljud('frust'); toast(L(['{0} is full.', '{0} är mätt.'], h.namn), 'ho'); return; }
+    T.fx.push({ box: true, verk: 'ho', x: bx, y: by, tx: B.krubba[0] + 30, ty: B.krubba[1] + 20, t: 0, liv: 0.6 }); ljud('ho');
+    setTimeout(() => { T.krubba = 3; T.boxAnim = { typ: 'ater', t: 0, dur: 2.2 }; h.behov.mat = Math.min(100, h.behov.mat + D.SKOTSEL.ho.mat); h.behov.glad = Math.min(100, h.behov.glad + D.SKOTSEL.ho.glad); belona(h, 'ho', B.krubba[0] + 30, B.krubba[1]); guideHandling('ho'); }, 600); }
+  else if(id === 'vatten'){ T.fx.push({ box: true, verk: 'vatten', x: bx, y: by, tx: B.hink[0] + 14, ty: B.hink[1], t: 0, liv: 0.5 }); ljud('vatten');
+    setTimeout(() => { T.hink = 3; h.behov.mat = Math.min(100, h.behov.mat + D.SKOTSEL.vatten.mat); h.behov.glad = Math.min(100, h.behov.glad + 4); belona(h, 'vatten', B.hink[0], B.hink[1]); }, 500); }
+  else if(id === 'morot'){ const d = dagStr(); if(h.morot.dag !== d) h.morot = { dag: d, n: 0 };
+    if(h.morot.n >= D.SKOTSEL.morot.perDag){ if(S.morotExtra > 0){ S.morotExtra--; h.morot.n--; } else { ljud('nej'); toast(L(['No more carrots today. New ones come tomorrow!', 'Inga fler morötter i dag. Nya kommer i morgon!']), 'morot'); return; } }
+    h.morot.n++; T.fx.push({ box: true, verk: 'morot', x: bx, y: by, tx: mx, ty: my, t: 0, liv: 0.55 });
+    setTimeout(() => { ljud('mums'); T.boxAnim = { typ: 'tugg', t: 0, dur: 1.8 }; h.behov.glad = Math.min(100, h.behov.glad + D.SKOTSEL.morot.glad); h.behov.mat = Math.min(100, h.behov.mat + D.SKOTSEL.morot.mat); h.hjartan = Math.min(100, h.hjartan + 2); belona(h, 'morot', mx, my); guideHandling('morot'); }, 550); }
+  else if(id === 'borste'){ if(!h.smuts.some(Boolean)){ T.glans = 1.2; ljud('borste'); toast(L(['The coat already shines!', 'Pälsen glänser redan!']), 'borste'); return; }
+    T.verktyg = T.verktyg === 'borste' ? null : 'borste'; ljud('klick'); if(T.verktyg) toast(L(['Rub the coat with your finger.', 'Dra med fingret över pälsen.']), 'borste'); }
+  else if(id === 'grep'){ if(!(h.godsel > 0)){ ljud('klick'); toast(L(['The stall is already clean.', 'Boxen är redan ren.']), 'grep'); return; }
+    T.verktyg = 'grep'; const [gx, gy] = B.godsel[(h.godsel || 1) - 1]; mocka(h, (h.godsel || 1) - 1, gx, gy); }
+}
+function mocka(h, i, gx, gy){ if(!(h.godsel > i)) return; const B = boxGeo(); h.godsel--; T.karra = (T.karra || 0) + 1; ljud('grep');
+  T.fx.push({ box: true, verk: 'grep', x: gx, y: gy - 10, tx: B.karra[0] + 26, ty: B.karra[1], t: 0, liv: 0.5 });
+  h.behov.glad = Math.min(100, h.behov.glad + D.SKOTSEL.grep.glad); belona(h, 'grep', gx, gy); }
+function borsta(h, x, y){
+  const hp = T.hastPos; if(!hp || !G.STOR?.smuts) return; let n = 0;
+  G.STOR.smuts.forEach(([sx, sy], j) => { if(!h.smuts[j]) return; const px = hp.x + sx * 2 + 8, py = hp.y + sy * 2 + 6; if(Math.hypot(px - x, py - y) < 34){ h.smuts[j] = 0; n++; fx({ typ: 'glitter', skarm: true, x: px, y: py, liv: 0.6 }); } });
+  if(n){ ljud('borste'); h.behov.ren = Math.min(100, h.behov.ren + n * 12.5);
+    if(!h.smuts.some(Boolean)){ h.behov.ren = 100; h.behov.glad = Math.min(100, h.behov.glad + D.SKOTSEL.borste.glad); T.glans = 1.8; T.verktyg = null; T.borstPos = null; T.boxAnim = { typ: 'glad', t: 0, dur: 1.6 }; ljud('hjarta');
+      toast(L(['The coat shines!', 'Pälsen glänser!']), 'borste'); belona(h, 'borste', hp.x + hp.w / 2, hp.y + 20); guideHandling('borste'); } }
+}
+function tryckHast(h, x, y){
+  if(T.verktyg === 'borste'){ borsta(h, x, y); return; }
+  ljud('gnagg'); T.boxAnim = { typ: 'glad', t: 0, dur: 1.2 }; fx({ typ: 'hjartaUpp', x, y: y - 20, liv: 1.2 });
+}
+
+// =====================================================================================================================
+// HINDERBANAN: träning, tävling och helgcupen
+// =====================================================================================================================
+export function kanRida(h){ if(!h || h.fol) return L(['Foals are too small to ride.', 'Föl är för små för att ridas.']);
+  if(h.behov.mat < 25) return L(['{0} is too hungry. Give her hay first.', '{0} är för hungrig. Ge hö först.'], h.namn);
+  if(h.behov.glad < 25) return L(['{0} is tired and sad. Give her a carrot first.', '{0} är trött och ledsen. Ge en morot först.'], h.namn);
+  return null; }
+export function valjTrana(){ const l = vuxna(); if(l.length === 1) return forsokLopp('tran', l[0].id); M.oppna('valjHast', { mal: 'tran' }); }
+export function valjTavla(){ M.oppna('tavla', {}); }
+export function forsokLopp(typ, hastId, klassId){
+  const h = hast(hastId), fel = kanRida(h);
+  if(fel){ ljud('nej'); M.oppna('trott', { id: hastId, text: fel }); return false; }
+  if(typ === 'tav'){ const k = D.KLASSER.find((q) => q.id === klassId); if(!k || k.niva > S.niva) return false; if(k.avgift && !betala(k.avgift, 'avgift')) return false; }
+  startLopp(typ, h, klassId); return true;
+}
+const HFARG = ['#c23e3a', '#3d6cb8', '#4c8a36', '#d8a030', '#7a4ca8', '#e07a30'];
+function startLopp(typ, h, klassId){
+  const k = typ === 'tav' ? D.KLASSER.find((q) => q.id === klassId) : null;
+  const guide = typ === 'tran' && !S.guide.klar;
+  const n = guide ? 3 : typ === 'tran' ? D.TRANING.hinder : typ === 'helg' ? D.HELGCUP.hinder : k.hinder;
+  const hojd = typ === 'tav' ? k.hojd : typ === 'helg' ? Math.min(5, Math.floor(S.niva / 2)) : Math.min(2, Math.floor(S.niva / 3));
+  const ids = guide ? ['kryss', 'stang', 'blom'] : null, pool = ['kryss', 'stang', 'blom', ...(hojd >= 1 ? ['oxer', 'mur'] : []), ...(hojd >= 2 ? ['vatten'] : [])];
+  const hinder = []; let x = 560;
+  for(let i = 0; i < n; i++){ const id = ids ? ids[i] : slump(pool); hinder.push({ x, id, farg: HFARG[(i + S.tot.trana) % HFARG.length], res: null, rivT: 0 }); x += 430 + Math.random() * 120 + (D.HINDER[id].lang ? 50 : 0); }
+  const ridhus = typ === 'tran' && byggKlar('ridhus') ? 1.1 : 1;
+  const fart = 190 * (0.86 + h.stats[0] / 100 * 0.5) * (k?.fart || (typ === 'helg' ? 1.15 : 1)) * ridhus;
+  const vard = snittBehov(h) >= 70 ? 1.15 : snittBehov(h) >= 40 ? 1 : 0.85;
+  const fin = h.ut.schabrak && h.ut.flator && h.ut.lindor ? 1 + D.FIN_BONUS : 1, saga = h.saga ? D.SAGA.hoppstart : 1, sadel = byggKlar('sadel') ? 1.1 : 1;
+  const bra = 52 * (0.8 + h.stats[1] / 100 * 0.6) * vard * fin * saga * (guide ? 1.6 : 1);
+  const perf = 17 * (0.8 + h.stats[2] / 100 * 0.6) * vard * sadel * (guide ? 2 : 1);
+  const L0 = { typ, guide, hast: h.id, klass: klassId || null, hinder, mal: x + 120, x: 0, fart, v: fart, hopp: null, tid: 0, res: { perfekt: 0, bra: 0, riv: 0 }, slut: 0, start: 1.1, bra, perf, J: 0.7, hojd, txt: [], slowmo: 1, fi: 0 };
+  L0.par = L0.mal / fart;
+  if(typ !== 'tran'){ const mot = typ === 'helg' ? Math.min(0.8, 0.25 + S.niva * 0.06) : k.mot; L0.mot = D.MOTSTANDARE.slice().sort(() => Math.random() - 0.5).slice(0, 5).map((namn) => {
+      let fel = 0; for(let i = 0; i < n; i++) if(Math.random() < Math.max(0.03, 0.34 - mot * 0.32)) fel += 4; return { namn, fel, tid: L0.par * (1.1 - mot * 0.1 + Math.random() * 0.08) }; }); }
+  T.lopp = L0; C.scen = 'bana'; C.modal = null; musik(typ === 'tran' ? 'bana' : 'tavling'); P.h('lopp_start', { typ, klass: klassId || '' });
+  if(guide) guideSteg(GS.HOPP);
+}
+const markY = () => Math.round(C.H * 0.64 / 2) * 2;
+function nastaHinder(Lp){ return Lp.hinder.find((o) => !o.res); }
+function hoppa(){
+  const Lp = T.lopp; if(!Lp || Lp.slut || Lp.start > 0 || Lp.hopp) return;
+  const o = nastaHinder(Lp); if(!o) return;
+  const dStar = Lp.v * Lp.J / 2 + (D.HINDER[o.id].lang ? 14 : 0), d = o.x - Lp.x, e = d - dStar;
+  if(d > dStar + Lp.bra * 2.5) return;   // för tidigt: inget hopp alls (förlåtande)
+  Lp.hopp = { t: 0, o }; Lp.slowmo = 1; ljud('hopp');
+  if(Math.abs(e) <= Lp.perf){ o.res = 'perfekt'; Lp.res.perfekt++; Lp.txt.push({ s: L(['Perfect!', 'Perfekt!']), f: FARG.guld, t: 0 }); ljud('pling'); try { navigator.vibrate?.(10); } catch { /* ok */ } }
+  else if(Math.abs(e) <= Lp.bra){ o.res = 'bra'; Lp.res.bra++; Lp.txt.push({ s: L(['Good!', 'Bra!']), f: FARG.ljus, t: 0 }); }
+  else { o.res = 'riv'; o.sen = e < 0; }
+}
+function loppTick(dt){
+  const Lp = T.lopp; if(!Lp) return;
+  if(C.modal?.typ === 'paus') return;
+  if(Lp.start > 0){ Lp.start -= dt; if(Lp.start <= 0) ljud('galopp'); return; }
+  if(Lp.slut){ Lp.slut += dt; Lp.v = Math.max(40, Lp.v - 160 * dt); Lp.x += Lp.v * dt; if(Lp.slut > 1.3 && !Lp.visad){ Lp.visad = true; loppKlart(); } return; }
+  const o = nastaHinder(Lp);
+  // guiden: slowmotion och en hand när första hindret är i fönstret
+  if(Lp.guide && o && !Lp.hopp){ const dStar = Lp.v * Lp.J / 2, d = o.x - Lp.x; Lp.slowmo = d - dStar < Lp.bra * 0.6 && d - dStar > -Lp.bra * 0.5 ? 0.18 : 1; Lp.handNu = Lp.slowmo < 1; }
+  const sdt = dt * Lp.slowmo; Lp.tid += sdt; Lp.fi += sdt * Lp.v / 30;
+  Lp.v += (Lp.fart - Lp.v) * Math.min(1, sdt * 1.2); Lp.x += Lp.v * sdt;
+  if(Lp.hopp){ Lp.hopp.t += sdt; if(Lp.hopp.t >= Lp.J){ const ob = Lp.hopp.o; Lp.hopp = null; ljud('landa');
+      if(ob.res === 'riv'){ ob.rivT = 0.01; Lp.res.riv++; Lp.v *= 0.7; Lp.txt.push({ s: L(['Knocked a pole', 'Rivning']), f: '#ff9a84', t: 0 }); ljud('riv'); T.skak = C.t; } } }
+  // missat hinder (inget hopp): hästen tar sig över klumpigt och river
+  if(o && !Lp.hopp && o.x - Lp.x < Lp.v * Lp.J / 2 - Lp.bra){ o.res = 'riv'; Lp.hopp = { t: Lp.J * 0.3, o }; ljud('hopp'); }
+  for(const ob of Lp.hinder) if(ob.rivT > 0) ob.rivT += sdt;
+  for(const t of Lp.txt) t.t += dt; Lp.txt = Lp.txt.filter((t) => t.t < 1.1);
+  if(Lp.x >= Lp.mal - 60 && !Lp.slut){ Lp.slut = 0.01; ljud(Lp.typ === 'tran' ? 'gnagg' : 'applad'); }
+}
+function loppKlart(){
+  const Lp = T.lopp, h = hast(Lp.hast); const n = Lp.hinder.length;
+  const ork = D.TRANING.ork * (byggKlar('bassang') ? 0.5 : 1);
+  h.behov.mat = Math.max(0, h.behov.mat - ork); h.behov.glad = Math.max(0, h.behov.glad - ork * 0.6); h.behov.ren = Math.max(0, h.behov.ren - 10); smutsFolj(h);
+  h.hjartan = Math.min(100, h.hjartan + 2);
+  const st = [Lp.tid <= Lp.par * 1.04 || Lp.res.riv === 0 && Lp.tid <= Lp.par * 1.12, Lp.res.riv === 0, Lp.res.perfekt >= Math.ceil(n * 0.5)];
+  const okning = [0, 1, 2].map((i) => { const s = h.stats[i], plus = Math.max(1, Math.round((st[i] ? 3 : 1) * (1 - s / 115))); h.stats[i] = Math.min(100, s + plus); return plus; });
+  const res = { typ: Lp.typ, hast: h.id, stjarnor: st, okning, riv: Lp.res.riv, perfekt: Lp.res.perfekt, n, tid: Lp.tid, klass: Lp.klass };
+  if(Lp.typ === 'tran'){
+    const antal = st.filter(Boolean).length, m = D.TRANING.mynt[antal]; res.mynt = m; mynt(m);
+    S.tot.trana++; S.nivaStat.trana++; S.dag.st.trana++;
+    if(antal === 3) P.gladtOgonblick('tre_stjarnor', S.speldagar.length);
+  } else {
+    S.tot.tavla++; S.dag.st.tavla++;
+    const alla = [...Lp.mot, { namn: h.namn, fel: Lp.res.riv * 4, tid: Lp.tid, jag: true }].sort((a, b) => a.fel - b.fel || a.tid - b.tid);
+    const plac = alla.findIndex((a) => a.jag) + 1; res.lista = alla; res.plac = plac;
+    const k = Lp.typ === 'tav' ? D.KLASSER.find((q) => q.id === Lp.klass) : null;
+    const prisBas = Lp.typ === 'helg' ? Math.round((D.KLASSER[Math.min(5, Math.floor(S.niva / 2))].pris[0]) * D.HELGCUP.pris) : 0;
+    const arena = byggKlar('arena') ? 1.25 : 1;
+    if(plac <= 3){
+      const typ = Lp.typ === 'helg' ? 'regnbage' : D.ROSETTER[plac];
+      S.rosetter.tot++; S.rosetter[typ] = (S.rosetter[typ] || 0) + 1; h.rosetter++; res.rosett = typ;
+      res.mynt = Math.round((Lp.typ === 'helg' ? prisBas / plac : k.pris[plac - 1]) * arena); mynt(res.mynt);
+      if(k) S.klass[k.id] = true;
+      if(!S.forstaVinst){ S.forstaVinst = true; P.h('forsta_vinst'); }
+      for(const [id, f] of Object.entries(D.FARGER)) if(f.las === 'rosett' && S.rosetter.tot >= f.n && !S.farger[id]){ S.farger[id] = true; res.nyFarg = id; }
+      P.gladtOgonblick('rosett', S.speldagar.length);
+      if(plac === 1) ljud('fanfar');
+    } else { res.mynt = Math.round((k ? k.pris[2] : prisBas / 3) * 0.15); mynt(res.mynt); }
+    if(Lp.typ === 'helg') S.helg = dagStr();
+    P.h('tavling', { klass: Lp.klass || 'helg', plac });
+  }
+  T.senastRes = res; spara(); P.tillServern();
+  M.oppna('resultat', res);
+}
+export function avbrytLopp(){ T.lopp = null; C.scen = T.box ? 'box' : 'gard'; C.modal = null; musik('stall'); }
+export function tillbakaFranLopp(){ T.lopp = null; C.modal = null; musik('stall'); if(T.box && hast(T.box)) C.scen = 'box'; else C.scen = 'gard';
+  if(!S.guide.klar && S.guide.steg === GS.HOPP) guideSteg(GS.GAVA);
+  // K23: startpaketet en gång efter första vunna rosetten, från pass 3, aldrig efter en förlust
+  if(T.senastRes?.rosett) kollaErbjudande(); }
+function ritaBana(dt){
+  const Lp = T.lopp; if(!Lp){ C.scen = 'gard'; return; }
+  loppTick(dt);
+  const h = hast(Lp.hast), my = markY(), tema = Lp.typ === 'tran' ? 'tran' : Lp.typ === 'helg' ? 'helg' : 'tav';
+  const camX = Lp.x - Math.round(C.W * 0.3);
+  // himlen och lagren
+  // himlen är 1 bp bred och ritas 2× lodrätt, förankrad mot horisonten; ovanför fylls den översta tonen ut
+  const him = G.himmel(tema), hh = him.height * 2, ytop = my - 40 - hh; g.imageSmoothingEnabled = false;
+  if(ytop > 0) g.drawImage(him, 0, 0, 1, 1, 0, 0, C.W, ytop + 2);
+  g.drawImage(him, 0, 0, 1, him.height, 0, ytop, C.W, hh);
+  const lager = [[0, 0.15, my - 40 - 128 - 70], [1, 0.4, my - 40 - 112 + 10], [2, 0.75, my - 40 - 80 + 40]];
+  for(const [i, f, y] of lager){ const c = G.bakgrund(i, tema); const w = c.width * 2; let x0 = -((camX * f) % w); if(x0 > 0) x0 -= w; for(let x = x0; x < C.W; x += w) bild(c, x, y); }
+  // marken
+  const mx0 = Math.floor(camX / 32);
+  for(let i = 0; i <= Math.ceil(C.W / 32) + 1; i++){ const c = G.banmark(mx0 + i); bild(c, (mx0 + i) * 32 - camX, my - 16); }
+  g.fillStyle = '#c8a062'; g.fillRect(0, my - 16 + 56, C.W, C.H - my);
+  if(Lp.typ !== 'tran'){ const pc = G.publik(Math.floor(C.t * 4) % 2); for(let x = -((camX * 0.75) % 128) - 128; x < C.W; x += 128) bild(pc, x, my - 70); }
+  // avsprångsmarkeringar och hindren
+  for(const o of Lp.hinder){ const sx = o.x - camX; if(sx < -120 || sx > C.W + 120) continue;
+    if(!o.res){ const dStar = Lp.v * Lp.J / 2 + (D.HINDER[o.id].lang ? 14 : 0); const ac = G.avsprang(); bild(ac, sx - dStar - ac.width, my + 6); }
+    const c = o.rivT > 0 ? G.hinderRiven(o.id, o.farg, Lp.hojd, Math.min(3, Math.floor(o.rivT * 8))) : G.hinder(o.id, o.farg, Lp.hojd);
+    bildFot(c, sx, my + 4); }
+  const mf = G.malflagga(Math.floor(C.t * 6) % 4); bildFot(mf, Lp.mal - camX, my + 4);
+  // hästen
+  let hy = 0, anim = 'galopp', fi = Math.floor(Lp.fi) % 6;
+  if(Lp.start > 0){ anim = 'skritt'; fi = Math.floor(C.t * 6) % 4; }
+  if(Lp.hopp){ const p = Math.min(1, Lp.hopp.t / Lp.J); hy = Math.sin(Math.PI * p) * (54 + Lp.hojd * 6); anim = 'hopp'; fi = p < 0.22 ? 0 : p < 0.78 ? 1 : 2; }
+  if(Lp.slut){ anim = Lp.slut > 0.5 ? 'glad' : 'galopp'; fi = Math.floor(C.t * 6) % (anim === 'glad' ? 4 : 6); }
+  const hx = Math.round(C.W * 0.3);
+  const sk = G.skuggaHast(30 - Math.round(hy / 12)); bild(sk, hx - sk.width, my + 2);
+  const rc = G.ryttareHast({ ras: h.ras, pals: h.pals, anim, fi, schabrak: h.ut.schabrak ? D.FARGER[h.ut.schabrak].hex : null, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null, lindor: h.ut.lindor ? D.FARGER[h.ut.lindor].hex : null, hjalm: D.FARGER[S.hjalm].hex, ryttare: true, sadel: true });
+  bildFot(rc, hx, my + 6 - Math.round(hy / 2) * 2);
+  if(!Lp.hopp && !Lp.slut && Lp.start <= 0 && Math.floor(Lp.fi * 0.5) % 6 === 0){ const dp = G.dammpuff(Math.floor(C.t * 8) % 4); bild(dp, hx - 50, my - 10); }
+  // texterna (Perfekt!, Bra!, Rivning)
+  for(const t of Lp.txt){ g.globalAlpha = Math.max(0, 1 - t.t / 1.1); text(t.s, hx, my - 130 - t.t * 40, { just: 'center', storlek: 22, farg: t.f, skugga: FARG.mork }); g.globalAlpha = 1; }
+  // överst: paus, framsteg, fel
+  rundKnapp('paus', 10, C.st + 6, 44, 'vit', 'meny', L(['Pause', 'Paus']), () => { ljud('oppna'); M.oppna('paus'); });
+  const klar = Lp.hinder.filter((o) => o.res).length;
+  panel(66, C.st + 8, C.W - 76, 48, 'tra');
+  text(Lp.typ === 'tran' ? L(['Training', 'Träning']) : Lp.typ === 'helg' ? L(D.HELGCUP.namn) : L(D.KLASSER.find((k) => k.id === Lp.klass).namn), 80, C.st + 28, { storlek: 14, farg: FARG.ljus, max: C.W - 200 });
+  text(L(['Jumps {0}/{1}', 'Hinder {0}/{1}'], klar, Lp.hinder.length), 80, C.st + 46, { storlek: 13, farg: '#f0e4cc' });
+  text(L(['Faults {0}', 'Fel {0}'], Lp.res.riv * 4), C.W - 20, C.st + 28, { just: 'right', storlek: 14, farg: Lp.res.riv ? '#ff9a84' : FARG.ljus });
+  text(`${Lp.tid.toFixed(1)} s`, C.W - 20, C.st + 46, { just: 'right', storlek: 13, farg: '#f0e4cc' });
+  matare(80, C.st + 62, C.W - 100, 8, Math.min(1, Lp.x / Lp.mal), 'gul');
+  // starten och handen
+  if(Lp.start > 0) text(Lp.start > 0.5 ? L(['Ready…', 'Redo…']) : L(['Gallop!', 'Galopp!']), C.W / 2, C.H * 0.32, { just: 'center', storlek: 30, farg: FARG.ljus, skugga: FARG.mork });
+  if(!Lp.slut && Lp.start <= 0 && (S.tot.trana < 2 || Lp.guide)){ text(L(['Tap when the horse reaches the green arrow', 'Tryck när hästen når den gröna pilen']), C.W / 2, C.H - C.sb - 40, { just: 'center', storlek: 15, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 20 }); }
+  if(Lp.handNu){ bild(G.hand(Math.floor(C.t * 4) % 2), C.W / 2 - 16, my + 70); text(L(['Tap now!', 'Tryck nu!']), C.W / 2, my + 130, { just: 'center', storlek: 22, farg: FARG.guld, skugga: FARG.mork }); }
+  kn('hoppa', 0, C.st + 80, C.W, C.H - C.st - 80, () => hoppa());
+}
+
+// =====================================================================================================================
+// SKYLTEN ÖVERST, SNABBRADEN OCH BOTTENLISTEN (gården)
+// =====================================================================================================================
+function ritaHud(){
+  const x = 6, y = C.st + 4, w = C.W - 12, h = 80;
+  bild(G.skylt(Math.round(w / 2), h / 2), x, y);
+  text(L(['Level {0}/10', 'Nivå {0}/10'], S.niva + 1), x + 16, y + 30, { storlek: 13, farg: '#f2e0b8' });
+  text(gardNamn(), x + 16, y + 52, { storlek: 17, farg: FARG.ljus, skugga: FARG.mork, max: w * 0.46 });
+  ikon('rosett', x + 14, y + 52); text(String(S.rosetter.tot), x + 50, y + 74, { storlek: 15, farg: FARG.ljus, skugga: FARG.mork });
+  T.hudRosett = { x: x + 30, y: y + 66 };
+  const studs = T.studs && C.t - T.studs < 0.25 ? -2 : 0, mtxt = tal(S.mynt), mw = bredd(mtxt, 17);
+  const mx = x + w - 112 - mw;
+  ikon('mynt', mx, y + 10 + studs); text(mtxt, mx + 36, y + 34 + studs, { storlek: 17, farg: FARG.ljus, skugga: FARG.mork });
+  T.hudMynt = { x: mx + 16, y: y + 26 };
+  kn('hudMynt', mx - 4, y + 6, mw + 44, 38, () => { ljud('oppna'); M.oppna('butik', { fran: 'mynt' }); });
+  knapp('meny', x + w - 104, y + 40, 96, 34, L(['☰ Menu', '☰ Meny']), () => { ljud('oppna'); M.oppna('meny'); }, { farg: 'brun', storlek: 14 });
+  // målraden: nästa mål med stapel (K10)
+  const gy = y + h + 4, mal = D.NIVAER[S.niva].mal.find((m) => { const [a, b] = malVarde(m); return a < b; });
+  panel(x, gy, Math.round(w / 2) * 2, 34, 'gron');
+  if(nivaKlar()){ const pul = Math.sin(C.t * 6) > 0; ikon('stjarna', x + 4, gy + 1); text(L(['All goals done! Tap for the next level', 'Alla mål klara! Tryck för nästa nivå']), x + 40, gy + 23, { storlek: 14, farg: pul ? FARG.guld : FARG.ljus, max: w - 50 }); }
+  else if(mal){ const [a, b] = malVarde(mal); ikon('pil', x + 4, gy + 1); const t = L(['Next: {0}', 'Nästa: {0}'], malText(mal)); text(t, x + 40, gy + 23, { storlek: 14, farg: FARG.ljus, max: w - 150 });
+    matare(x + w - 104, gy + 12, 50, 10, a / b, 'gul'); text(`${Math.min(a, b)}/${b}`, x + w - 10, gy + 23, { just: 'right', storlek: 13, farg: FARG.ljus }); }
+  else { ikon('stjarna', x + 4, gy + 1); text(L(['Master Ranch complete!', 'Mästargården är klar!']), x + 40, gy + 23, { storlek: 14, farg: FARG.ljus }); }
+  kn('malrad', x, gy, w, 34, () => { ljud('oppna'); if(nivaKlar()) nastaNiva(); else M.oppna('mal'); });
+  // snabbraden: gåva, uppdrag, pälsbok, kompisar och det som gäller just nu
+  const ry = gy + 42, d = 40, lista = [
+    ['sidGava', 'gava', L(['Gift', 'Gåva']), gavaKlar(), () => M.oppna('gava')],
+    ['sidUppdrag', 'uppdrag', L(['Tasks', 'Uppdrag']), uppdragKlart() > 0, () => M.oppna('uppdrag')],
+    ['sidPals', 'pals', L(['Coat book', 'Pälsbok']), D.PALSBOK.every((p) => S.pals[p]) && !S.palsbokTagen, () => M.oppna('palsbok')],
+    ['sidVanner', 'kompisar', L(['Friends', 'Kompisar']), false, () => M.oppna('kompisar')],
+  ];
+  if(startpaketAktivt()) lista.push(['sidErbjudande', 'kop_ryttarpaket', tidKort((S.startpaket.visad + 72 * 3600e3 - Date.now()) / 1000), true, () => { P.h('erbjudande_visat', { kop: 'ryttarpaket', fran: 'knapp' }); M.oppna('erbjudande'); }]);
+  else if(arHelg() && S.guide.klar) lista.push(['sidHelg', 'helg', L(['Weekend Cup', 'Helgcupen']), !helgKlar(), () => M.oppna('tavla', { flik: 'helg' })]);
+  else if(lektionNiva()){ const n = lektionKassa(); lista.push(['sidLektion', 'lektion', n > 0 ? tal(n) : L(['Lessons', 'Lektioner']), n >= 50, (xx, yy) => hamtaLektion(xx, yy)]); }
+  const gap = (C.W - lista.length * d) / (lista.length + 1);
+  lista.forEach(([id, ik, et, prick, fn], i) => rundKnapp(id, Math.round(gap + i * (d + gap)), ry, d, 'vit', ik, et, (xx, yy) => { ljud('oppna'); fn(xx, yy); }, { prick }));
+}
+const tidKort = (s) => { const h = Math.floor(s / 3600); return h >= 1 ? L(['{0} h left', '{0} h kvar'], h) : L(['{0} min left', '{0} min kvar'], Math.max(1, Math.floor(s / 60))); };
+export const startpaketAktivt = () => S.startpaket.visad && !S.kop.ryttarpaket && !S.kop.mastargard && Date.now() < S.startpaket.visad + 72 * 3600e3;
+function ritaBricka(){
+  const h = 92 + C.sb, y = C.H - h;
+  bild(G.bricka(Math.ceil(C.W / 2), Math.ceil(h / 2)), 0, y);
+  const d = 52, gap = (C.W - 5 * d) / 6;
+  const nav = [['navHastar', 'hastar', 'brun', L(['Horses', 'Hästar']), () => M.oppna('hastar')], ['navTrana', 'trana', 'gron', L(['Train', 'Träna']), () => valjTrana()],
+    ['navTavla', 'tavla', 'bla', L(['Show', 'Tävla']), () => valjTavla()], ['navBygg', 'bygg', 'gul', L(['Build', 'Bygg']), () => M.oppna('bygg')],
+    ['navButik', 'butik', 'rod', L(['Shop', 'Butik']), () => M.oppna('butik', { fran: 'nav' })]];
+  nav.forEach(([id, ik, f, et, fn], i) => rundKnapp(id, Math.round(gap + i * (d + gap)), y + 8, d, f, ik, et, () => { ljud('oppna'); fn(); },
+    { prick: (id === 'navButik' && startpaketAktivt()) || (id === 'navBygg' && kanBygga()) || (id === 'navTavla' && S.guide.klar && arHelg() && !helgKlar()) }));
+}
+const kanBygga = () => D.BYGGORDNING.some((id) => !S.bygg[id] && D.BYGG[id].niva <= S.niva && S.mynt >= D.BYGG[id].pris) || (S.boxar < boxTak() && !S.boxBygger && S.mynt >= D.boxPris(S.boxar));
+
+// =====================================================================================================================
+// GUIDEN: spelaren gör varje steg (1c, K14, K15)
+// =====================================================================================================================
+// 0 tryck på Kanels box · 1 hö · 2 morot · 3 borsta pälsen · 4 träna → hoppa i banan · 5 hämta dagens gåva
+const GS = { BOX: 0, HO: 1, MOROT: 2, BORSTE: 3, TRANA: 4, HOPP: 4, GAVA: 5 };
+export function guideStart(){ S.guide = { steg: GS.BOX, klar: false }; const k = S.hastar[0]; if(k){ k.behov = { mat: 38, ren: 30, glad: 55 }; k.smuts = [1, 1, 0, 1, 1, 0, 1, 0]; k.godsel = Math.max(1, k.godsel || 0); k.morot = { dag: '', n: 0 }; }
+  T.box = null; C.scen = 'gard'; C.modal = null; cam.y = 0; P.h('guide_steg_0'); spara(); }
+function guideAvsluta(hoppa = false){
+  S.guide.klar = true; for(const h of S.hastar) h.t = Date.now();
+  if(!S.introKlar){ S.introKlar = true; P.h('intro_klar', { hoppade: hoppa ? 1 : 0 }); }
+  if(hoppa && C.scen === 'bana') avbrytLopp();
+  spara();
+  if(P.kanFraga()) ko('notis');
+  setTimeout(() => tips('tavla', L(['Shows give rosettes and prize money. Tap Show!', 'Tävlingar ger rosetter och prispengar. Tryck på Tävla!']), 'navTavla'), 1500);
+}
+export function guideHoppa(){ ljud('klick'); guideAvsluta(true); }
+function guideSteg(n){ S.guide.steg = n; P.h('guide_steg_' + n); spara(); }
+function guideHandling(typ){
+  if(S.guide.klar) return;
+  if(typ === 'ho' && S.guide.steg === GS.HO) guideSteg(GS.MOROT);
+  else if(typ === 'morot' && S.guide.steg === GS.MOROT) guideSteg(GS.BORSTE);
+  else if(typ === 'borste' && S.guide.steg === GS.BORSTE) guideSteg(GS.TRANA);
+}
+// Vad guiden pekar på just nu: { id: RegExp för tryckytan, text, nasta?, drag? }
+function guideMal(){
+  if(S.guide.klar) return null;
+  const n = S.guide.steg, k = S.hastar[0], namn = k?.namn || 'Kanel';
+  if(C.modal && !['resultat', 'gava'].includes(C.modal.typ)) return null;
+  if(n === GS.BOX){ if(C.scen === 'box'){ guideSteg(GS.HO); return guideMal(); }
+    return { id: /^box0$/, text: L(['Welcome to {0}! You have taken over an old stable with one tired pony. {1} is peeking out of her stall. Tap her!', 'Välkommen till {0}! Du har tagit över ett gammalt stall med en trött ponny. {1} tittar ut ur sin box. Tryck på henne!'], L(D.GARDNAMN), namn) }; }
+  if(C.scen === 'gard' && n >= GS.HO && n < GS.HOPP) return { id: /^box0$/, text: L(['Tap {0} to go into her stall.', 'Tryck på {0} för att gå in i boxen.'], namn) };
+  if(n === GS.HO) return { id: /^verk_ho$/, text: L(['{0} is hungry. Give her hay!', '{0} är hungrig. Ge henne hö!'], namn) };
+  if(n === GS.MOROT) return { id: /^verk_morot$/, text: L(['She loves carrots. Give her a carrot!', 'Hon älskar morötter. Ge henne en morot!']) };
+  if(n === GS.BORSTE){ if(T.verktyg !== 'borste') return { id: /^verk_borste$/, text: L(['Her coat is muddy. Take the brush!', 'Pälsen är lerig. Ta borsten!']) };
+    return { id: /^hastStor$/, text: L(['Rub the mud spots off her coat with your finger.', 'Dra med fingret över lerfläckarna på pälsen.']), drag: true }; }
+  if(n === GS.HOPP && C.scen === 'box') return { id: /^trana$/, text: L(['{0} is clean and happy. Time to train! Tap Train.', '{0} är ren och glad. Dags att träna! Tryck på Träna.'], namn) };
+  if(n === GS.HOPP && C.scen === 'bana') return T.lopp?.handNu ? { id: /^hoppa$/, text: L(['Tap now to jump!', 'Tryck nu för att hoppa!']), liten: true } : null;
+  if(n === GS.HOPP && C.modal?.typ === 'resultat') return { id: /^resNasta$/, text: L(['Great riding! Training makes {0} better at speed, jumping and obedience.', 'Snyggt ridet! Träningen gör {0} bättre på fart, hopp och lydnad.'], namn), liten: true };
+  if(n === GS.HOPP && C.scen === 'gard'){ guideSteg(GS.GAVA); return guideMal(); }
+  if(n === GS.GAVA){ if(!gavaKlar()){ guideAvsluta(); return null; }
+    if(C.scen === 'box') return { id: /^tillbaka$/, text: L(['Go back out to the farm.', 'Gå ut till gården igen.']) };
+    if(C.modal?.typ === 'gava') return { id: /^gavaTa$/, text: L(['Tap Collect.', 'Tryck på Hämta.']), liten: true };
+    return { id: /^sidGava$/, text: L(['A gift waits in the stable every day. Tap Gift!', 'En gåva väntar i stallet varje dag. Tryck på Gåva!']) }; }
+  return null;
+}
+function ritaGuide(){
+  const m = guideMal(); if(!m) return;
+  const mal = m.id ? C.KN.filter((k) => m.id.test(k.id)).pop() : null;
+  const skak = T.skak && C.t - T.skak < 0.35 ? Math.round(Math.sin((C.t - T.skak) * 50) * 3) * 2 : 0;
+  if(C.scen !== 'bana'){
+    g.fillStyle = 'rgba(42,28,30,0.55)';
+    if(mal){ const pad = 6, x = mal.x - pad + skak, y = mal.y - pad, w = mal.w + pad * 2, h = mal.h + pad * 2;
+      g.beginPath(); g.rect(0, 0, C.W, C.H); g.rect(x + w, y, -w, h); g.fill('evenodd');
+      g.strokeStyle = skak ? '#e8604c' : Math.sin(C.t * 8) > 0 ? '#f6d050' : '#fff8ec'; g.lineWidth = 4; g.strokeRect(x, y, w, h);
+      if(!m.drag){ const hc = G.hand(Math.floor(C.t * 3) % 2); bild(hc, x + w / 2 - 8, y + h + 2 + Math.round(Math.sin(C.t * 6) * 2) * 2); }
+    } else g.fillRect(0, 0, C.W, C.H);
+  }
+  // textrutan (K5): på motsatt sida om målet, aldrig över det
+  const tw = C.W - 32, st = 15, rad = radbryt(m.text, tw - 92, st), bh = Math.max(m.liten ? 96 : 112, rad.length * 20 + 70);
+  const golv = C.H - C.sb - 104;
+  let by = !mal ? C.H * 0.4 : (mal.y + mal.h / 2 > C.H / 2) ? Math.max(C.st + 8, mal.y - bh - 40) : Math.min(golv - bh, mal.y + mal.h + 44);
+  if(C.scen === 'bana') by = C.st + 90;
+  const bx = 16; by = Math.round(by / 2) * 2;
+  panel(bx, by, Math.round(tw / 2) * 2, Math.round(bh / 2) * 2, 'papper');
+  bild(G.ryttarePortratt(D.FARGER[S.hjalm].hex), bx + 10, by + 12);
+  stycke(m.text, bx + 70, by + 28, tw - 92, { storlek: st, rad: 20 });
+  // K7: «Hoppa över» är en riktig knapp i bubblans hörn
+  knapp('ghoppa', bx + tw - 132, by + bh - 50, 120, 40, L(['Skip guide', 'Hoppa över']), guideHoppa, { farg: 'vit', storlek: 13 });
+}
+function guideTillater(k){
+  const m = guideMal(); if(!m) return true;
+  if(k && k.id === 'ghoppa') return true;
+  if(C.scen === 'bana') return true;
+  return !!(k && m.id && m.id.test(k.id));
+}
+
+// ---------- tryck och drag ----------
+let ned = null;
+cv.addEventListener('pointerdown', (e) => {
+  ljudStart(); const x = e.clientX, y = e.clientY, k = traff(x, y);
+  ned = { x, y, x0: x, y0: y, k, drag: false, camY: cam.y };
+  if(C.modal && M.skrollStart?.(x, y)) ned.skroll = true;
+  if(C.scen === 'bana' && !C.modal && k?.id === 'hoppa'){ hoppa(); ned.klar = true; }   // hoppet direkt vid nertrycket (känns snabbare)
+  if(C.scen === 'box' && T.verktyg === 'borste' && !C.modal){ T.borstPos = { x, y }; const h = hast(T.box); if(h) borsta(h, x, y); }
+  C.tryck = k && !ned.skroll ? k : null;
+});
+cv.addEventListener('pointermove', (e) => {
+  if(!ned) return; const x = e.clientX, y = e.clientY;
+  if(C.scen === 'box' && T.verktyg === 'borste' && !C.modal){ T.borstPos = { x, y }; const h = hast(T.box); if(h) borsta(h, x, y); ned.drag = true; C.tryck = null; return; }
+  if(!ned.drag && Math.hypot(x - ned.x0, y - ned.y0) > 9){ ned.drag = true; C.tryck = null; }
+  if(!ned.drag) return;
+  if(ned.skroll) M.skroll?.(y - ned.y0);
+  else if(!C.modal && C.scen === 'gard' && S.guide.klar){ cam.y = ned.camY - (y - ned.y0); klampa(); }
+  ned.x = x; ned.y = y;
+});
+const slapp = (e) => {
+  if(!ned) return; const x = e.clientX, y = e.clientY, v = ned; ned = null; C.tryck = null; T.borstPos = null;
+  if(v.skroll){ M.skrollSlut?.(); if(v.drag) return; }
+  if(v.drag || v.klar) return;
+  const k = traff(x, y);
+  if(!guideTillater(k)){ ljud('nej'); T.skak = C.t; return; }
+  if(k){ k.fn(x, y); return; }
+  if(C.modal) M.utanfor?.(x, y);
+};
+cv.addEventListener('pointerup', slapp);
+cv.addEventListener('pointercancel', () => { ned = null; C.tryck = null; T.borstPos = null; });
+cv.addEventListener('wheel', (e) => { if(C.modal) M.skroll?.(-e.deltaY, true); else if(C.scen === 'gard'){ cam.y += e.deltaY; klampa(); } }, { passive: true });
+window.addEventListener('keydown', (e) => { if(e.code === 'Space' && C.scen === 'bana') hoppa(); });
+
+// ---------- erbjudandet (K23) ----------
+function kollaErbjudande(){
+  if(S.kop.ryttarpaket || S.kop.mastargard || S.startpaket.visad || S.sessioner < 3 || !S.guide.klar || S.rosetter.tot < 1) return;
+  S.startpaket.visad = Date.now(); P.h('erbjudande_visat', { kop: 'ryttarpaket' }); ko('erbjudande'); spara();
+}
+
+// ---------- köpen ----------
+function geBox(){ if(S.boxar < D.BOXAR_MAX){ S.boxar++; for(const h of S.hastar) if(!h.fol && h.box < 0){ h.box = ledigBox(); break; } return true; } mynt(2000, 'kop'); return false; }
+function geSaga(){ if(S.hastar.some((h) => h.saga)) return; geBox(); const h = nyHast({ ras: 'fjord', pals: 'saga', namn: 'Saga', stats: D.SAGA.stats, saga: true }); h.ut.flator = 'lila'; S.farger.lila = true; }
+P.kopKopplingar({
+  ge(k){ const d = D.KOP[k]; if(!d) return false;
+    if(d.once) S.kop[k] = true;
+    if(k === 'mastargard'){ mynt(30000, 'kop'); geSaga(); geBox(); geBox(); for(const f of Object.keys(D.FARGER)) S.farger[f] = true; S.kop.garderob = true; }
+    if(k === 'saga') geSaga();
+    if(k === 'garderob') for(const f of Object.keys(D.FARGER)) S.farger[f] = true;
+    if(k === 'ryttarpaket'){ mynt(3000, 'kop'); geBox(); S.farger.rod = true; const h = S.hastar[0]; if(h) h.ut.schabrak = 'rod'; }
+    if(k === 'hoskulle') mynt(5000, 'kop');
+    if(k === 'morotspase'){ mynt(1500, 'kop'); S.morotExtra += 10; }
+    spara(); fest(); ljud('kop'); flyg(C.W / 2, C.H / 2, 'mynt', 0, 8); return true; },
+  harTx: (id) => S.tx.includes(id), sparaTx: (id) => { S.tx = [...S.tx.slice(-80), id]; spara(); }, agt: (k) => !!S.kop[k],
+});
+
+// ---------- huvudloopen ----------
+let sist = performance.now(), sparTid = 0;
+function loop(nu){
+  const dt = Math.min(0.1, (nu - sist) / 1000); sist = nu; C.t += dt;
+  dagen(); const ms = Date.now();
+  if(!document.hidden){ for(const h of S.hastar) hastTick(h, ms); folTick(ms); byggTick(ms); }
+  for(const f of T.fx) f.t += dt; T.fx = T.fx.filter((f) => f.t < (f.liv || 1.4));
+  sparTid += dt; if(sparTid > 5){ sparTid = 0; spara(); }
+  g.setTransform(C.dpr, 0, 0, C.dpr, 0, 0); g.imageSmoothingEnabled = false;
+  C.KN.length = 0;
+  if(C.scen === 'gard'){ ritaGard(dt); ritaHud(); ritaBricka(); }
+  else if(C.scen === 'box') ritaBoxScen(dt);
+  else if(C.scen === 'bana') ritaBana(dt);
+  // glitter och konfetti ovanpå allt
+  for(const f of T.fx){ if(f.typ === 'konf'){ f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 600 * dt; bild(G.konfetti(f.i), f.x, f.y); }
+    if(f.typ === 'glitter'){ bild(G.glans(Math.min(3, Math.floor(f.t * 7))), f.x - 7, f.y - 7 - f.t * 20); }
+    if(f.typ === 'mynt' && f.skarm){ g.globalAlpha = Math.max(0, 1 - f.t / 1.4); text('+' + tal(f.v), f.x, f.y - f.t * 40, { just: 'center', storlek: 18, farg: FARG.guld, skugga: FARG.mork }); g.globalAlpha = 1; } }
+  if(C.modal) M.rita(dt);
+  ritaFlyg(dt);
+  ritaTips();
+  ritaGuide();
+  ritaToast(dt);
+  koTick();
+  requestAnimationFrame(loop);
+}
+
+// ---------- start ----------
+storlekar();
+S.sessioner++; dagen();
+P.startaStats(befintlig);
+M.init({ spara, flyg, fest, mynt, betala, byggStart, boxStart, nyHast, ledigBox, folPals, oppnaBox, forsokLopp, tillbakaFranLopp, avbrytLopp, valjTrana,
+  malVarde, malText, malKlara, nivaKlar, nastaNiva, gardNamn, uppdragVarde, guideStart, guideHoppa, startpaketAktivt, kanRida, byggKlar, boxTak, stjarnor,
+  snittBehov, vuxna, hast, arHelg, helgKlar, dagStr, morotKvar, ko, tips, hamtaLektion, lektionKassa });
+P.startaButik(() => {});
+P.startaNotiser({ lage: () => { const f = S.hastar.filter((h) => h.fol).sort((a, b) => a.vuxen - b.vuxen)[0];
+  return { hast: S.hastar[0]?.namn, fol: f ? { namn: f.namn, t: f.vuxen } : null, kassaFull: lektionNiva() ? S.lektion.t + D.LEKTION.maxTim * 3600e3 : null }; },
+  serverInfo: () => ({ stjarnor: S.niva + 1, svit: S.gava.svit | 0, idag: S.dag?.st.tavla | 0 }), oppnad: () => {} });
+P.startaUppdatering();
+if(!S.guide.klar && S.guide.steg > GS.BOX) guideStart();
+document.addEventListener('visibilitychange', () => { if(document.hidden) spara(); else { dagen(); } });
+musik('stall');
+document.fonts?.load?.('16px Pix').catch(() => {});
+requestAnimationFrame(loop);
+
+// för testerna och skärmbilderna
+window.SPEL = { S: () => S, T, C, kn: () => C.KN.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })),
+  guideMal: () => { const m = guideMal(); if(!m) return null; const k = m.id ? C.KN.filter((k) => m.id.test(k.id)).pop() : null; return { text: m.text, drag: !!m.drag, mal: k ? { id: k.id, x: k.x, y: k.y, w: k.w, h: k.h } : null }; },
+  cam, nastaNiva, guideStart, oppna: (...a) => M.oppna(...a), oppnaBox, startLopp: (typ, id, k) => startLopp(typ, hast(id || S.hastar[0].id), k), hoppa, spara, mynt: (n) => mynt(n),
+  stor: () => ({ pos: T.hastPos, smuts: G.STOR?.smuts }) };

@@ -128,34 +128,38 @@ export function flerIkon(a, px = 22){
 }
 export function oppnaSpel(a){ try { st8()?.flerSpel(String(a.namn || a.id).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30)); } catch { /* ok */ } oppna(a.url || storeUrl(a.id)); }
 export function dela(){
-  const text = L(['Grow a tiny corner clinic into a whole pixel hospital with me in Horse Stable: Pixel Ranch!', 'Bygg upp en liten hörnmottagning till ett helt pixelsjukhus med mig i Horse Stable: Pixel Ranch!']);
+  const text = L(['Care for ponies, jump the course and win rosettes with me in Horse Stable: Pixel Ranch!', 'Sköt om ponnyer, hoppa banan och vinn rosetter med mig i Horse Stable: Pixel Ranch!']);
   if(window.flerspel8) return window.flerspel8.dela({ id: APP_STORE_ID, titel: 'Horse Stable: Pixel Ranch', text });
   return Promise.resolve('avbruten');
 }
 
 // ---------- notiser ----------
-// Lokala, schemalagda när appen går i bakgrunden: kassan är full, dagens sällsynta patient, gåvan, och en påminnelse
-// efter 3 och 7 dagar. Högst 2 per dag, aldrig 21–08, inget efter 14 dagar. Push-koden skickas till vår server.
+// Lokala, schemalagda när appen går i bakgrunden: morgonmoroten (hästen vill ha omvårdnad), fölet som vuxit upp,
+// helgcupen, gåvan, och en påminnelse efter 3 och 7 dagar. Högst 2 per dag, aldrig 21–08, inget efter 14 dagar.
+// Pushkoden skickas till vår server (kompisar och «vi saknar dig»).
 const NK = 'pixelranch.notis';
 const TESTN = Q.has('testnotis');
 const LN = () => plug('LocalNotifications') || (TESTN ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null);
 const PN = () => plug('PushNotifications');
-const N = (() => { try { return { fragad: false, token: '', timme: 18, ...JSON.parse(localStorage.getItem(NK) || '{}') }; } catch { return { fragad: false, token: '', timme: 18 }; } })();
+const N = (() => { try { return { fragad: false, token: '', timme: 8, ...JSON.parse(localStorage.getItem(NK) || '{}') }; } catch { return { fragad: false, token: '', timme: 8 }; } })();
 const sparaN = () => { try { localStorage.setItem(NK, JSON.stringify(N)); } catch { /* ok */ } };
-const IDS = { kassa: 601, vip: 602, gava: 603, tre: 604, sju: 605 };
-const tillat = (ms) => { const d = new Date(ms); if(d.getHours() >= 21){ d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if(d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); };
+const IDS = { morot: 601, fol: 602, helg: 603, gava: 604, tre: 605, sju: 606, kassa: 607 };
+const tillat = (ms) => { const d = new Date(ms); if(d.getHours() >= 21){ d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if(d.getHours() < 8) d.setHours(8, 30, 0, 0); return d.getTime(); };
 const kl = (dagar, t, m = 0) => { const d = new Date(); d.setDate(d.getDate() + dagar); d.setHours(t, m, 0, 0); return d.getTime(); };
 let lage = () => ({});
-// lage() → { kassaFull: ms|null, sjukhus }
+// lage() → { hast: namn på första hästen, fol: { namn, t } | null, kassaFull: ms | null }
 export function notisPlan(t = Date.now()){
-  const s = lage(), ut = [], tim = Math.min(20, Math.max(9, N.timme | 0));
-  if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 0, t: s.kassaFull, body: L(['The till at {0} is full. Your patients have paid while you were away!', 'Kassan på {0} är full. Patienterna har betalat medan du var borta!'], s.sjukhus) });
-  ut.push({ id: IDS.vip, prio: 1, t: kl(1, tim, 5), body: L(['A patient with a very rare illness is in the waiting room today. Can you cure it?', 'En patient med en mycket sällsynt sjukdom sitter i väntrummet i dag. Kan du bota den?']) });
-  ut.push({ id: IDS.gava, prio: 2, t: kl(2, tim, 5), body: L(['Your daily gift is waiting at {0}.', 'Dagens gåva väntar på dig på {0}.'], s.sjukhus) });
+  const s = lage(), ut = [], tim = Math.min(19, Math.max(8, N.timme | 0));
+  if(s.fol && s.fol.t > t + 10 * 60e3) ut.push({ id: IDS.fol, prio: 0, t: s.fol.t, body: L(['The foal {0} has grown up and can be ridden today!', 'Fölet {0} har vuxit upp och kan ridas idag!'], s.fol.namn) });
+  ut.push({ id: IDS.morot, prio: 1, t: kl(1, 8, 30), body: L(['{0} is neighing – she wants her morning carrot.', '{0} gnäggar – hon vill ha sin morgonmorot.'], s.hast || 'Kanel') });
+  if(s.kassaFull && s.kassaFull > t + 30 * 60e3) ut.push({ id: IDS.kassa, prio: 2, t: s.kassaFull, body: L(['The riding school till is full. Collect your lesson money!', 'Ridskolans kassa är full. Hämta pengarna från lektionerna!']) });
+  const lor = new Date(); lor.setDate(lor.getDate() + ((6 - lor.getDay() + 7) % 7 || 7)); lor.setHours(10, 0, 0, 0);
+  ut.push({ id: IDS.helg, prio: 1, t: lor.getTime(), body: L(['The Weekend Cup is open! Win a rainbow rosette.', 'Helgcupen har öppnat! Vinn en regnbågsrosett.']) });
+  ut.push({ id: IDS.gava, prio: 2, t: kl(2, tim, 5), body: L(['Your daily gift is waiting in the stable.', 'Dagens gåva väntar på dig i stallet.']) });
   const server = !!(N.token && !N.av);
-  if(!server) ut.push({ id: IDS.tre, prio: 2, t: kl(3, tim, 10), body: L(['The waiting room is full and the doctors need you!', 'Väntrummet är fullt och läkarna behöver dig!']) });
-  if(!server) ut.push({ id: IDS.sju, prio: 2, t: kl(7, tim, 10), body: L(['{0} is waiting for you. One more level to go?', '{0} väntar på dig. En nivå till?'], s.sjukhus) });
-  for(const n of ut){ n.t = tillat(n.t); n.title = 'Hospital Tycoon'; }
+  if(!server) ut.push({ id: IDS.tre, prio: 2, t: kl(3, tim, 10), body: L(['{0} misses you. Pop by with some hay?', '{0} saknar dig. Titta in med lite hö?'], s.hast || 'Kanel') });
+  if(!server) ut.push({ id: IDS.sju, prio: 2, t: kl(7, tim, 10), body: L(['The horses are waiting for you at the ranch. One more rosette?', 'Hästarna väntar på dig på gården. En rosett till?']) });
+  for(const n of ut){ n.t = tillat(n.t); n.title = 'Horse Stable'; }
   const perDag = new Map(), beh = [];
   for(const n of ut.sort((a, b) => a.prio - b.prio)){ const d = new Date(n.t).toDateString(), c = perDag.get(d) || 0; if(c < 2){ perDag.set(d, c + 1); beh.push(n); } }
   return beh.filter(n => n.t > t && n.t < t + 14 * DAG).sort((a, b) => a.t - b.t);
@@ -168,8 +172,8 @@ async function schemalagg(){
   catch(e){ console.warn('notiser:', e?.message || e); }
 }
 let serverInfo = () => ({});
-// «jag är här» till pixelranch.8bitcat.io: språk, pushkod (null = notiser av), stjärnor och svit. Servern skickar
-// kom tillbaka-push efter 3/7/14 dagar och «din kompis botar patienter nu» till kompisarna. Kastar aldrig.
+// «jag är här» till pixelranch.8bitcat.io: språk, pushkod (null = notiser av), nivå och svit. Servern skickar
+// kom tillbaka-push efter 3/7/14 dagar och «din kompis har anmält sig till helgtävlingen» till kompisarna. Kastar aldrig.
 let senastDag = '';
 export function tillServern(){
   try {
@@ -193,7 +197,7 @@ export function satNotis(pa){ N.av = !pa; sparaN(); if(pa){ if(!N.fragad) fragaN
 export function startaNotiser(o){
   lage = o.lage; serverInfo = o.serverInfo || serverInfo;
   const ln = LN(), pn = PN();
-  N.timme = new Date().getHours(); sparaN();
+  N.timme = Math.max(8, Math.min(19, new Date().getHours())); sparaN();
   if(ln?.addListener) ln.addListener('localNotificationActionPerformed', () => { h('notis_oppnad'); o.oppnad?.(); });
   if(pn?.addListener){
     pn.addListener('registration', (tok) => { if(tok?.value){ N.token = tok.value; sparaN(); tillServern(); } });
