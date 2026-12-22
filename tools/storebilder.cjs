@@ -76,7 +76,7 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     }
     const mapp = path.join(ROT, 'app', 'store', 'skarmbilder', lang); fs.mkdirSync(mapp, { recursive: true });
     for (const f of fs.readdirSync(mapp)) if (f.startsWith('iphone69-')) fs.unlinkSync(path.join(mapp, f));
-    const raa = []; const bild = async (vanta) => { await pg.waitForTimeout(vanta); await ev(() => { window.SPEL.C.toast.length = 0; }); await pg.waitForTimeout(60); raa.push(await pg.screenshot()); };
+    const raa = []; const bild = async (vanta) => { await ev(() => { const T = window.SPEL.T; if(!T.__utanTips){ T.__utanTips = true; Object.defineProperty(T, "tipsNu", { get: () => null, set(){} }); } }); await pg.waitForTimeout(vanta); await ev(() => { window.SPEL.C.toast.length = 0; }); await pg.waitForTimeout(60); raa.push(await pg.screenshot()); };
     await pg.waitForTimeout(6000); await stang();                                    // hästarna strövar ut i hagen
     await bild(200);                                                                 // 1 gården
     await tryck(/^box0$/); await pg.waitForTimeout(500); await tryck(/^verk_borste$/);           // 2 borsta Kanel

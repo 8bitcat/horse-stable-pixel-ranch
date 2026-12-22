@@ -165,7 +165,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await stang(); await p.waitForTimeout(800);
   await tryck(/^trick$/, 600); await bild('band-trick-stegra');
   if((await p.evaluate(() => window.SPEL.T.boxAnim.vad)) !== 'stegra') fel.push('tricket stegra startade inte');
-  await p.waitForTimeout(1600); await tryck(/^trick$/, 800); await bild('band-trick-buga');
+  await p.waitForFunction(() => window.SPEL.T.boxAnim.typ === 'idle', null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(200); await tryck(/^trick$/, 800); await bild('band-trick-buga');
   if((await p.evaluate(() => window.SPEL.T.boxAnim.vad)) !== 'buga') fel.push('tricket buga startade inte på nivå 4');
   await p.waitForTimeout(1500);
   const bra = await p.evaluate(() => { const s = window.SPEL.S(), h = s.hastar[0], T = window.SPEL.T; h.behov = { mat: 100, ren: 100, glad: 100 }; const r = [];

@@ -461,7 +461,7 @@ function ritaBoxScen(dt){
   const B = boxGeo(), a = T.boxAnim; a.t += dt; if(a.typ !== 'idle' && a.t > a.dur){ T.boxAnim = { typ: 'idle', t: 0 }; }
   g.fillStyle = '#56321e'; g.fillRect(0, 0, C.W, C.H);
   { const tv = G.takvagg(Math.ceil(C.W / 2), Math.ceil((B.top + 2) / 2)); bild(tv, 0, B.top + 2 - tv.height * 2); const by = B.top + Math.round(B.bh / 2) * 2; bild(G.bricka(Math.ceil(C.W / 2), Math.ceil((C.H - by) / 2)), 0, by); }
-  bild(G.boxInne(195, Math.round(B.bh / 2)), B.ix, B.top);
+  bild(G.boxInne(Math.ceil(C.W / 2), Math.round(B.bh / 2)), 0, B.top);
   bild(G.hohack(T.krubba > 0 || h.behov.mat > 70), B.krubba[0], B.krubba[1]);
   bild(G.hink(T.hink > 0 || h.behov.mat > 50), B.hink[0], B.hink[1]);
   bild(G.skottkarra(Math.min(3, T.karra || 0)), B.karra[0], B.karra[1]);
