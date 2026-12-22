@@ -218,6 +218,17 @@ const TYPER = {
         rad(x, y, w, H, s.klass[k.id] ? 'rosett' : 'tavla', L(k.namn), under,
           last ? null : L(['Start', 'Starta']), () => { if(!h){ ljud('nej'); return; } if(F.kanRida(h)){ oppna('trott', { id: h.id, text: F.kanRida(h) }); return; } C.modal = null; F.forsokLopp('tav', h.id, k.id); },
           { id: 'klass_' + k.id, av: last, farg: 'bla', markerad: !last && !s.klass[k.id] }); if(last) ikon('las', x + w - 40, y + 22); })); }
+    } else if(flik === 'dressyr'){
+      // s8: dressyren: samma klasser (nivå, avgift och priser) som hoppningen, men ett program i takt med musiken
+      const info = radbryt(L(['Ride a programme in time with the music: tap when the horseshoe reaches the ring. Piaffe, side pass and halt with salute. Same prizes and rosettes as the jumping classes.', 'Rid ett program i takt med musiken: tryck när hästskon når ringen. Piaff, sidförflyttning och halt med hälsning. Samma priser och rosetter som i hoppklasserna.']), W0() - 8, 13);
+      rader.push(R(info.length * 17 + 16, (x, y) => info.forEach((t, i) => text(t, x + 4, y + 18 + i * 17, { storlek: 13, farg: FARG.gra }))));
+      for(const k of D.KLASSER){ const last = k.niva > s.niva, arena = F.byggKlar('arena') ? 1.25 : 1, pris = Math.round(k.pris[0] * arena), namn = F.dressyrNamn(k.id);
+        const under = last ? L(['Opens at level {0}', 'Öppnar på nivå {0}'], k.niva + 1) : L(['1st prize {0} · {1} steps', '1:a pris {0} · {1} steg'], tal(pris), F.dressyrSteg(k.id)) + (k.avgift ? ' · ' + L(['entry {0}', 'avgift {0}'], tal(k.avgift)) : '');
+        const H = 78 + Math.max(0, radExtra(W0(), 'dressyr', namn, under, last ? null : L(['Start', 'Starta'])) - 17);
+        rader.push(R(H, (x, y, w) => {
+          rad(x, y, w, H, s.dressyr?.[k.id] ? 'rosett' : 'dressyr', namn, under, last ? null : L(['Start', 'Starta']),
+            () => { if(!h){ ljud('nej'); return; } if(F.kanRida(h)){ oppna('trott', { id: h.id, text: F.kanRida(h) }); return; } C.modal = null; F.forsokDressyr(h.id, k.id); },
+            { id: 'dressyr_' + k.id, av: last, farg: 'gul', markerad: !last && !s.dressyr?.[k.id] }); if(last) ikon('las', x + w - 40, y + 22); })); }
     } else if(flik !== 'helg' && F.cupFor(flik)){
       // s2: säsongens cup (Nyårscupen), en egen flik bara under säsongen
       const c = F.cupFor(flik), sas = D.SASONGER.find((q) => q.cup === c), oppen = F.sasongCup() === c, klar = F.cupKlar(c);
@@ -238,7 +249,7 @@ const TYPER = {
     if(kopTillat() && !s.kop.garderob) rader.push(R(70, (x, y, w) => rad(x, y, w, 70, 'kop_garderob', L(D.KOP.garderob.namn), L(['12 colours for the show', '12 färger till tävlingen']), P.prisText('garderob'), () => kopa('garderob', 'tavla'), { id: 'tavGarderob', farg: 'gul' })));
     if(kopTillat() && !s.kop.garderob && !m.garderobVisad){ m.garderobVisad = true; P.h('erbjudande_visat', { kop: 'garderob', fran: 'tavla' }); }
     const sc = F.sasongCup();
-    ark(L(['Shows', 'Tävla']), 'tavla', rader, { flikar: [['klass', L(['Classes', 'Klasser'])], ['helg', L(D.HELGCUP.namn)], ...(sc ? [[sc.id, L(sc.namn)]] : [])], huvud, hog: true });
+    ark(L(['Shows', 'Tävla']), 'tavla', rader, { flikar: [['klass', L(['Classes', 'Klasser'])], ['dressyr', L(['Dressage', 'Dressyr'])], ['helg', L(D.HELGCUP.namn)], ...(sc ? [[sc.id, L(sc.namn)]] : [])], huvud, hog: true });
   },
   // ---------- resultatet efter ett lopp ----------
   resultat(m){
@@ -395,6 +406,21 @@ const TYPER = {
       knapp('namnOk', x, y + 124, w, 46, L(['Save', 'Spara']), () => m.spara(), { farg: 'gul', ikon: 'ok' });
       knapp('namnHoppa', x, y + 178, w, 40, L(['Keep {0}', 'Behåll {0}'], m.forslag), () => klar(''), { farg: 'vit', storlek: 14 }); }, 296, { las: !!m.ny }); },
   // s5: utritten är klar: äpplen och hästskor, vad de gav, och rid igen eller hem
+  // s8: dressyrens resultat: procenten räknas upp, placeringen med rosett, pengarna och lydnaden
+  dressyrKlar(m){ const h = F.hast(m.hast); if(!h){ C.modal = null; return; }
+    ruta(L(['Dressage done!', 'Dressyren klar!']), 'dressyr', (x, y, w) => { const dt = C.t - (m.t0 || C.t), k = Math.min(1, dt / 1.2);
+      bildFot(G.hast({ ras: h.ras, pals: h.pals, anim: m.plac ? 'happy' : 'idle', fi: Math.floor(C.t * 5) % 4, flator: hex(h.ut.flator) }), x + 50, y + 74);
+      text(`${(m.pct * k).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`, x + w - 8, y + 50, { just: 'right', storlek: 30 });
+      text(L(['from the judges', 'av domarna']), x + w - 8, y + 72, { just: 'right', storlek: 13, farg: FARG.gra });
+      if(dt > 1.2){ if(m.rosett){ bild(G.rosett(m.rosett), x + 4, y + 92); if(!m.fest){ m.fest = true; F.fest(C.W / 2, y + 100); } }
+        text(m.plac ? L(['Place {0}!', 'Plats {0}!'], m.plac) : L(['No placing this time', 'Ingen placering den här gången']), x + (m.rosett ? 40 : 4), y + 116, { storlek: 17, max: w - 44, farg: m.plac ? FARG.mork : FARG.gra }); }
+      const r = m.res; text(L(['Perfect {0} · Good {1} · Miss {2}', 'Perfekt {0} · Bra {1} · Miss {2}'], r.perfekt, r.bra, r.miss), x + 4, y + 158, { storlek: 13, farg: FARG.gra, max: w - 8 });
+      ikon('lydnad', x + 4, y + 168); text(L(['Obedience +{0}', 'Lydnad +{0}'], m.lydnad), x + 42, y + 190, { storlek: 14, farg: FARG.gron, max: w - 46 });
+      if(!m.flugit && dt > 1.3){ m.flugit = true; flygTill(m, x + w / 2, y + 100, x + w / 2 - 34, y + 222, m.rosett ? 6 : 3); }
+      raknare(m, x + w / 2 - 50, y + 206);
+      const igen = !F.kanRida(h);
+      knapp('dressyrIgen', x, y + 258, w, 48, igen ? L(['Ride again', 'Rid igen']) : L(['Back to {0}', 'Tillbaka till {0}'], h.namn), () => { if(igen){ C.modal = null; if(!F.forsokDressyr(h.id, m.klass)){ F.tillbakaFranLopp(); } } else { F.tillbakaFranLopp(); F.oppnaBox(h.id); } }, { farg: 'gron', ikon: igen ? 'dressyr' : 'ho' });
+      knapp('dressyrHem', x, y + 314, w, 40, L(['Back to the farm', 'Tillbaka till gården']), () => F.tillbakaFranLopp(), { farg: 'vit', storlek: 14 }); }, 430, { las: true }); },
   utrittKlar(m){ const h = F.hast(m.hast); if(!h){ C.modal = null; return; }
     ruta(L(['Trail ride done!', 'Utritten klar!']), 'utritt', (x, y, w) => { const dt = C.t - (m.t0 || C.t);
       bildFot(G.hast({ ras: h.ras, pals: h.pals, anim: 'happy', fi: Math.floor(C.t * 5) % 4, flator: hex(h.ut.flator) }), x + w / 2, y + 74);

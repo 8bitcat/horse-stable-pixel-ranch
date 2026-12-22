@@ -2,12 +2,12 @@
 // hinderbanan (träning och tävling), skylten överst, bottenlisten, guiden, sparningen och kopplingarna till telefonen.
 // Menyerna och rutorna ritas i menyer.js.
 //   ?lang=de  ?notch=1 (simulerar iPhone-notch)  ?testkop=1  ?testnotis=1  ?ny=1 (börja om)
-import { L } from './i18n.js';
+import { L, LANG } from './i18n.js';
 import * as G from './grafik.js';
 import * as D from './data.js';
 import { C, FARG, kn, upptagen, traff, text, bredd, radbryt, stycke, ikon, bild, bildFot, panel, rundKnapp, knapp, matare, toast, ritaToast, tal, tid } from './ui.js';
 import * as M from './menyer.js';
-import { ljudStart, ljud, musik } from './ljud.js';
+import { ljudStart, ljud, musik, musikKlocka, ljudKor, pausaLjud } from './ljud.js';
 import * as P from './plattform.js';
 
 const KEY = 'pixelranch.spel';
@@ -537,9 +537,12 @@ function ritaBoxScen(dt){
     let et = L(D.SKOTSEL[id].namn); if(id === 'morot') et += ` ${morotKvar(h)}`;
     rundKnapp('verk_' + id, x, ty, d, vald ? 'gul' : 'vit', D.SKOTSEL[id].ikon, et, () => verktyg(h, id, x + d / 2, ty + d / 2), { etikettFarg: FARG.ljus }); });
   // träna och tävla
-  const ay = ty + d + 24, aw = Math.floor((C.W - 36) / 2);
-  knapp('trana', 12, ay, aw, 48, L(['Train', 'Träna']), () => { ljud('klick'); forsokLopp('tran', h.id); }, { farg: 'gron', ikon: 'trana' });
-  knapp('tavla', 24 + aw, ay, aw, 48, L(['Show', 'Tävla']), () => { ljud('oppna'); M.oppna('tavla', { hast: h.id }); }, { farg: 'bla', ikon: 'tavla', av: !S.guide.klar });
+  // s8: Dressyr mellan Träna och Tävla (öppnar Tävla på fliken Dressyr)
+  const ay = ty + d + 24, aw = Math.floor((C.W - 48) / 3 / 2) * 2, ik3 = (t, ik) => bredd(t, 15) <= aw - 52 ? ik : null;
+  const tTr = L(['Train', 'Träna']), tDr = L(['Dressage', 'Dressyr']), tTv = L(['Show', 'Tävla']);
+  knapp('trana', 12, ay, aw, 48, tTr, () => { ljud('klick'); forsokLopp('tran', h.id); }, { farg: 'gron', ikon: ik3(tTr, 'trana') });
+  knapp('dressyr', 24 + aw, ay, aw, 48, tDr, () => { ljud('oppna'); M.oppna('tavla', { hast: h.id, flik: 'dressyr' }); }, { farg: 'gul', ikon: ik3(tDr, 'dressyr'), av: !S.guide.klar });
+  knapp('tavla', 36 + aw * 2, ay, aw, 48, tTv, () => { ljud('oppna'); M.oppna('tavla', { hast: h.id }); }, { farg: 'bla', ikon: ik3(tTv, 'tavla'), av: !S.guide.klar });
 }
 // s9: medan hästen dricker, gör ett trick eller sköts med hovar, fläta eller bad väntar de andra verktygen
 const animUpptagen = () => ['drick', 'trick', 'hov', 'flata', 'bad'].includes(T.boxAnim?.typ);
@@ -796,11 +799,145 @@ function utrittKlar(Lp, h){ const U = D.UTRITT, a = Lp.plock.apple, s = Lp.plock
   P.h('utritt_klar', { apple: a, sko: s }); spara(); M.oppna('utrittKlar', T.senastRes); }
 export function forsokUtritt(id){ return forsokLopp('utritt', id); }
 export function avbrytLopp(){ if(T.lopp) P.h('lopp_avbrutet', { typ: T.lopp.typ, klass: T.lopp.klass || '', hinder: T.lopp.hinder.filter((o) => o.res).length });   // p1
+  if(T.dressyr){ P.h('dressyr_avbruten', { klass: T.dressyr.klass }); T.dressyr = null; pausaLjud(false); }
   T.lopp = null; C.scen = T.box ? 'box' : 'gard'; C.modal = null; musik('stall'); }
-export function tillbakaFranLopp(){ T.lopp = null; C.modal = null; musik('stall'); if(T.box && hast(T.box)) C.scen = 'box'; else C.scen = 'gard';
+export function tillbakaFranLopp(){ T.lopp = null; if(T.dressyr){ T.dressyr = null; pausaLjud(false); } C.modal = null; musik('stall'); if(T.box && hast(T.box)) C.scen = 'box'; else C.scen = 'gard';
   if(!S.guide.klar && S.guide.steg === GS.HOPP) guideSteg(GS.GAVA);
   // K23: startpaketet en gång efter första vunna rosetten, från pass 3, aldrig efter en förlust
   if(T.senastRes?.rosett) kollaErbjudande(); }
+// =====================================================================================================================
+// s8: DRESSYR I TAKT. Man trycker när hästskon når ringen, på slagen i tävlingsmusiken. Tiden tas från ljudets klocka
+// (AudioContext.currentTime minus fördröjningen), inte från bildrutorna; går inget ljud används bildrutornas tid med samma slag.
+// =====================================================================================================================
+const DRKL = (id) => D.KLASSER.find((q) => q.id === id);
+export const dressyrNamn = (id) => L(['Dressage {0}', 'Dressyr {0}'], id === 'gp' ? 'GP' : String(id).toUpperCase());
+const DRNAMN = { in: ['Entry at trot', 'Inridning i trav'], halt: ['Halt and salute', 'Halt och hälsning'], piaff: ['Piaffe', 'Piaff'], sid: ['Side pass', 'Sidförflyttning'] };
+export const dressyrRorelse = (mv) => L(DRNAMN[mv] || DRNAMN.in);
+// programmet: rörelserna i ordning och hur många tryck var och en har. Högre klasser får fler rörelser och tätare takt
+export function dressyrProgram(id){ const ci = Math.max(0, D.KLASSER.findIndex((q) => q.id === id)), r = [['in', 4], ['halt', 2], ['piaff', 4], ['sid', 4]];
+  const extra = [['piaff', 4], ['sid', 4], ['piaff', 4], ['sid', 4], ['piaff', 4]]; for(let i = 0; i < ci; i++) r.push(extra[i]); r.push(['halt', 2]); return r; }
+export const dressyrSteg = (id) => dressyrProgram(id).reduce((a, m) => a + m[1], 0);
+export function forsokDressyr(hastId, klassId){ const h = hast(hastId), fel = kanRida(h), k = DRKL(klassId);
+  if(fel){ ljud('nej'); M.oppna('trott', { id: hastId, text: fel }); return false; }
+  if(!k || k.niva > S.niva) return false;
+  if(k.avgift && !betala(k.avgift, 'avgift', L(['The entry fee for {0}', 'Avgiften till {0}'], dressyrNamn(k.id)))) return false;
+  ljudStart(); T.lopp = null;
+  T.dressyr = { hast: h.id, klass: k.id, start: 2.2, kalla: null, ram: 0, t: 0, cues: null, res: { perfekt: 0, bra: 0, miss: 0 }, txt: [], slut: 0, lys: 0, stor: null };
+  C.scen = 'dressyr'; C.modal = null; musik(D.DRESSYR.musik); P.h('dressyr_start', { klass: k.id }); return true; }
+const drSlag = (Dr, i) => { const s = D.DRESSYR.slag, n = s.length; return s[((i % n) + n) % n] + Math.floor(i / n) * (Dr.langd || D.DRESSYR.langd); };
+const drSlagLangd = () => { const s = D.DRESSYR.slag; return (s[s.length - 1] - s[0]) / (s.length - 1); };
+// klockan: musikens läge när ljudet går, annars bildrutornas tid (räknas bara när ingen ruta är öppen)
+function drTid(Dr){ if(Dr.kalla === 'ljud'){ const m = musikKlocka(); if(m && m.namn === D.DRESSYR.musik){ Dr.langd = m.langd; return m.pos; }
+    if(C.modal || Dr.pausad != null) return Dr.t;   // pausat: klockan står still tills ljudet går igen
+    Dr.kalla = 'ram'; Dr.ram = Dr.t; } return Dr.ram; }
+function drBorja(Dr){ const m = T.dressyrRam ? null : musikKlocka();   // T.dressyrRam: testerna kan välja bildrutornas klocka
+  if(m && m.namn === D.DRESSYR.musik){ Dr.kalla = 'ljud'; Dr.langd = m.langd; Dr.t = m.pos; } else { Dr.kalla = 'ram'; Dr.ram = 0; Dr.t = 0; }
+  const ci = Math.max(0, D.KLASSER.findIndex((q) => q.id === Dr.klass)), s = D.DRESSYR.slag, n = s.length;
+  let i = Math.floor((Dr.t - s[0]) / (Dr.langd || D.DRESSYR.langd)) * n; while(drSlag(Dr, i) < Dr.t + D.DRESSYR.framfor) i++;
+  Dr.i0 = i; Dr.t0 = Dr.t; Dr.cues = []; let k = 0;
+  const cx = Math.round(C.W * 0.44 / 2) * 2, x0 = 70; let px = cx, py = 0, sid = 0;
+  for(const [mv, antal] of dressyrProgram(Dr.klass)){ const dir = sid++ % 2 ? -1 : 1;
+    for(let j = 0; j < antal; j++){ if(mv === 'in') px = Math.round((x0 + (cx - x0) * (j + 1) / antal) / 2) * 2; if(mv === 'sid'){ px += dir * 14; py += dir * 4; }
+      Dr.cues.push({ t: drSlag(Dr, i), i, mv, j, res: null, x: px, y: py, forst: j === 0 }); i += ci <= 1 ? 2 : ci <= 3 ? (k % 2 ? 1 : 2) : 1; k++; } }
+  Dr.x0 = x0; Dr.i1 = i; }
+function drText(Dr, s, f){ Dr.txt.push({ s, f, a: 0 }); }
+function dressyrTick(dt){ const Dr = T.dressyr;
+  if(C.modal){ if(!Dr.slut && Dr.kalla === 'ljud' && ljudKor()){ pausaLjud(true); Dr.pausad = 0; } return; }
+  if(Dr.pausad != null){ pausaLjud(false); Dr.pausad += dt; if(!ljudKor() && Dr.pausad < 1) return; Dr.pausad = null; }   // vänta tills ljudet går igen
+  for(const x of Dr.txt) x.a += dt; Dr.txt = Dr.txt.filter((x) => x.a < 1.1); Dr.lys = Math.max(0, Dr.lys - dt);
+  if(Dr.start > 0){ Dr.start -= dt; if(Dr.start <= 0) drBorja(Dr); return; }
+  if(Dr.kalla === 'ram') Dr.ram += dt;
+  const t = drTid(Dr); Dr.t = t; if(Dr.slut) return;
+  for(const c of Dr.cues) if(!c.res && t - c.t > D.DRESSYR.bra){ c.res = 'miss'; c.rt = t; Dr.res.miss++; drText(Dr, L(['Miss', 'Miss']), '#ff9a84'); }
+  if(t > Dr.cues[Dr.cues.length - 1].t + 1.6){ Dr.slut = 1; dressyrKlar(Dr); } }
+export function dressyrTryck(){ const Dr = T.dressyr; if(!Dr || !Dr.cues || Dr.slut || C.modal) return; ljudStart();
+  const t = drTid(Dr), DD = D.DRESSYR; let b = null; for(const c of Dr.cues){ if(c.res) continue; const d = Math.abs(c.t - t); if(d <= 0.32 && (!b || d < Math.abs(b.t - t))) b = c; }
+  if(!b) return; const d = Math.abs(b.t - t); b.rt = t;
+  if(d <= DD.perfekt){ b.res = 'perfekt'; Dr.res.perfekt++; drText(Dr, L(['Perfect!', 'Perfekt!']), FARG.guld); ljud('hovar'); Dr.lys = 0.25; }
+  else if(d <= DD.bra){ b.res = 'bra'; Dr.res.bra++; drText(Dr, L(['Good!', 'Bra!']), FARG.ljus); ljud('hovar'); Dr.lys = 0.15; }
+  else { b.res = 'miss'; Dr.res.miss++; drText(Dr, b.t > t ? L(['Too early', 'För tidigt']) : L(['Too late', 'För sent']), '#ff9a84'); ljud('klick'); } }
+export const dressyrProcent = (r) => { const n = r.perfekt + r.bra + r.miss; return n ? Math.round((r.perfekt * D.DRESSYR.poang.perfekt + r.bra * D.DRESSYR.poang.bra) / (n * D.DRESSYR.poang.perfekt) * 1000) / 10 : 0; };
+// belöningen: samma pengar och rosetter som hoppklassen med samma bokstav, och lydnaden ökar som efter en träning
+function dressyrKlar(Dr){ const h = hast(Dr.hast), k = DRKL(Dr.klass), pct = dressyrProcent(Dr.res), G0 = D.DRESSYR.grans;
+  const plac = pct >= G0[0] ? 1 : pct >= G0[1] ? 2 : pct >= G0[2] ? 3 : 0, arena = byggKlar('arena') ? 1.25 : 1;
+  const ork = D.TRANING.ork * (byggKlar('bassang') ? 0.5 : 1);
+  h.behov.mat = Math.max(0, h.behov.mat - ork); h.behov.glad = Math.max(0, h.behov.glad - ork * 0.6); h.behov.ren = Math.max(0, h.behov.ren - 8); smutsFolj(h); geHjartan(h, 2);
+  const s = h.stats[2], plus = Math.max(1, Math.round((pct >= 70 ? 3 : 1) * (1 - s / 115))); h.stats[2] = Math.min(100, s + plus);
+  const res = { loppTyp: 'dressyr', hast: h.id, klass: k.id, pct, plac, res: { ...Dr.res }, lydnad: plus };
+  S.tot.dressyr = (S.tot.dressyr | 0) + 1; S.dag.st.tavla++;
+  if(plac){ const typ = D.ROSETTER[plac]; S.rosetter.tot++; S.rosetter[typ] = (S.rosetter[typ] || 0) + 1; h.rosetter++; res.rosett = typ; (S.dressyr ||= {})[k.id] = true;
+    res.mynt = Math.round(k.pris[plac - 1] * arena);
+    for(const [id, f] of Object.entries(D.FARGER)) if(f.las === 'rosett' && S.rosetter.tot >= f.n && !S.farger[id]){ S.farger[id] = true; res.nyFarg = id; }
+    if(plac === 1) ljud('fanfar'); else ljud('applad'); }
+  else { res.mynt = Math.round(k.pris[2] * 0.15); ljud('applad'); }
+  mynt(res.mynt); T.senastRes = res; P.h('dressyr_klar', { klass: k.id, pct: Math.round(pct), plac }); spara(); P.tillServern();
+  M.oppna('dressyrKlar', res); }
+// var hästen står och vad den gör vid tiden t
+function drLage(Dr, t){
+  const cs = Dr.cues, bl = drSlagLangd(); if(!cs) return { x: Dr.x0 || 70, y: 0, anim: 'halt', fi: 0, mv: 'in' };
+  let k = -1; while(k + 1 < cs.length && cs[k + 1].t <= t) k++;
+  const sist = cs[k], nasta = cs[k + 1], fran = sist || { x: Dr.x0, y: 0, t: Dr.t0 };
+  let x = fran.x, y = fran.y; const rorlig = nasta && (nasta.mv === 'in' || nasta.mv === 'sid');
+  if(rorlig){ const u = Math.max(0, Math.min(1, (t - fran.t) / Math.max(0.01, nasta.t - fran.t))); x = fran.x + (nasta.x - fran.x) * u; y = fran.y + (nasta.y - fran.y) * u; }
+  const mv = nasta ? nasta.mv : 'halt', slag = Math.floor((t - Dr.t0) / bl);
+  let anim = 'halt', fi = 0;
+  if(mv === 'in'){ anim = 'trot'; fi = Math.floor((t - Dr.t0) / bl * 4) & 3; }
+  else if(mv === 'piaff'){ anim = 'piaff'; fi = slag & 1; }
+  else if(mv === 'sid'){ anim = 'sid'; fi = slag & 1; }
+  else if(sist?.mv === 'halt' && sist.j === 1 && (t - sist.t < 1.4 || !nasta)) fi = 1;
+  if(!nasta && sist?.mv === 'halt') fi = 1;
+  if(sist?.res === 'miss' && t - sist.t < 0.45 && nasta){ anim = 'idle'; fi = 1; }
+  return { x: Math.round(x / 2) * 2, y: Math.round(y / 2) * 2, anim, fi, mv: nasta ? nasta.mv : sist?.mv || 'halt', nasta, sist };
+}
+function ritaDressyr(dt){
+  const Dr = T.dressyr; if(!Dr){ C.scen = 'gard'; return; }
+  const h = hast(Dr.hast); if(!h){ T.dressyr = null; C.scen = 'gard'; return; }
+  dressyrTick(dt); if(!T.dressyr) return;
+  const my = markY(), t = Dr.t; g.imageSmoothingEnabled = false;
+  // himlen, läktarna och publiken (stilla), sanden, staketet, bokstäverna och domarbåset
+  const him = G.himmel('tav'), hh = him.height * 2, ytop = my - 40 - hh;
+  if(ytop > 0) g.drawImage(him, 0, 0, 1, 1, 0, 0, C.W, ytop + 2);
+  g.drawImage(him, 0, 0, 1, him.height, 0, ytop, C.W, hh);
+  for(const [i, y] of [[0, my - 40 - 128 - 70], [1, my - 40 - 112 + 10], [2, my - 40 - 80 + 40]]){ const c = G.bakgrund(i, 'tav'), w = c.width * 2; for(let x = 0; x < C.W; x += w) bild(c, x, y); }
+  const pc = G.publik(Math.floor(C.t * 4) % 2); for(let x = -64; x < C.W; x += 128) bild(pc, x, my - 70);
+  for(let y = my - 24; y < C.H; y += 32) for(let x = 0; x < C.W; x += 32) bild(G.arenaYta(x >> 5, (y - my) >> 5), x, y);
+  const st = G.dressyrStaket(); for(let x = 0; x < C.W; x += 64) bild(st, x, my - 40);
+  bild(G.domarbas(Math.floor(C.t * 2) % 2), C.W - 66, my - 90);
+  for(const [b, f] of [['K', 0.1], ['E', 0.44], ['H', 0.76]]){ const sx = Math.round(C.W * f / 2) * 2; bild(G.bokstavSkylt(), sx - 14, my - 56); text(b, sx, my - 37, { just: 'center', storlek: 14, farg: FARG.mork }); }
+  // hästen
+  const L0 = drLage(Dr, t), hx = L0.x, hy = my + 4 + L0.y;
+  const sk = G.skuggaHast(62); bild(sk, hx - sk.width, hy - 2);
+  const rc = G.ryttareHastStor({ ras: h.ras, pals: h.pals, anim: L0.anim, fi: L0.fi, schabrak: h.ut.schabrak ? D.FARGER[h.ut.schabrak].hex : null, flator: flatHex(h), lindor: h.ut.lindor ? D.FARGER[h.ut.lindor].hex : null, hjalm: D.FARGER[S.hjalm].hex, ryttare: true, sadel: true });
+  const R0 = G.STOR_RYTTARE; bild(rc, hx - R0.ox * 2, hy - R0.oy * 2);
+  for(const x of Dr.txt){ g.globalAlpha = Math.max(0, 1 - x.a / 1.1); text(x.s, hx + 20, my - 176 - Math.round(x.a * 20) * 2, { just: 'center', storlek: 22, farg: x.f, skugga: FARG.mork }); g.globalAlpha = 1; }
+  // nästa rörelse stort när den börjar
+  const ny = Dr.cues?.find((c) => c.forst && c.t - t < 1.4 && c.t - t > -0.6);
+  if(ny){ const a = Math.min(1, (1.4 - (ny.t - t)) / 0.3, (ny.t - t + 0.6) / 0.3); g.globalAlpha = Math.max(0, a); text(dressyrRorelse(ny.mv), C.W / 2, C.st + 124, { just: 'center', storlek: 26, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 24 }); g.globalAlpha = 1; }
+  if(Dr.start > 0) text(Dr.start > 0.6 ? L(['Ready…', 'Redo…']) : L(['Ride in!', 'Rid in!']), C.W / 2, C.H * 0.32, { just: 'center', storlek: 30, farg: FARG.ljus, skugga: FARG.mork });
+  // taktlisten: hästskorna glider mot ringen och ska träffas när de når den; prickarna är musikens slag
+  const ly = Math.round((my + 96) / 2) * 2, tx = 64, fart = 150;
+  panel(8, ly - 30, C.W - 16, 60, 'mork'); upptagen('takt', 8, ly - 30, C.W - 16, 60);
+  if(Dr.cues){ for(let i = Dr.i0 - 6; i < Dr.i1 + 4; i++){ const sx = Math.round((tx + (drSlag(Dr, i) - t) * fart) / 2) * 2; if(sx > 14 && sx < C.W - 14){ g.fillStyle = '#f0e4cc'; g.fillRect(sx - 2, ly + 20, 4, 4); } }
+    for(const c of Dr.cues){ const sx = Math.round((tx + (c.t - t) * fart) / 2) * 2; if(sx > C.W - 20 || sx < -20) continue; const ik = G.ikon('hastsko');
+      if(c.res === 'perfekt' || c.res === 'bra'){ const k = (t - c.rt) / 0.4; if(k >= 1) continue; g.globalAlpha = 1 - k; bild(ik, tx - 16, ly - 16 - Math.round(k * 10) * 2); g.globalAlpha = 1; continue; }
+      if(c.res === 'miss'){ g.globalAlpha = 0.35; bild(ik, sx - 16, ly - 16); g.globalAlpha = 1; continue; }
+      bild(ik, sx - 16, ly - 16); } }
+  bild(G.taktRing(Dr.lys > 0), tx - 24, ly - 24);
+  if(Dr.lys > 0.1){ for(let i = 0; i < 3; i++) bild(G.glans(Math.floor(C.t * 10 + i) % 4), tx - 20 + i * 14, ly - 34 + (i & 1) * 8); }
+  // första gångerna: förklaringen på en mörk platta under listen
+  if((S.tot.dressyr | 0) < 3 && !Dr.slut){ const tt = L(['Tap when the horseshoe reaches the ring, in time with the music', 'Tryck när hästskon når ringen, i takt med musiken']), pw = Math.round(Math.min(C.W - 16, bredd(tt, 14) + 28) / 2) * 2, py = ly + 40;
+    panel(Math.round((C.W - pw) / 4) * 2, py, pw, 34, 'mork'); text(tt, C.W / 2, py + 23, { just: 'center', storlek: 14, farg: FARG.ljus, skugga: FARG.mork, max: pw - 20 }); }
+  // överst: paus, klassen, rörelsen, poängen
+  rundKnapp('paus', 10, C.st + 6, 44, 'vit', 'meny', L(['Pause', 'Paus']), () => { ljud('oppna'); M.oppna('paus'); });
+  panel(66, C.st + 8, C.W - 76, 48, 'tra');
+  text(dressyrNamn(Dr.klass), 80, C.st + 28, { storlek: 14, farg: FARG.ljus, max: C.W - 200 });
+  text(dressyrRorelse(L0.mv), 80, C.st + 46, { storlek: 13, farg: '#f0e4cc', max: C.W - 200 });
+  const gjort = Dr.res.perfekt + Dr.res.bra + Dr.res.miss, n = Dr.cues ? Dr.cues.length : dressyrSteg(Dr.klass);
+  text(`${dressyrProcent(Dr.res).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`, C.W - 20, C.st + 28, { just: 'right', storlek: 14, farg: FARG.ljus });
+  text(`${gjort}/${n}`, C.W - 20, C.st + 46, { just: 'right', storlek: 13, farg: '#f0e4cc' });
+  matare(80, C.st + 62, C.W - 100, 8, gjort / n, 'gul');
+  kn('dressyrTryck', 0, C.st + 80, C.W, C.H - C.st - 80, () => dressyrTryck());
+}
 function ritaBana(dt){
   const Lp = T.lopp; if(!Lp){ C.scen = 'gard'; return; }
   loppTick(dt);
@@ -1022,7 +1159,7 @@ function ritaGuide(){
   const tw = C.W - 32, st = 15, rad = radbryt(m.text, tw - 92, st), bh = Math.max(m.liten ? 96 : 112, rad.length * 20 + 70);
   const golv = C.H - C.sb - 104;
   let by = !mal ? C.H * 0.4 : (mal.y + mal.h / 2 > C.H / 2) ? Math.max(C.st + 8, mal.y - bh - 40) : Math.min(golv - bh, mal.y + mal.h + 44);
-  if(C.scen === 'bana') by = C.st + 90;
+  if(C.scen === 'bana' || C.scen === 'dressyr') by = C.st + 90;
   const bx = 16; by = Math.round(by / 2) * 2;
   panel(bx, by, Math.round(tw / 2) * 2, Math.round(bh / 2) * 2, 'papper'); upptagen('guide', bx, by, tw, bh);
   bild(G.ryttarePortratt(D.FARGER[S.hjalm].hex), bx + 10, by + 12);
@@ -1033,7 +1170,7 @@ function ritaGuide(){
 function guideTillater(k){
   const m = guideMal(); if(!m) return true;
   if(k && k.id === 'ghoppa') return true;
-  if(C.scen === 'bana') return true;
+  if(C.scen === 'bana' || C.scen === 'dressyr') return true;
   return !!(k && m.id && m.id.test(k.id));
 }
 
@@ -1043,7 +1180,8 @@ cv.addEventListener('pointerdown', (e) => {
   ljudStart(); const x = e.clientX, y = e.clientY, k = traff(x, y);
   ned = { x, y, x0: x, y0: y, k, drag: false, camY: cam.y };
   if(C.modal && M.skrollStart?.(x, y)) ned.skroll = true;
-  if(C.scen === 'bana' && !C.modal && k?.id === 'hoppa'){ hoppa(); ned.klar = true; }   // hoppet direkt vid nertrycket (känns snabbare)
+  if(C.scen === 'bana' && !C.modal && k?.id === 'hoppa'){ hoppa(); ned.klar = true; }
+  if(C.scen === 'dressyr' && !C.modal && k?.id === 'dressyrTryck'){ dressyrTryck(); ned.klar = true; }   // s8: trycket räknas när fingret når skärmen   // hoppet direkt vid nertrycket (känns snabbare)
   if(C.scen === 'box' && T.verktyg === 'borste' && !C.modal){ T.borstPos = { x, y }; const h = hast(T.box); if(h) borsta(h, x, y); }
   C.tryck = k && !ned.skroll ? k : null;
 });
@@ -1068,7 +1206,7 @@ const slapp = (e) => {
 cv.addEventListener('pointerup', slapp);
 cv.addEventListener('pointercancel', () => { ned = null; C.tryck = null; T.borstPos = null; });
 cv.addEventListener('wheel', (e) => { if(C.modal) M.skroll?.(-e.deltaY, true); else if(C.scen === 'gard'){ cam.y += e.deltaY; klampa(); } }, { passive: true });
-window.addEventListener('keydown', (e) => { if(e.code === 'Space' && C.scen === 'bana') hoppa(); });
+window.addEventListener('keydown', (e) => { if(e.code === 'Space' && C.scen === 'bana') hoppa(); if(e.code === 'Space' && C.scen === 'dressyr') dressyrTryck(); });
 
 // ---------- erbjudandet (K23) ----------
 function kollaErbjudande(){
@@ -1130,6 +1268,7 @@ function loop(nu){
   if(C.scen === 'gard'){ ritaGard(dt); ritaHud(); ritaBricka(); }
   else if(C.scen === 'box') ritaBoxScen(dt);
   else if(C.scen === 'bana') ritaBana(dt);
+  else if(C.scen === 'dressyr') ritaDressyr(dt);
   ritaOvergang();
   // glitter och konfetti ovanpå allt
   for(const f of T.fx){ if(f.typ === 'konf'){ f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 600 * dt; bild(G.konfetti(f.i), f.x, f.y); }
@@ -1151,7 +1290,8 @@ S.sessioner++; dagen();
 P.startaStats(befintlig);
 M.init({ spara, flyg, fest, mynt, betala, byggStart, boxStart, nyHast, ledigBox, folPals, oppnaBox, forsokLopp, tillbakaFranLopp, avbrytLopp, valjTrana,
   malVarde, malText, malKlara, nivaKlar, nastaNiva, gardNamn, uppdragVarde, guideStart, guideHoppa, startpaketAktivt, kanRida, byggKlar, boxTak, stjarnor,
-  snittBehov, vuxna, hast, larare, forsokUtritt, lektionTimmar, arHelg, helgKlar, dagStr, bandNiva, idag, sasong, sasongCup, cupFor, cupKlar, rosettTyper, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart });
+  snittBehov, vuxna, hast, larare, forsokUtritt, lektionTimmar, arHelg, helgKlar, dagStr, bandNiva, idag, sasong, sasongCup, cupFor, cupKlar, rosettTyper, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart,
+  forsokDressyr, dressyrNamn, dressyrSteg });
 P.startaButik(() => {});
 P.startaNotiser({ lage: () => { const f = S.hastar.filter((h) => h.fol).sort((a, b) => a.vuxen - b.vuxen)[0];
   return { hast: S.hastar[0]?.namn, fol: f ? { namn: f.namn, t: f.vuxen } : null, kassaFull: lektionNiva() ? S.lektion.t + D.LEKTION.maxTim * 3600e3 : null }; },
@@ -1168,5 +1308,5 @@ window.SPEL = { S: () => S, T, C, kn: () => C.KN.map(({ id, x, y, w, h }) => ({ 
   guideMal: () => { const m = guideMal(); if(!m) return null; const k = m.id ? C.KN.filter((k) => m.id.test(k.id)).pop() : null; return { text: m.text, drag: !!m.drag, mal: k ? { id: k.id, x: k.x, y: k.y, w: k.w, h: k.h } : null }; },
   cam, nastaNiva, guideStart, oppna: (...a) => M.oppna(...a), oppnaBox, startLopp: (typ, id, k) => startLopp(typ, hast(id || S.hastar[0].id), k), hoppa, spara, mynt: (n) => mynt(n),
   lappar: () => ({ toast: C.toastRekt, upptagna: C.upptagna.slice(), modal: C.modal?.typ || null }),
-  stor: () => ({ pos: T.hastPos, smuts: G.STOR?.smuts }), flatHex, natt: (v) => { T.natt = v; }, datum: (d) => { T.datum = d || null; return sasong()?.id || null; },
+  stor: () => ({ pos: T.hastPos, smuts: G.STOR?.smuts }), flatHex, forsokDressyr, dressyrTryck, dressyrTid: () => T.dressyr?.cues ? drTid(T.dressyr) : null, natt: (v) => { T.natt = v; }, datum: (d) => { T.datum = d || null; return sasong()?.id || null; },
   nyttFol: (pals = 'palomino', ms = 300) => nyHast({ ras: 'ponny', pals, fol: true, vuxen: Date.now() + ms, foraldrar: [] }).id };

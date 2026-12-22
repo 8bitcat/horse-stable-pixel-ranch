@@ -245,6 +245,35 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   if((await p.evaluate(() => window.SPEL.T.boxAnim.typ)) === 'hov') fel.push('hovarna gick att rensa två gånger samma dag');
   await p.evaluate(() => { window.SPEL.T.box = null; window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; });
 
+  // ---- s8: dressyr i takt: från boxen till fliken Dressyr, ett program med tryck på slagen, pausen stannar klockan ----
+  await p.evaluate(() => { const s = window.SPEL.S(), h = s.hastar[0]; h.behov = { mat: 100, ren: 100, glad: 100 }; window.SPEL.T.tipsNu = null; window.SPEL.oppnaBox(h.id); window.SPEL.T.boxAnim = { typ: 'idle', t: 0 }; });
+  await p.waitForTimeout(500); await tryck(/^dressyr$/, 600); await bild('dressyr-flik');
+  if(!(await kn()).some((k) => /^dressyr_c(_k)?$/.test(k.id))) fel.push('fliken Dressyr saknar klasserna');
+  const fore8 = await p.evaluate(() => ({ mynt: window.SPEL.S().mynt, ros: window.SPEL.S().rosetter.tot, lyd: window.SPEL.S().hastar[0].stats[2] }));
+  await tryck(/^dressyr_c(_k)?$/, 300);
+  if((await S()).scen !== 'dressyr') fel.push('dressyren startade inte: ' + JSON.stringify(await S()));
+  // spelaren trycker på varje slag utom vart fjärde (tryck görs i sidan, på musikens eller bildrutornas klocka)
+  await p.evaluate(() => { let n = 0, sist = null; const tick = () => { const Dr = window.SPEL.T.dressyr; if(!Dr || Dr.slut) return; const t = window.SPEL.dressyrTid();
+    if(t != null){ const c = Dr.cues.find((q) => !q.res); if(c && c !== sist && Math.abs(c.t - t) < 0.035){ sist = c; if(++n % 4) window.SPEL.dressyrTryck(); } } requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  await p.waitForTimeout(9000); await bild('dressyr-ritt');
+  const fp = await p.evaluate(() => window.SPEL.dressyrTid()); await p.evaluate(() => window.SPEL.oppna('paus')); await p.waitForTimeout(1500);
+  const fp2 = await p.evaluate(() => window.SPEL.dressyrTid()); await bild('dressyr-paus');
+  if(fp2 - fp > 0.25) fel.push('pausen stannade inte dressyrens klocka: ' + (fp2 - fp).toFixed(2) + ' s');
+  await stang();   // spelaren från början fortsätter trycka (den står still medan pausrutan är öppen)
+  const kalla = await p.evaluate(() => window.SPEL.T.dressyr?.kalla); console.log('dressyrens klocka:', kalla);
+  for(let i = 0; i < 80 && (await S()).modal !== 'dressyrKlar'; i++) await p.waitForTimeout(250);
+  await p.waitForTimeout(2600); await bild('dressyr-klar');
+  if((await S()).modal !== 'dressyrKlar') fel.push('dressyrens resultat visades inte');
+  const r8 = await p.evaluate(() => window.SPEL.T.senastRes), efter8 = await p.evaluate(() => ({ mynt: window.SPEL.S().mynt, ros: window.SPEL.S().rosetter.tot, lyd: window.SPEL.S().hastar[0].stats[2] }));
+  const n8 = r8?.res ? r8.res.perfekt + r8.res.bra + r8.res.miss : 0;
+  if(r8?.loppTyp !== 'dressyr' || n8 !== 16) fel.push('dressyren räknade fel antal steg: ' + JSON.stringify(r8));
+  else { if(r8.res.miss < 3 || r8.res.perfekt + r8.res.bra < 10) fel.push('takten bedömdes konstigt: ' + JSON.stringify(r8.res));
+    if(r8.plac && efter8.ros !== fore8.ros + 1) fel.push('rosetten för dressyren kom inte');
+    if(Math.round(efter8.mynt - fore8.mynt) < r8.mynt) fel.push('pengarna för dressyren kom inte in');
+    if(!(efter8.lyd > fore8.lyd)) fel.push('lydnaden ökade inte'); }
+  console.log('dressyr:', JSON.stringify(r8?.res), r8?.pct + ' %', 'plats', r8?.plac);
+  await p.evaluate(() => { window.SPEL.C.modal = null; window.SPEL.T.dressyr = null; window.SPEL.T.box = null; window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; });
+
   // ---- nivåerna: hoppa upp nivå för nivå ----
   for(let i = 0; i < 9; i++){
     await p.evaluate(() => { const s = window.SPEL.S(); s.mynt += 2e6; window.SPEL.nastaNiva(true); window.SPEL.C.modal = null; });

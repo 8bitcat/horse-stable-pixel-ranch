@@ -158,6 +158,13 @@ function pose(anim, fi, R){ const p = { legs: VILA.map(v => v.slice()), sw: 0 };
     case 'buga': { const f = fi & 3; p.tilt = [3, 7, 11, 13][f]; p.ora = 'fram'; p.svans = 'upp'; p.sw = f & 1 ? 1 : -1;
       p.legs = [[-4, 2], [[10, 14], [30, 50], [52, 76], [62, 86]][f], [-8, 4], [[4, 6], [2, -40], [4, -78], [6, -92]][f]];
       p.na = R.na + [8, 16, 24, 28][f]; p.ha = (R.ha || 54) + [4, 8, 12, 14][f]; break; }
+    // s8: dressyrens rörelser med ryttare. Samlad: halsen högre och nosen nästan lodrät. piaff = trav på stället (diagonala
+    // benpar växelvis högt), sid = sidförflyttning (benen korsar), halt = stå still på fyra ben, fi 1 = ryttaren hälsar
+    case 'piaff': { const f = fi & 1; p.legs = f ? [[22, -46], [4, 6], [4, 10], [30, -70]] : [[4, 10], [30, -70], [22, -46], [4, 6]];
+      p.tilt = -4; p.na = R.na - 2; p.ha = (R.ha || 54) + 18; p.svans = 'upp'; p.sw = f ? 1 : -1; p.ora = 'fram'; p.lean = 0.6; p.rb = f; break; }
+    case 'sid': { const f = fi & 1; p.legs = f ? [[12, 4], [-10, 0], [-8, 0], [16, 6]] : [[-10, 0], [16, 6], [12, 4], [-8, 0]];
+      p.tilt = -2; p.na = R.na; p.ha = (R.ha || 54) + 16; p.sw = f ? 1 : -1; p.ora = 'fram'; p.lean = 0.5; break; }
+    case 'halt': { const f = fi & 1; p.na = R.na - 2; p.ha = (R.ha || 54) + 18; p.ora = 'fram'; p.hand = f; p.lean = f ? 0.2 : 0.5; p.legs[1] = [2, 0]; p.legs[3] = [-2, 0]; break; }
     // s9: hovvård: fi 0–1 lyfter närmaste frambenet (hoven bakåt och uppåt), fi 2–3 närmaste bakbenet. Huvudet sänkt och
     // öronen bakåt mot den som rensar
     case 'hov': { const f = fi & 3; p.ora = 'bak'; p.sw = f & 1 ? 1 : 0; p.na = R.na + 6;
@@ -364,6 +371,23 @@ export function manStor(ras, tf){ return memo('manS' + ras + tf, () => { const R
   const W = (a) => [STOR_OX + a[0] * s, STOR_OY + (a[1] + G.dy) * s], nb = W(G.nb), poll = W(G.poll), NL = Math.hypot(poll[0] - nb[0], poll[1] - nb[1]) || 1;
   const nA = [(poll[0] - nb[0]) / NL, (poll[1] - nb[1]) / NL], nn = [nA[1], -nA[0]], nr = (R.nr0 + (R.nr1 - R.nr0) * tf) * s * 0.9;
   return [Math.round(nb[0] + (poll[0] - nb[0]) * tf + nn[0] * nr), Math.round(nb[1] + (poll[1] - nb[1]) * tf + nn[1] * nr)]; }); }
+// s8: dressyren: ringen där hästskorna ska träffas (lys = tänd), det vita staketet, bokstavsskyltarna, domarbåset och sanden
+export function taktRing(lys){ const l = lys ? 1 : 0; return memo('ring' + l, () => { const P = Pix(24, 24), F = l ? [0xfff8c8, 0xfff0a0, GUL[0]] : [GUL[0], GUL[1], GUL[2]];
+  for(let y = 0; y < 24; y++) for(let x = 0; x < 24; x++){ const dx = x - 11.5, dy = y - 11.5, r = Math.hypot(dx, dy); if(r > 10.2 || r < 6.6) continue;
+    const ytt = r > 8.4, lj = dx + dy < 0; P.px(x, y, ytt ? (lj ? F[0] : F[1]) : (lj ? F[2] : F[1])); }
+  return ut(P); }); }
+export function dressyrStaket(){ return memo('drStak', () => { const P = Pix(32, 10);
+  for(const x of [3, 19]){ P.rect(x, 2, 2, 8, 0xfff8ec); P.px(x + 1, 3, VITT[2]); P.rect(x, 9, 2, 1, VITT[2]); }
+  P.rect(0, 3, 32, 3, 0xfff8ec); P.rect(0, 3, 32, 1, 0xffffff); P.rect(0, 5, 32, 1, VITT[1]); P.rect(0, 6, 32, 1, VITT[2]); return ut(P); }); }
+export function bokstavSkylt(){ return memo('drSkylt', () => { const P = Pix(14, 18); P.rect(6, 12, 2, 6, VITT[1]); P.px(7, 13, VITT[2]); P.rect(0, 0, 14, 12, 0xfff8ec); P.rect(0, 0, 14, 1, 0xffffff); P.rect(0, 11, 14, 1, VITT[2]); P.rect(13, 1, 1, 10, VITT[1]); return ut(P); }); }
+export function domarbas(fi){ const f = (fi | 0) & 1; return memo('drDom' + f, () => { const P = Pix(30, 34);
+  for(let j = 0; j < 6; j++) P.rect(2 + j, 6 - j, 26 - 2 * j, 1, j === 5 ? ROD[0] : ROD[1]); P.rect(1, 6, 28, 2, ROD[2]);
+  P.rect(3, 8, 24, 24, 0xfff8ec); P.rect(3, 8, 1, 24, 0xffffff); P.rect(26, 8, 1, 24, VITT[2]); P.rect(3, 31, 24, 1, VITT[2]);
+  P.rect(7, 12, 16, 9, INNE); P.rect(7, 12, 16, 1, INNE2); person(P, 10, 13, 71, 0); person(P, 16, 13, 72, f);
+  P.rect(6, 21, 18, 2, TRA[1]); P.rect(6, 21, 18, 1, TRA[0]); P.rect(7, 23, 16, 6, ROD[1]); for(let x = 8; x < 23; x += 3) P.rect(x, 23, 1, 6, ROD[2]);
+  P.rect(14, 0, 1, 2, TRA[3]); P.rect(15, 0, 4, 2, f ? BLA[1] : BLA[0]); return ut(P, S => S.skugga(15, 33, 13, 1.5, 0.22)); }); }
+export function arenaYta(x, y){ const v = (hash(x, y, 11) * 4) | 0; return memo('arY' + v, () => { const P = Pix(16, 16); sandYta(P, 0, 0, 16, 16, v + 60);
+  if(v === 1) hovspar(P, 4, 6); if(v === 3){ hovspar(P, 9, 3); hovspar(P, 3, 11); } return P.canvas(); }); }
 // s9: en liten grön bock på knappen när vården är gjord i dag
 export function bock(){ return memo('bock', () => { const P = Pix(9, 8); karta(P, 1, 1, ['......e', '.....Ee', 'E...Ee.', 'Ee.Ee..', '.EEe...', '..e....']); return ut(P); }); }
 // s9: skumbubblor vid badet (n 0–2 = liten … stor), mjuka utan kontur
@@ -1019,7 +1043,8 @@ const IK = {
   plus: P => kors(P, 2, 2, 12, R3(GRON)),
   pil: P => { P.rect(2, 6, 8, 4, GRON[1]); P.rect(2, 6, 8, 1, GRON[0]); for(let i = 0; i < 6; i++) P.rect(9 + i, 2 + i, 1, 12 - 2 * i, i ? GRON[1] : GRON[0]); P.rect(2, 9, 8, 1, GRON[2]); },
   morot: P => morotRit(P, 3, 3), ho: P => hoRit(P, 3, 3), vatten: P => hinkLiten(P, 3, 3), borste: P => borsteRit(P, 3, 3), grep: P => grepRit(P, 3, 3),
-  hovkrats: P => hovkratsRit(P, 2, 2), flata: P => flataRit(P, 2, 2), bad: P => svampRit(P, 2, 3),
+  hovkrats: P => hovkratsRit(P, 2, 2),
+  dressyr: P => { karta(P, 0, 0, ['................', '.........GGGGg..', '.........GYYGg..', '.........G...g..', '.........G...g..', '.........G...g..', '.........G...g..', '......GGGG..Gg..', '.....GGGGG.GGg..', '.....gGGGg.GGg..', '......ggg...gg..']); karta(P, 1, 10, ['.SSSS..', 'SZ..sS.', 'S....s.', 'S....s.', '.s..s..']); }, flata: P => flataRit(P, 2, 2), bad: P => svampRit(P, 2, 3),
   fol: P => { hastIkon(P, { ras: 'ponny', pals: 'palomino', fol: true }, 6, 14, 1.1); hjartaRit(P, 10, 1); },
   helg: P => { bx(P, 2, 3, 12, 11, VR); P.rect(2, 3, 12, 3, ROD[1]); P.rect(2, 3, 12, 1, ROD[0]); P.rect(4, 1, 2, 3, STAL[3]); P.rect(10, 1, 2, 3, STAL[3]); karta(P, 5, 7, ['..GG..', 'YGGGGg', '.YGGg.', '.GGGg.', '.G..g.']); },
   lektion: P => { P.ellips(7, 8, 6, 5, BLA[2]); P.ellips(7, 7, 5, 4, BLA[1]); P.rect(1, 9, 13, 5, -1); for(let x = 1; x < 14; x++) for(let y = 9; y < 14; y++) P.d[y * 16 + x] = -1; P.rect(1, 9, 14, 2, BLA[2]); P.rect(1, 9, 14, 1, BLA[1]); P.px(4, 5, BLA[0]); P.px(5, 4, BLA[0]); P.px(7, 2, BLA[0]); P.rect(11, 11, 4, 1, BLA[3]); P.rect(4, 11, 1, 3, TRA[3]); P.rect(5, 13, 3, 1, TRA[3]); },

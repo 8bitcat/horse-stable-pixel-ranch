@@ -54,9 +54,19 @@ export function musik(namn, tvinga = false){
   const nu = AC.currentTime;
   if(spelar){ const g0 = spelar.g; g0.gain.setValueAtTime(g0.gain.value, nu); g0.gain.linearRampToValueAtTime(0, nu + 0.8); const s0 = spelar.s; setTimeout(() => { try { s0.stop(); } catch { /* ok */ } }, 900); }
   const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.loop = true; s.connect(g); g.connect(musikGain);
-  g.gain.setValueAtTime(0, nu); g.gain.linearRampToValueAtTime(1, nu + 1); s.start(); spelar = { namn, s, g };
+  g.gain.setValueAtTime(0, nu); g.gain.linearRampToValueAtTime(1, nu + 1); s.start(nu); spelar = { namn, s, g, t0: nu };
 }
 export const installning = () => INST;
+// s8: musikens klocka för dressyren: hur länge låten har spelat (sekunder, utan slingan inräknad), med ljudets fördröjning
+// till högtalaren avdragen. null när ljudet inte går (ingen WebAudio, pausat, eller låten är inte laddad).
+export function musikKlocka(){
+  if(!AC || AC.state !== 'running' || !spelar?.s?.buffer) return null;
+  const lat = (AC.outputLatency || 0) + (AC.baseLatency || 0);
+  return { namn: spelar.namn, pos: AC.currentTime - spelar.t0 - lat, langd: spelar.s.buffer.duration };
+}
+// s8: pausen i dressyren stannar ljudets klocka (och musiken), så att takten står kvar där den var
+export const ljudKor = () => !!AC && AC.state === 'running';
+export function pausaLjud(pa){ if(!AC) return; if(pa) AC.suspend().catch(() => {}); else if(!document.hidden) AC.resume().catch(() => {}); }
 export function satt(typ, pa){
   INST[typ] = !!pa; sparaInst();
   if(typ === 'musik' && musikGain) musikGain.gain.value = pa ? 0.42 : 0;

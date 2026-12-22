@@ -96,6 +96,11 @@ export const MOTSTANDARE = ['Maja', 'Elsa', 'Theo', 'Noor', 'Leo', 'Ines', 'Wilm
 // s5: utritten: lugnt tempo, ingen rivning. Hästskorna ger mynt (ca 8 st → 24, som en träning med två stjärnor), äpplena
 // glädje och lite mat. Den tröttar mindre än en träning (ork) men höjer inga stjärnor.
 export const UTRITT = { fart: 0.82, langd: 4600, ork: 10, appleGlad: 2, appleMat: 1, skoMynt: 3 };
+// s8: dressyr i takt. Slagen i tävlingsmusiken (audio/music/tavling.m4a, 86.98 slag/min, slinga 65.52 s) är uppmätta med
+// tools/takt.py (spektralt flöde + dynamisk slagföljning). Tidsfönstren är generösa: Perfekt ±0,10 s, Bra ±0,20 s. Placeringen
+// (procent av högsta poäng) ger samma rosetter och pengar som hoppklassen med samma bokstav; under 3:e plats 15 % av 3:e pris.
+export const DRESSYR = { musik: 'tavling', langd: 65.52, perfekt: 0.10, bra: 0.20, framfor: 1.8, poang: { perfekt: 10, bra: 7 }, grans: [80, 68, 55],
+  slag: [0.29, 0.987, 1.672, 2.368, 3.065, 3.762, 4.447, 5.143, 5.828, 6.513, 7.198, 7.895, 8.58, 9.276, 9.95, 10.646, 11.343, 12.028, 12.713, 13.41, 14.095, 14.78, 15.464, 16.161, 16.846, 17.531, 18.216, 18.913, 19.598, 20.283, 20.968, 21.664, 22.349, 23.046, 23.731, 24.416, 25.112, 25.797, 26.482, 27.179, 27.876, 28.561, 29.246, 29.942, 30.627, 31.324, 32.009, 32.705, 33.39, 34.087, 34.772, 35.468, 36.153, 36.85, 37.535, 38.22, 38.917, 39.602, 40.298, 40.983, 41.668, 42.365, 43.05, 43.746, 44.431, 45.128, 45.813, 46.51, 47.195, 47.891, 48.565, 49.261, 49.958, 50.643, 51.328, 52.024, 52.709, 53.394, 54.091, 54.776, 55.472, 56.157, 56.854, 57.539, 58.224, 58.921, 59.606, 60.302, 60.987, 61.672, 62.369, 63.054, 63.75, 64.435, 65.132] };
 export const TRANING = { hinder: 6, mynt: [12, 20, 30, 40], ork: 18 };   // mynt efter antal stjärnor 0–3; ork = hur mycket mat/glädje ett pass kostar
 
 // ---------- byggnader ----------
