@@ -895,7 +895,9 @@ function ritaBana(dt){
   // starten och handen
   if(Lp.start > 0) text(Lp.start > 0.5 ? L(['Ready…', 'Redo…']) : L(['Gallop!', 'Galopp!']), C.W / 2, C.H * 0.32, { just: 'center', storlek: 30, farg: FARG.ljus, skugga: FARG.mork });
   // m5: hopptexten står kvar de fem första loppen och kommer tillbaka efter två missar i rad
-  if(ut){ if(!Lp.slut && Lp.start <= 0 && (S.tot.utritt | 0) < 3) text(L(['Tap to jump for what hangs high up', 'Tryck för att hoppa efter det som hänger högt']), C.W / 2, C.H - C.sb - 40, { just: 'center', storlek: 15, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 20 }); }
+  // s5: på den ljusa sanden står tipset på en mörk platta, så att det går att läsa
+  if(ut){ if(!Lp.slut && Lp.start <= 0 && (S.tot.utritt | 0) < 3){ const tt = L(['Tap to jump for what hangs high up', 'Tryck för att hoppa efter det som hänger högt']), pw = Math.round(Math.min(C.W - 16, bredd(tt, 15) + 28) / 2) * 2, py = C.H - C.sb - 62;
+      panel(Math.round((C.W - pw) / 4) * 2, py, pw, 34, 'mork'); text(tt, C.W / 2, py + 23, { just: 'center', storlek: 15, farg: FARG.ljus, skugga: FARG.mork, max: pw - 20 }); } }
   else if(!Lp.slut && Lp.start <= 0 && (S.tot.trana + S.tot.tavla < 5 || (T.missar | 0) >= 2 || Lp.guide)){ text(L(['Tap when the horse reaches the green arrow', 'Tryck när hästen når den gröna pilen']), C.W / 2, C.H - C.sb - 40, { just: 'center', storlek: 15, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 20 }); }
   if(Lp.handNu){ bild(G.hand(Math.floor(C.t * 4) % 2), C.W / 2 - 16, my + 70); text(L(['Tap now!', 'Tryck nu!']), C.W / 2, my + 130, { just: 'center', storlek: 22, farg: FARG.guld, skugga: FARG.mork }); }
   kn('hoppa', 0, C.st + 80, C.W, C.H - C.st - 80, () => hoppa());
