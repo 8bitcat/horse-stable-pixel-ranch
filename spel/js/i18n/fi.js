@@ -363,4 +363,9 @@ export default {
   "Save": "Tallenna",
   "Keep {0}": "Pidä {0}",
   "Tap the pencil to give {0} a new name.": "Napauta kynää ja anna hevoselle {0} uusi nimi.",
+  "New Year Cup": "Uudenvuodencup",
+  "Ride the New Year Cup": "Ratsasta Uudenvuodencup",
+  "Only from {0} to {1}: a snowy course and a snowflake rosette for the top three. Once a day.": "Vain {0}–{1}: luminen rata ja lumihiutaleruusuke kolmelle parhaalle. Kerran päivässä.",
+  "Winter Week! Snow on the farm, and the New Year Cup is open until 6 January.": "Talviviikko! Lunta tallilla, ja Uudenvuodencup on auki 6. tammikuuta asti.",
+  "New Year": "Uusi vuosi",
 };

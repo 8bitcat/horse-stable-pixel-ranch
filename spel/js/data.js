@@ -73,7 +73,16 @@ export const KLASSER = [
   { id: 'gp', namn: ['Grand Prix · 140 cm', 'Grand Prix · 140 cm'], niva: 8, hinder: 12, avgift: 1500, pris: [9000, 5000, 3000], mot: 0.85, fart: 1.4,  hojd: 5 },
 ];
 // Helgcupen: lördag och söndag, en gång per dag, egen bana och en unik rosett (regnbågsrosetten)
-export const HELGCUP = { namn: ['Weekend Cup', 'Helgcupen'], pris: 2.5, hinder: 8 };
+export const HELGCUP = { namn: ['Weekend Cup', 'Helgcupen'], pris: 2.5, hinder: 8, rosett: 'regnbage' };
+// s2: säsongerna. Var och en gäller från och med `fran` till och med `till` ([månad, dag], telefonens lokala datum, får gå
+// över nyår) och slår av sig själv efteråt. sno = snö på gården och snöfall, gran = julgran i hagen, tacke = hästarna i
+// hagen bär vintertäcke i sin schabrakfärg, cup = en egen tävling med en egen rosett som bara går att vinna då.
+export const SASONGER = [
+  { id: 'vinter', fran: [12, 27], till: [1, 6], sno: true, gran: true, tacke: true,
+    cup: { id: 'nyar', namn: ['New Year Cup', 'Nyårscupen'], kort: ['New Year', 'Nyår'], rosett: 'snoflinga', pris: 3, hinder: 8, tema: 'vinter', ikon: 'snoflinga',
+      text: ['Only from {0} to {1}: a snowy course and a snowflake rosette for the top three. Once a day.', 'Bara {0}–{1}: en snöig bana och en snöflingerosett till de tre bästa. En gång per dag.'],
+      rid: ['Ride the New Year Cup', 'Rid Nyårscupen'] } },
+];
 export const ROSETTER = { 1: 'bla', 2: 'rod', 3: 'gul', helg: 'regnbage' };
 export const MOTSTANDARE = ['Maja', 'Elsa', 'Theo', 'Noor', 'Leo', 'Ines', 'Wilma', 'Sam', 'Alva', 'Juno', 'Ella', 'Omar', 'Liv', 'Nils', 'Aisha', 'Hugo'];
 export const TRANING = { hinder: 6, mynt: [12, 20, 30, 40], ork: 18 };   // mynt efter antal stjärnor 0–3; ork = hur mycket mat/glädje ett pass kostar

@@ -363,4 +363,9 @@ export default {
   "Save": "Guardar",
   "Keep {0}": "Manter {0}",
   "Tap the pencil to give {0} a new name.": "Toca no lápis para mudar o nome de {0}.",
+  "New Year Cup": "Copa de Ano Novo",
+  "Ride the New Year Cup": "Correr a Copa de Ano Novo",
+  "Only from {0} to {1}: a snowy course and a snowflake rosette for the top three. Once a day.": "Só de {0} a {1}: um percurso com neve e uma roseta de floco de neve para os três melhores. Uma vez por dia.",
+  "Winter Week! Snow on the farm, and the New Year Cup is open until 6 January.": "Semana de inverno! Neve no rancho, e a Copa de Ano Novo está aberta até 6 de janeiro.",
+  "New Year": "Ano Novo",
 };

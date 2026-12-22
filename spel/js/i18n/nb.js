@@ -363,4 +363,9 @@ export default {
   "Save": "Lagre",
   "Keep {0}": "Behold {0}",
   "Tap the pencil to give {0} a new name.": "Trykk på blyanten for å gi {0} et nytt navn.",
+  "New Year Cup": "Nyttårscupen",
+  "Ride the New Year Cup": "Ri Nyttårscupen",
+  "Only from {0} to {1}: a snowy course and a snowflake rosette for the top three. Once a day.": "Bare {0}–{1}: en snødekt bane og en snøfnuggrosett til de tre beste. Én gang om dagen.",
+  "Winter Week! Snow on the farm, and the New Year Cup is open until 6 January.": "Vinteruka! Snø på gården, og Nyttårscupen er åpen til og med 6. januar.",
+  "New Year": "Nyttår",
 };

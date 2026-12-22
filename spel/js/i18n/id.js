@@ -363,4 +363,9 @@ export default {
   "Save": "Simpan",
   "Keep {0}": "Tetap {0}",
   "Tap the pencil to give {0} a new name.": "Ketuk pensil untuk mengganti nama {0}.",
+  "New Year Cup": "Piala Tahun Baru",
+  "Ride the New Year Cup": "Ikut Piala Tahun Baru",
+  "Only from {0} to {1}: a snowy course and a snowflake rosette for the top three. Once a day.": "Hanya {0} – {1}: lintasan bersalju dan roset kepingan salju untuk tiga terbaik. Sekali sehari.",
+  "Winter Week! Snow on the farm, and the New Year Cup is open until 6 January.": "Pekan Musim Dingin! Salju di peternakan, dan Piala Tahun Baru buka sampai 6 Januari.",
+  "New Year": "Tahun Baru",
 };

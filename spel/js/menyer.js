@@ -217,6 +217,14 @@ const TYPER = {
         rad(x, y, w, H, s.klass[k.id] ? 'rosett' : 'tavla', L(k.namn), under,
           last ? null : L(['Start', 'Starta']), () => { if(!h){ ljud('nej'); return; } if(F.kanRida(h)){ oppna('trott', { id: h.id, text: F.kanRida(h) }); return; } C.modal = null; F.forsokLopp('tav', h.id, k.id); },
           { id: 'klass_' + k.id, av: last, farg: 'bla', markerad: !last && !s.klass[k.id] }); if(last) ikon('las', x + w - 40, y + 22); })); }
+    } else if(flik !== 'helg' && F.cupFor(flik)){
+      // s2: säsongens cup (Nyårscupen), en egen flik bara under säsongen
+      const c = F.cupFor(flik), sas = D.SASONGER.find((q) => q.cup === c), oppen = F.sasongCup() === c, klar = F.cupKlar(c);
+      const datum = (md) => new Date(F.idag().getFullYear(), md[0] - 1, md[1]).toLocaleDateString(LANG, { day: 'numeric', month: 'long' });
+      rader.push(R(188, (x, y, w) => { bild(G.rosett(c.rosett), x, y + 14); text(L(c.namn), x + 40, y + 36, { storlek: 18, max: w - 44 });
+        stycke(L(c.text, datum(sas.fran), datum(sas.till)), x, y + 78, w, { storlek: 13, farg: FARG.gra });
+        knapp('cupStart', x, y + 130, w, 48, klar || !oppen ? L(['Done today – back tomorrow', 'Klar i dag – åter i morgon']) : L(c.rid),
+          () => { if(!oppen || klar || !h){ ljud('nej'); return; } if(F.kanRida(h)){ oppna('trott', { id: h.id, text: F.kanRida(h) }); return; } C.modal = null; F.forsokLopp(c.id, h.id); }, { farg: oppen && !klar ? 'bla' : 'gra', ikon: c.ikon }); }));
     } else {
       const helg = F.arHelg(), klar = F.helgKlar();
       rader.push(R(188, (x, y, w) => { bild(G.rosett('regnbage'), x, y + 14); text(L(D.HELGCUP.namn), x + 40, y + 36, { storlek: 18 });
@@ -228,7 +236,8 @@ const TYPER = {
     // K22: förberedelserutan visar garderoben där hästen ska se fin ut
     if(kopTillat() && !s.kop.garderob) rader.push(R(70, (x, y, w) => rad(x, y, w, 70, 'kop_garderob', L(D.KOP.garderob.namn), L(['12 colours for the show', '12 färger till tävlingen']), P.prisText('garderob'), () => kopa('garderob', 'tavla'), { id: 'tavGarderob', farg: 'gul' })));
     if(kopTillat() && !s.kop.garderob && !m.garderobVisad){ m.garderobVisad = true; P.h('erbjudande_visat', { kop: 'garderob', fran: 'tavla' }); }
-    ark(L(['Shows', 'Tävla']), 'tavla', rader, { flikar: [['klass', L(['Classes', 'Klasser'])], ['helg', L(D.HELGCUP.namn)]], huvud, hog: true });
+    const sc = F.sasongCup();
+    ark(L(['Shows', 'Tävla']), 'tavla', rader, { flikar: [['klass', L(['Classes', 'Klasser'])], ['helg', L(D.HELGCUP.namn)], ...(sc ? [[sc.id, L(sc.namn)]] : [])], huvud, hog: true });
   },
   // ---------- resultatet efter ett lopp ----------
   resultat(m){
@@ -275,7 +284,7 @@ const TYPER = {
           if(S().kop[k]) m.erbj = false;
           else { rad(x, by, w, 68, 'kop_' + k, L(d.namn), L(['Only for {0}', 'Bara i {0}'], tid(Math.max(0, kvar))), P.prisText(k), () => kopa(k, 'resultat'), { id: 'resErbj', farg: 'gul', markerad: true }); by += 76; } }
         const k = D.KLASSER.find((q) => q.id === m.klass), nasta = k && m.plac === 1 ? D.KLASSER[D.KLASSER.indexOf(k) + 1] : null;
-        const nastaOk = nasta && nasta.niva <= S().niva && !F.kanRida(h), igen = !F.kanRida(h) && m.loppTyp !== 'helg';
+        const nastaOk = nasta && nasta.niva <= S().niva && !F.kanRida(h), igen = !F.kanRida(h) && !F.cupFor(m.loppTyp);
         const rid = () => { if(nastaOk){ C.modal = null; F.forsokLopp('tav', h.id, nasta.id); } else if(igen){ C.modal = null; F.forsokLopp('tav', h.id, m.klass); } else { F.tillbakaFranLopp(); F.oppnaBox(h.id); } };
         if(m.rosett){
           // u3/m8: efter en vinst leder huvudknappen hem till gården, där nivån och gåvan väntar
@@ -496,7 +505,7 @@ const TYPER = {
       rad(x, y, w, H, klar ? 'ok' : 'stjarna', F.malText(mm), `${tal(Math.min(a, b))}/${tal(b)}`, null, null, { id: 'mal' + i, markerad: klar, mitt: H / 2 - 1 }); matare(x + 46, y + H - 12, w - 60, 8, a / b, klar ? 'gron' : 'gul'); })); });
     if(F.nivaKlar()) rader.push(R(64, (x, y, w) => knapp('nastaNiva', x, y + 8, w, 48, L(['Open level {0}!', 'Öppna nivå {0}!'], s.niva + 2), () => { C.modal = null; F.nastaNiva(); }, { farg: 'gul', ikon: 'stjarna' })));
     rader.push(R(90, (x, y, w) => { text(L(['Rosette wall', 'Rosettväggen']), x + 4, y + 26, { storlek: 16, farg: FARG.gron });
-      ['bla', 'rod', 'gul', 'regnbage'].forEach((t, i) => { bild(G.rosett(t), x + 10 + i * (w / 4), y + 36); text('× ' + (s.rosetter[t] || 0), x + 44 + i * (w / 4), y + 70, { storlek: 15 }); }); }));
+      const typer = F.rosettTyper(), n = typer.length; typer.forEach((t, i) => { bild(G.rosett(t), x + 10 + i * (w / n), y + 36); text('× ' + (s.rosetter[t] || 0), x + (n > 4 ? 38 : 44) + i * (w / n), y + 70, { storlek: n > 4 ? 13 : 15 }); }); }));
     rader.push(R(44, (x, y) => text(L(['From two stalls to the Master Ranch', 'Från två boxar till Mästargården']), x + 4, y + 32, { storlek: 16, farg: FARG.gron })));
     D.NIVAER.forEach((n, i) => rader.push(R(64, (x, y, w) => { const nu = i === s.niva, klar = i < s.niva, las = i > s.niva;
       C.g.fillStyle = nu ? 'rgba(246,208,80,0.3)' : 'rgba(156,122,72,0.12)'; C.g.fillRect(x, y + 2, w, 60);

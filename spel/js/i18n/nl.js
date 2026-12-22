@@ -363,4 +363,9 @@ export default {
   "Save": "Opslaan",
   "Keep {0}": "{0} houden",
   "Tap the pencil to give {0} a new name.": "Tik op het potlood om {0} een nieuwe naam te geven.",
+  "New Year Cup": "Nieuwjaarscup",
+  "Ride the New Year Cup": "Rijd de Nieuwjaarscup",
+  "Only from {0} to {1}: a snowy course and a snowflake rosette for the top three. Once a day.": "Alleen van {0} tot {1}: een besneeuwd parcours en een sneeuwvlokrozet voor de beste drie. Eén keer per dag.",
+  "Winter Week! Snow on the farm, and the New Year Cup is open until 6 January.": "Winterweek! Sneeuw op de ranch, en de Nieuwjaarscup is open tot en met 6 januari.",
+  "New Year": "Nieuwjaar",
 };

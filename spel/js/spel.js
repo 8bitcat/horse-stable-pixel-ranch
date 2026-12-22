@@ -28,12 +28,13 @@ function nyttSpel(){
       godsel: 2, godselT: 0, smuts: [1, 1, 0, 1, 1, 0, 1, 0], t: nu, hjartan: 0, ut: { schabrak: 'rod', flator: null, lindor: null }, box: 0, rosetter: 0, morot: { dag: '', n: 0 } }],
     boxar: 2, boxBygger: 0, bygg: {}, hjalm: 'rod', farger: { rod: true, bla: true }, pals: { fux: true },
     gava: { senast: '', svit: 0 }, dag: null, speldagar: [], sessioner: 0, guide: { steg: 0, klar: false }, introKlar: false, forstaVinst: false,
-    kop: {}, tx: [], startpaket: { visad: 0 }, helg: '', lektion: { t: nu }, klass: {}, morotExtra: 0, nid: 2, sistSedd: nu, tips: {}, palsbokTagen: false,
+    kop: {}, tx: [], startpaket: { visad: 0 }, helg: '', cup: {}, lektion: { t: nu }, klass: {}, morotExtra: 0, nid: 2, sistSedd: nu, tips: {}, palsbokTagen: false,
   };
 }
 let S, befintlig = false;
 try { const r = Q.has('ny') ? null : localStorage.getItem(KEY); if(r){ S = Object.assign(nyttSpel(), JSON.parse(r)); befintlig = true; } } catch { /* ok */ }
 if(!S) S = nyttSpel();
+if(!S.cup) S.cup = {};
 if(S.kop.ryttarpaket) S.farger.rosettguld = true;   // m14/p4: den som redan köpt Ryttarpaketet får också guldschabraket
 const T = { fx: [], flyg: [], vandrare: new Map(), anim: new Map(), lopp: null, box: null, verktyg: null, ko: [], tipsNu: null, skak: 0, studs: 0 };
 C.S = S; C.T = T;
@@ -147,6 +148,17 @@ export const uppdragKlart = () => S.dag.uppdrag.filter((u) => !u.tagen && uppdra
 export const gavaKlar = () => S.gava.senast !== dagStr();
 export const arHelg = () => { const d = new Date().getDay(); return d === 0 || d === 6; };
 export const helgKlar = () => S.helg === dagStr();
+// s2: säsongen (D.SASONGER) räknas fram ur telefonens lokala datum varje gång, så den slår av sig själv efter sista dagen.
+// T.datum tvingar ett datum (testerna).
+export const idag = () => T.datum ? new Date(T.datum) : new Date();
+export function sasong(){ const d = idag(), md = (d.getMonth() + 1) * 100 + d.getDate();
+  return D.SASONGER.find((s) => { const a = s.fran[0] * 100 + s.fran[1], b = s.till[0] * 100 + s.till[1]; return a <= b ? md >= a && md <= b : md >= a || md <= b; }) || null; }
+export const sasongCup = () => sasong()?.cup || null;
+// en cup är Helgcupen ('helg') eller säsongens cup (loppets typ = cupens id)
+export const cupFor = (typ) => typ === 'helg' ? D.HELGCUP : D.SASONGER.map((s) => s.cup).find((c) => c && c.id === typ) || null;
+export const cupKlar = (c) => S.cup[c.id] === dagStr();
+// rosettväggen: de fyra vanliga och säsongernas rosetter som spelaren har vunnit
+export const rosettTyper = () => ['bla', 'rod', 'gul', 'regnbage', ...D.SASONGER.map((s) => s.cup?.rosett).filter((r) => r && S.rosetter[r] > 0)];
 export const lektionNiva = () => S.niva >= D.LEKTION.niva;
 export function lektionKassa(){ if(!lektionNiva()) return 0; const glada = vuxna().filter((h) => h.box >= 0 && h.behov.glad >= 50).length;
   const tim = Math.min(D.LEKTION.maxTim, (Date.now() - S.lektion.t) / 3600e3); return Math.floor(tim * glada * D.LEKTION.perTim); }
@@ -242,33 +254,36 @@ export function visaPa(y){ cam.y = y - (botY() - topY()) / 2 + topY() - topY(); 
 
 function ritaGard(dt){
   GL = gardLayout(); klampa();
-  const nu = Date.now(), t0 = topY(), t1 = botY();
+  const nu = Date.now(), t0 = topY(), t1 = botY(), sas = sasong(), sno = !!sas?.sno;
   g.save(); g.beginPath(); g.rect(0, t0 - 6, C.W, t1 - t0 + 12); g.clip();
   // marken
   const ty0 = Math.floor((cam.y - 8) / 32), ty1 = Math.ceil((cam.y + t1 - t0 + 8) / 32), tx1 = Math.ceil(C.W / 32) + 1, ox = GL.ox % 32 - 32;
   const grusRad = (ty) => { const y = ty * 32; return (y >= GL.grus1 && y < GL.grus1 + 32) || (y >= GL.grus2 && y < GL.grus2 + 32); };
   for(let ty = ty0; ty <= ty1; ty++) for(let tx = 0; tx <= tx1; tx++){
     const x = ox + tx * 32, y = wy(ty * 32);
-    if(grusRad(ty)) bild(G.grus(tx, ty, 2 | 8 | (grusRad(ty - 1) ? 1 : 0) | (grusRad(ty + 1) ? 4 : 0)), x, y); else bild(G.gras(tx, ty), x, y);
+    if(grusRad(ty)) bild(G.grus(tx, ty, 2 | 8 | (grusRad(ty - 1) ? 1 : 0) | (grusRad(ty + 1) ? 4 : 0), sno), x, y); else bild(G.gras(tx, ty, sno), x, y);
   }
   // stallen och boxarna
-  for(const st of GL.stall) bild(G.stall(4, S.niva), st.x, wy(st.y));
+  for(const st of GL.stall) bild(G.stall(4, S.niva, sno), st.x, wy(st.y));
   for(const b of GL.box) ritaBox(b, nu);
   // hagen
   const hg = GL.hage, hx = hg.x, hy = wy(hg.y);
-  bild(G.vattenkar(), hx + 300, hy + 30); bild(G.hobal(0), hx + 24, hy + 26);
+  bild(G.vattenkar(), hx + 300, hy + 30); bild(G.hobal(0), hx + (sas?.gran ? 76 : 24), hy + 26);   // s2: höbalen flyttar åt julgranen
   bild(G.hage(hg.b, hg.h), hx, hy);
   const iHage = S.hastar.filter((h) => h.fol || h.box < 0 || iHagen(h));
   const sagaLast = !S.hastar.some((h) => h.saga);
-  const figurer = iHage.map((h) => ({ h, v: vandra(h, dt, hg) }));
+  const figurer = iHage.map((h) => ({ h, v: vandra(h, dt, hg, false, sas?.gran ? 84 : 40) }));
   if(sagaLast) figurer.push({ h: { id: -1, ras: 'fjord', pals: 'saga', saga: true, ut: {} }, v: vandra({ id: -1 }, dt, hg, true) });
   hallAvstand(figurer, dt);
+  if(sas?.gran) figurer.push({ gran: true, v: { x: 34, y: 136 } });   // s2: julgranen i hagens vänstra hörn, i djupordningen
   figurer.sort((a, b) => a.v.y - b.v.y);
   // u1/m11: ett tryck i hagen går till den häst vars mitt är närmast fingret, inte till den som ritades sist
   const val = [];
   const valjHage = (x, y) => { let b = null, bd = 1e9; for(const f of val){ const d = Math.hypot((x - f.cx) / 1.4, y - f.cy); if(d < bd){ bd = d; b = f; } } if(b) b.fn(); };
-  for(const { h, v } of figurer){
-    const c = G.hast({ ras: h.ras, pals: h.pals, fol: !!h.fol, anim: v.anim, fi: Math.floor(v.fi) % 4, flator: h.ut?.flator ? D.FARGER[h.ut.flator].hex : null });
+  for(const { h, v, gran } of figurer){
+    if(gran){ bildFot(G.julgran(Math.floor(C.t * 2) & 1), hx + v.x, hy + v.y); continue; }
+    const tacke = sas?.tacke && !h.fol && !h.saga ? (D.FARGER[h.ut?.schabrak] || D.FARGER.rod).hex : null;   // s2: vintertäcke i schabrakets färg
+    const c = G.hast({ ras: h.ras, pals: h.pals, fol: !!h.fol, anim: v.anim, fi: Math.floor(v.fi) % 4, flator: h.ut?.flator ? D.FARGER[h.ut.flator].hex : null, tacke });
     const sx = hx + v.x, sy = hy + v.y; bildFot(c, sx, sy, v.dir < 0);
     const cy = sy - c.height;   // figurens mitt på höjden
     if(h.id === -1){ bild(G.bubbla('las'), sx - 18, sy - c.height * 2 - 34); val.push({ cx: sx, cy, fn: () => { ljud('gnagg'); M.oppna('saga'); } }); kn('saga', sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, valjHage); }
@@ -285,9 +300,18 @@ function ritaGard(dt){
     if(f.typ === 'mynt'){ bild(G.smaMynt(Math.floor(f.t * 10) % 4), f.x - 22, yy - 12); text('+' + tal(f.v), f.x - 4, yy, { storlek: 16, farg: FARG.guld, skugga: FARG.mork }); }
     if(f.typ === 'puff'){ const c = G.puff(Math.min(3, Math.floor(f.t * 6))); bild(c, f.x - c.width, wy(f.y) - c.height * 2); }
     g.globalAlpha = 1; }
+  if(sno) snofall(t0 - 6, t1 + 6, 70);
   g.restore();
+  if(sas && S.guide.klar && !C.modal && !T.tipsNu && sas.cup) tips('sasong_' + sas.id + idag().getFullYear(), L(['Winter Week! Snow on the farm, and the New Year Cup is open until 6 January.', 'Vinterveckan! Snö på gården, och Nyårscupen är öppen till och med 6 januari.']), 'sid_' + sas.cup.id);
   void dt;
 }
+// s2: snöfall i block om 2×2 eller 4×4 skärmpunkter (1–2 bildpunkter), låsta till rutnätet med jämna punkter.
+// Varje flinga har sin egen fart och svajar lite i sidled; läget räknas ur klockan, så inget behöver sparas.
+function snofall(y0, y1, n){ const h = y1 - y0, w = C.W + 20; g.fillStyle = '#fff8ec';
+  for(let i = 0; i < n; i++){ const r1 = ((i * 2654435761) >>> 0) / 4294967296, r2 = ((i * 2246822519 + 7) >>> 0) / 4294967296, v = 22 + r1 * 30;
+    const x = ((r2 * w + Math.sin(C.t * (0.6 + r1) + i) * 10 + C.t * 8) % w + w) % w - 10, y = ((r1 * 7.3 % 1) * h + C.t * v) % h + y0, s = i % 6 === 0 ? 4 : 2;
+    g.globalAlpha = i % 3 === 0 ? 0.7 : 1; g.fillRect(Math.round(x / 2) * 2, Math.round(y / 2) * 2, s, s); }
+  g.globalAlpha = 1; }
 function ritaBox(b, nu){
   const y = wy(b.y), x = b.x, byggd = b.i < S.boxar, h = S.hastar.find((q) => !q.fol && q.box === b.i);
   if(byggd){
@@ -316,9 +340,10 @@ function ritaBox(b, nu){
 }
 export function behovBubbla(h){ if(h.behov.mat < 40) return 'ho'; if((h.godsel || 0) >= 2) return 'grep'; if(h.behov.ren < 40) return 'borste'; if(h.behov.glad < 40) return 'morot'; if(Math.sin(C.t * 0.7 + h.id * 2) > 0.92) return 'hjarta'; return null; }
 // En häst eller ett föl som strövar i hagen: går mot en punkt, betar en stund, går vidare
-function vandra(h, dt, hg, saga = false){
+function vandra(h, dt, hg, saga = false, vanster = 40){
   let v = T.vandrare.get(h.id);
-  const xmin = saga ? 300 : 40, xmax = saga ? 350 : 280;
+  const xmin = saga ? 300 : vanster, xmax = saga ? 350 : 280;
+  if(v && !saga && v.xmin !== xmin){ v.xmin = xmin; if(v.mx < xmin) v.mx = xmin + Math.random() * (xmax - xmin); }
   if(!v){ v = { x: xmin + Math.random() * (xmax - xmin), y: 60 + Math.random() * 80, mx: 0, my: 0, paus: Math.random() * 2, anim: 'graze', fi: 0, dir: 1, xmin, xmax }; v.mx = v.x; v.my = v.y; T.vandrare.set(h.id, v); }
   v.fi += dt * (v.anim === 'walk' || v.anim === 'trot' ? 7 : 3);
   if(v.paus > 0){ v.paus -= dt; v.anim = v.anim === 'happy' ? 'happy' : 'graze'; if(v.paus <= 0){ v.mx = xmin + Math.random() * (xmax - xmin); v.my = 60 + Math.random() * 80; } return v; }
@@ -351,7 +376,7 @@ function ritaPlats(p, nu){
   if(p.id === 'bana'){ bildFot(G.banaMini(), cx, by); etikett(L(['Training course', 'Träningsbana']), cx, by + 12);
     kn('platsBana', p.x, y, p.w, p.h, () => { ljud('klick'); valjTrana(); }); return; }
   if(p.id === 'rosettvagg'){ const c = G.hastskoSkylt(); bildFot(c, cx, by - 54);
-    const typer = ['bla', 'rod', 'gul', 'regnbage']; let ix = cx - 64; for(const t of typer){ bild(G.rosett(t), ix, by - 46); text(String(S.rosetter[t] || 0), ix + 14, by + 2, { just: 'center', storlek: 13, farg: FARG.ljus, skugga: FARG.mork }); ix += 34; }
+    const typer = rosettTyper(); let ix = cx - 17 * typer.length + 4; for(const t of typer){ bild(G.rosett(t), ix, by - 46); text(String(S.rosetter[t] || 0), ix + 14, by + 2, { just: 'center', storlek: 13, farg: FARG.ljus, skugga: FARG.mork }); ix += 34; }
     etikett(L(['Rosette wall', 'Rosettväggen']), cx, by + 12); kn('platsRosett', p.x, y, p.w, p.h, () => { ljud('oppna'); M.oppna('mal'); }); return; }
   const d = D.BYGG[p.id], st = S.bygg[p.id], [b, h] = G.BYGGSTORLEK?.[p.id] || [64, 56];
   if(st && st.klar <= nu){ bildFot(G.byggnad(p.id, Math.floor(C.t * 4) % 4), cx, by); etikett(L(d.namn), cx, by + 12);
@@ -527,13 +552,14 @@ const HFARG = ['#c23e3a', '#3d6cb8', '#4c8a36', '#d8a030', '#7a4ca8', '#e07a30']
 function startLopp(typ, h, klassId){
   const k = typ === 'tav' ? D.KLASSER.find((q) => q.id === klassId) : null;
   const guide = typ === 'tran' && !S.guide.klar;
-  const n = guide ? 3 : typ === 'tran' ? D.TRANING.hinder : typ === 'helg' ? D.HELGCUP.hinder : k.hinder;
-  const hojd = typ === 'tav' ? k.hojd : typ === 'helg' ? Math.min(5, Math.floor(S.niva / 2)) : Math.min(2, Math.floor(S.niva / 3));
+  const cup = cupFor(typ);
+  const n = guide ? 3 : typ === 'tran' ? D.TRANING.hinder : cup ? cup.hinder : k.hinder;
+  const hojd = typ === 'tav' ? k.hojd : cup ? Math.min(5, Math.floor(S.niva / 2)) : Math.min(2, Math.floor(S.niva / 3));
   const ids = guide ? ['kryss', 'stang', 'blom'] : null, pool = ['kryss', 'stang', 'blom', ...(hojd >= 1 ? ['oxer', 'mur'] : []), ...(hojd >= 2 ? ['vatten'] : [])];
   const hinder = []; let x = 560;
   for(let i = 0; i < n; i++){ const id = ids ? ids[i] : slump(pool); hinder.push({ x, id, farg: HFARG[(i + S.tot.trana) % HFARG.length], res: null, rivT: 0 }); x += 360 + Math.random() * 100 + (D.HINDER[id].lang ? 50 : 0); }
   const ridhus = typ === 'tran' && byggKlar('ridhus') ? 1.1 : 1;
-  const fart = 190 * (0.86 + h.stats[0] / 100 * 0.5) * (k?.fart || (typ === 'helg' ? 1.15 : 1)) * ridhus;
+  const fart = 190 * (0.86 + h.stats[0] / 100 * 0.5) * (k?.fart || (cup ? 1.15 : 1)) * ridhus;
   const vard = snittBehov(h) >= 70 ? 1.15 : snittBehov(h) >= 40 ? 1 : 0.85;
   const fin = h.ut.schabrak && h.ut.flator && h.ut.lindor ? 1 + D.FIN_BONUS : 1, saga = h.saga ? D.SAGA.hoppstart : 1, sadel = byggKlar('sadel') ? 1.1 : 1;
   const bra = 52 * (0.8 + h.stats[1] / 100 * 0.6) * vard * fin * saga * (guide ? 1.6 : 1);
@@ -541,7 +567,7 @@ function startLopp(typ, h, klassId){
   const L0 = { typ, guide, hast: h.id, klass: klassId || null, hinder, mal: x + 120, x: 0, fart, v: fart, hopp: null, tid: 0, res: { perfekt: 0, bra: 0, riv: 0 }, slut: 0, start: 1.1, bra, perf, J: 0.7, hojd, txt: [], slowmo: 1, fi: 0 };
   L0.par = L0.mal / fart;
   L0.malFore = (D.NIVAER[S.niva].mal || []).map((m) => { const [a, b] = malVarde(m); return a >= b; });   // u3: vilka nivåmål loppet klarade
-  if(typ !== 'tran'){ const mot = typ === 'helg' ? Math.min(0.8, 0.25 + S.niva * 0.06) : k.mot; L0.mot = D.MOTSTANDARE.slice().sort(() => Math.random() - 0.5).slice(0, 5).map((namn) => {
+  if(typ !== 'tran'){ const mot = cup ? Math.min(0.8, 0.25 + S.niva * 0.06) : k.mot; L0.mot = D.MOTSTANDARE.slice().sort(() => Math.random() - 0.5).slice(0, 5).map((namn) => {
       let fel = 0; for(let i = 0; i < n; i++) if(Math.random() < Math.max(0.03, 0.34 - mot * 0.32)) fel += 4; return { namn, fel, tid: L0.par * (1.1 - mot * 0.1 + Math.random() * 0.08) }; }); }
   if(L0.mot) L0.folk = folkTill(L0);
   T.lopp = L0; C.scen = 'bana'; C.modal = null; musik(typ === 'tran' ? 'bana' : 'tavling'); P.h('lopp_start', { typ, klass: klassId || '' });
@@ -634,20 +660,20 @@ function loppKlart(){
     const alla = [...Lp.mot, { namn: h.namn, fel: Lp.res.riv * 4, tid: Lp.tid, jag: true }].sort((a, b) => a.fel - b.fel || a.tid - b.tid);
     const plac = alla.findIndex((a) => a.jag) + 1; res.lista = alla; res.plac = plac;
     const k = Lp.typ === 'tav' ? D.KLASSER.find((q) => q.id === Lp.klass) : null;
-    const prisBas = Lp.typ === 'helg' ? Math.round((D.KLASSER[Math.min(5, Math.floor(S.niva / 2))].pris[0]) * D.HELGCUP.pris) : 0;
+    const cup = cupFor(Lp.typ), prisBas = cup ? Math.round((D.KLASSER[Math.min(5, Math.floor(S.niva / 2))].pris[0]) * cup.pris) : 0;
     const arena = byggKlar('arena') ? 1.25 : 1;
     if(plac <= 3){
-      const typ = Lp.typ === 'helg' ? 'regnbage' : D.ROSETTER[plac];
+      const typ = cup ? cup.rosett : D.ROSETTER[plac];
       S.rosetter.tot++; S.rosetter[typ] = (S.rosetter[typ] || 0) + 1; h.rosetter++; res.rosett = typ;
-      res.mynt = Math.round((Lp.typ === 'helg' ? prisBas / plac : k.pris[plac - 1]) * arena); mynt(res.mynt);
+      res.mynt = Math.round((cup ? prisBas / plac : k.pris[plac - 1]) * arena); mynt(res.mynt);
       if(k) S.klass[k.id] = true;
       if(!S.forstaVinst){ S.forstaVinst = true; P.h('forsta_vinst'); }
       for(const [id, f] of Object.entries(D.FARGER)) if(f.las === 'rosett' && S.rosetter.tot >= f.n && !S.farger[id]){ S.farger[id] = true; res.nyFarg = id; }
       P.gladtOgonblick('rosett', S.speldagar.length);
       if(plac === 1) ljud('fanfar');
     } else { res.mynt = Math.round((k ? k.pris[2] : prisBas / 3) * 0.15); mynt(res.mynt); }
-    if(Lp.typ === 'helg') S.helg = dagStr();
-    P.h('tavling', { klass: Lp.klass || 'helg', plac });
+    if(Lp.typ === 'helg') S.helg = dagStr(); else if(cup) S.cup[cup.id] = dagStr();
+    P.h('tavling', { klass: Lp.klass || Lp.typ, plac });
   }
   res.malKlar = (D.NIVAER[S.niva].mal || []).filter((m, i) => { const [a, b] = malVarde(m); return Lp.malFore && !Lp.malFore[i] && a >= b; });
   T.senastRes = res; spara(); P.tillServern();
@@ -662,7 +688,7 @@ export function tillbakaFranLopp(){ T.lopp = null; C.modal = null; musik('stall'
 function ritaBana(dt){
   const Lp = T.lopp; if(!Lp){ C.scen = 'gard'; return; }
   loppTick(dt);
-  const h = hast(Lp.hast), my = markY(), tema = Lp.typ === 'tran' ? 'tran' : Lp.typ === 'helg' ? 'helg' : 'tav';
+  const h = hast(Lp.hast), my = markY(), cup = cupFor(Lp.typ), tema = Lp.typ === 'tran' ? 'tran' : cup ? cup.tema || 'helg' : 'tav', vinter = tema === 'vinter';
   // u2: kameran närmare. Hästen och hindren är ritade på nytt i dubbel storlek (fortfarande 1 bp = 2×2 punkter), och
   // banan rullar BZ gånger fortare på skärmen. Spelets avstånd och tider är desamma som förut.
   const hx = Math.round(C.W * 0.27 / 2) * 2, camX = Lp.x * BZ - hx, wx = (x) => Math.round(x * BZ - camX);
@@ -678,11 +704,11 @@ function ritaBana(dt){
   for(const [i, f, y] of lager){ const c = G.bakgrund(i, tema); const w = c.width * 2; let x0 = -((camX * f) % w); if(x0 > 0) x0 -= w; for(let x = x0; x < C.W; x += w) bild(c, x, y); }
   // marken
   const mx0 = Math.floor(camX / 32);
-  for(let i = 0; i <= Math.ceil(C.W / 32) + 1; i++){ const c = G.banmark(mx0 + i); bild(c, (mx0 + i) * 32 - camX, my - 16); }
+  for(let i = 0; i <= Math.ceil(C.W / 32) + 1; i++){ const c = G.banmark(mx0 + i, vinter); bild(c, (mx0 + i) * 32 - camX, my - 16); }
   // förgrunden under banan: gräs med buskar och blommor som rullar med kameran (inga tomma ytor)
   const fy = my - 16 + 56, gx0 = Math.floor(camX / 32);
-  for(let j = 0; fy + j * 32 < C.H; j++) for(let i = 0; i <= Math.ceil(C.W / 32) + 1; i++) bild(G.gras(gx0 + i, j), (gx0 + i) * 32 - camX, fy + j * 32);
-  for(let i = gx0 - 2; i <= gx0 + Math.ceil(C.W / 32) + 2; i++){ const r = ((i * 2654435761) >>> 0) % 7, sx = i * 32 - camX;
+  for(let j = 0; fy + j * 32 < C.H; j++) for(let i = 0; i <= Math.ceil(C.W / 32) + 1; i++) bild(G.gras(gx0 + i, j, vinter), (gx0 + i) * 32 - camX, fy + j * 32);
+  if(!vinter) for(let i = gx0 - 2; i <= gx0 + Math.ceil(C.W / 32) + 2; i++){ const r = ((i * 2654435761) >>> 0) % 7, sx = i * 32 - camX;
     if(r === 0) bild(G.buske(i), sx, fy + 18); else if(r === 3) bild(G.blommor(i), sx + 6, fy + 30); else if(r === 5) bild(G.blommor(i + 1), sx + 10, fy + 92); }
   if(Lp.typ !== 'tran'){ const pc = G.publik(Math.floor(C.t * 4) % 2); for(let x = -((camX * 0.75) % 128) - 128; x < C.W; x += 128) bild(pc, x, my - 70); }
   // a11: motståndarna bakom banan (fötterna på gräskanten bortom sanden), med namnet ovanför
@@ -717,6 +743,7 @@ function ritaBana(dt){
   for(const o of Lp.hinder) for(const b of o.los || []){ const sx = wx(b.x); if(sx < -120 || sx > C.W + 120) continue;
     const bc = G.bomLos(b.farg, b.len, Math.round(b.rot / (Math.PI / 8))); bild(bc, sx - bc.width, my + 4 + Math.round(b.y) - bc.height);
     if(b.damm > 0 && b.damm < 0.45){ const dc = G.dammpuff(Math.min(3, Math.floor(b.damm * 9))); bild(dc, sx - 24, my + b.mark - 6); bild(dc, sx + 4, my + b.mark - 4); } }
+  if(vinter) snofall(0, C.H, 60);   // s2: snöfall över banan i Nyårscupen, under texterna och knapparna
   g.restore();
   // texterna (Perfekt!, Bra!, Rivning) ovanför hästen
   for(const t of Lp.txt){ g.globalAlpha = Math.max(0, 1 - t.t / 1.1); text(t.s, hx + 30, my - 150 - Math.round(hy) - t.t * 40, { just: 'center', storlek: 22, farg: t.f, skugga: FARG.mork }); g.globalAlpha = 1; }
@@ -724,7 +751,7 @@ function ritaBana(dt){
   rundKnapp('paus', 10, C.st + 6, 44, 'vit', 'meny', L(['Pause', 'Paus']), () => { ljud('oppna'); M.oppna('paus'); });
   const klar = Lp.hinder.filter((o) => o.res).length;
   panel(66, C.st + 8, C.W - 76, 48, 'tra');
-  text(Lp.typ === 'tran' ? L(['Training', 'Träning']) : Lp.typ === 'helg' ? L(D.HELGCUP.namn) : L(D.KLASSER.find((k) => k.id === Lp.klass).namn), 80, C.st + 28, { storlek: 14, farg: FARG.ljus, max: C.W - 200 });
+  text(Lp.typ === 'tran' ? L(['Training', 'Träning']) : cup ? L(cup.namn) : L(D.KLASSER.find((k) => k.id === Lp.klass).namn), 80, C.st + 28, { storlek: 14, farg: FARG.ljus, max: C.W - 200 });
   text(L(['Jumps {0}/{1}', 'Hinder {0}/{1}'], klar, Lp.hinder.length), 80, C.st + 46, { storlek: 13, farg: '#f0e4cc' });
   text(L(['Faults {0}', 'Fel {0}'], Lp.res.riv * 4), C.W - 20, C.st + 28, { just: 'right', storlek: 14, farg: Lp.res.riv ? '#ff9a84' : FARG.ljus });
   text(`${Lp.tid.toFixed(1)} s`, C.W - 20, C.st + 46, { just: 'right', storlek: 13, farg: '#f0e4cc' });
@@ -773,6 +800,7 @@ function ritaHud(){
     ['sidVanner', 'kompisar', L(['Friends', 'Kompisar']), false, () => M.oppna('kompisar')],
   ];
   if(startpaketAktivt()) lista.push(['sidErbjudande', 'kop_ryttarpaket', tidKort((S.startpaket.visad + 72 * 3600e3 - Date.now()) / 1000), true, () => M.oppna('erbjudande', { fran: 'knapp' })]);
+  else if(sasongCup() && S.guide.klar){ const c = sasongCup(); lista.push(['sid_' + c.id, c.ikon, L(c.kort || c.namn), !cupKlar(c), () => M.oppna('tavla', { flik: c.id })]); }
   else if(arHelg() && S.guide.klar) lista.push(['sidHelg', 'helg', L(['Weekend Cup', 'Helgcupen']), !helgKlar(), () => M.oppna('tavla', { flik: 'helg' })]);
   else if(lektionNiva()){ const n = lektionKassa(); lista.push(['sidLektion', 'lektion', n > 0 ? tal(n) : L(['Lessons', 'Lektioner']), n >= 50, (xx, yy) => hamtaLektion(xx, yy)]); }
   const gap = (C.W - lista.length * d) / (lista.length + 1);
@@ -789,7 +817,7 @@ function ritaBricka(){
     ['navTavla', 'tavla', 'bla', L(['Show', 'Tävla']), () => valjTavla()], ['navBygg', 'bygg', 'gul', L(['Build', 'Bygg']), () => M.oppna('bygg')],
     ['navButik', 'butik', 'rod', L(['Shop', 'Butik']), () => M.oppna('butik', { fran: 'nav' })]];
   nav.forEach(([id, ik, f, et, fn], i) => rundKnapp(id, Math.round(gap + i * (d + gap)), y + 8, d, f, ik, et, () => { ljud('oppna'); fn(); },
-    { prick: (id === 'navButik' && startpaketAktivt()) || (id === 'navBygg' && kanBygga()) || (id === 'navTavla' && S.guide.klar && arHelg() && !helgKlar()) }));
+    { prick: (id === 'navButik' && startpaketAktivt()) || (id === 'navBygg' && kanBygga()) || (id === 'navTavla' && S.guide.klar && ((arHelg() && !helgKlar()) || (sasongCup() && !cupKlar(sasongCup())))) }));
 }
 const kanBygga = () => D.BYGGORDNING.some((id) => !S.bygg[id] && D.BYGG[id].niva <= S.niva && S.mynt >= D.BYGG[id].pris) || (S.boxar < boxTak() && !S.boxBygger && S.mynt >= D.boxPris(S.boxar));
 
@@ -983,7 +1011,7 @@ S.sessioner++; dagen();
 P.startaStats(befintlig);
 M.init({ spara, flyg, fest, mynt, betala, byggStart, boxStart, nyHast, ledigBox, folPals, oppnaBox, forsokLopp, tillbakaFranLopp, avbrytLopp, valjTrana,
   malVarde, malText, malKlara, nivaKlar, nastaNiva, gardNamn, uppdragVarde, guideStart, guideHoppa, startpaketAktivt, kanRida, byggKlar, boxTak, stjarnor,
-  snittBehov, vuxna, hast, arHelg, helgKlar, dagStr, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart });
+  snittBehov, vuxna, hast, arHelg, helgKlar, dagStr, idag, sasong, sasongCup, cupFor, cupKlar, rosettTyper, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart });
 P.startaButik(() => {});
 P.startaNotiser({ lage: () => { const f = S.hastar.filter((h) => h.fol).sort((a, b) => a.vuxen - b.vuxen)[0];
   return { hast: S.hastar[0]?.namn, fol: f ? { namn: f.namn, t: f.vuxen } : null, kassaFull: lektionNiva() ? S.lektion.t + D.LEKTION.maxTim * 3600e3 : null }; },
@@ -999,5 +1027,5 @@ requestAnimationFrame(loop);
 window.SPEL = { S: () => S, T, C, kn: () => C.KN.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })),
   guideMal: () => { const m = guideMal(); if(!m) return null; const k = m.id ? C.KN.filter((k) => m.id.test(k.id)).pop() : null; return { text: m.text, drag: !!m.drag, mal: k ? { id: k.id, x: k.x, y: k.y, w: k.w, h: k.h } : null }; },
   cam, nastaNiva, guideStart, oppna: (...a) => M.oppna(...a), oppnaBox, startLopp: (typ, id, k) => startLopp(typ, hast(id || S.hastar[0].id), k), hoppa, spara, mynt: (n) => mynt(n),
-  stor: () => ({ pos: T.hastPos, smuts: G.STOR?.smuts }), natt: (v) => { T.natt = v; },
+  stor: () => ({ pos: T.hastPos, smuts: G.STOR?.smuts }), natt: (v) => { T.natt = v; }, datum: (d) => { T.datum = d || null; return sasong()?.id || null; },
   nyttFol: (pals = 'palomino', ms = 300) => nyHast({ ras: 'ponny', pals, fol: true, vuxen: Date.now() + ms, foraldrar: [] }).id };

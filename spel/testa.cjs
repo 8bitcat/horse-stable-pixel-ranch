@@ -21,6 +21,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await p.evaluate(() => localStorage.clear()); await p.reload();
   await p.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
   await p.evaluate(() => window.SPEL.natt(false));   // a7: samma bilder dag som natt (natten provas för sig)
+  await p.evaluate(() => window.SPEL.datum('2026-12-20T12:00'));   // s2: samma bilder alla dagar (vinterveckan provas för sig)
   let n = 0; const bild = async (namn) => { n++; await p.waitForTimeout(250); await p.screenshot({ path: path.join(UT, PFX + String(n).padStart(2, '0') + '-' + namn + '.png') }); };
   const kn = () => p.evaluate(() => window.SPEL.kn());
   const tryck = async (re, vant = 300) => {
@@ -127,6 +128,27 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await tryck(/^dop$/, 400); await tryck(/^namnFalt$/, 200); await p.keyboard.type('Kanelbullen12345'); await p.keyboard.press('Enter'); await p.waitForTimeout(500); await bild('namn-omdopt');
   if((await p.evaluate(() => window.SPEL.S().hastar[0].namn)) !== 'Kanelbullen1') fel.push('omdöpet (högst 12 tecken) blev fel: ' + await p.evaluate(() => window.SPEL.S().hastar[0].namn));
   await tryck(/^tillbaka$/, 600);
+
+  // ---- s2: vinterveckan: snö, julgran och vintertäcken på gården, och Nyårscupen med snöflingerosetten ----
+  if((await p.evaluate(() => window.SPEL.datum('2026-12-28T12:00'))) !== 'vinter') fel.push('vinterveckan startade inte 28 dec');
+  await p.evaluate(() => { const s = window.SPEL.S(); for(const h of s.hastar) h.behov = { mat: 100, ren: 100, glad: 100 }; window.SPEL.T.box = null; window.SPEL.C.modal = null; window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; });
+  await p.waitForTimeout(1600); await bild('vinter-gard-tips');
+  await p.evaluate(() => { window.SPEL.T.tipsNu = null; }); await p.waitForTimeout(300); await bild('vinter-gard');
+  if(!(await kn()).some((k) => k.id === 'sid_nyar')) fel.push('Nyårscupen saknas i snabbraden');
+  await tryck(/^sid_nyar$/, 500); await bild('vinter-nyarscupen');
+  if((await S()).modal !== 'tavla' || !(await kn()).some((k) => k.id === 'flik_nyar')) fel.push('Nyårscupens flik öppnades inte');
+  await tryck(/^cupStart$/, 400);
+  if((await S()).scen !== 'bana') fel.push('Nyårscupen startade inte');
+  await p.evaluate(() => { for(const m of window.SPEL.T.lopp?.mot || []) m.fel = 99; });   // motståndarna river allt, så att rosetten vinns
+  await p.waitForTimeout(1400); await bild('vinter-bana');
+  for(let i = 0; i < 200 && (await S()).scen === 'bana' && !(await S()).modal; i++){ if(i % 3 === 0) await p.keyboard.press('Space'); await p.waitForTimeout(150); }
+  await p.waitForTimeout(1500); await bild('vinter-resultat');
+  if((await p.evaluate(() => window.SPEL.T.senastRes?.rosett)) !== 'snoflinga' || !(await p.evaluate(() => window.SPEL.S().rosetter.snoflinga === 1))) fel.push('snöflingerosetten delades inte ut');
+  await stang(); await p.evaluate(() => { window.SPEL.T.lopp = null; window.SPEL.C.scen = 'gard'; window.SPEL.oppna('mal'); }); await p.waitForTimeout(400); await bild('vinter-rosettvagg'); await stang();
+  if((await p.evaluate(() => window.SPEL.datum('2027-01-07T12:00'))) !== null) fel.push('vinterveckan slog inte av sig efter 6 jan');
+  await p.evaluate(() => { window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; }); await p.waitForTimeout(400); await bild('efter-vinter');
+  if((await kn()).some((k) => k.id === 'sid_nyar')) fel.push('Nyårscupen syns efter 6 jan');
+  await p.evaluate(() => window.SPEL.datum('2026-12-20T12:00'));
 
   // ---- nivåerna: hoppa upp nivå för nivå ----
   for(let i = 0; i < 9; i++){

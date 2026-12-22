@@ -363,4 +363,9 @@ export default {
   "Save": "Kaydet",
   "Keep {0}": "{0} kalsın",
   "Tap the pencil to give {0} a new name.": "{0} adını değiştirmek için kaleme dokun.",
+  "New Year Cup": "Yılbaşı Kupası",
+  "Ride the New Year Cup": "Yılbaşı Kupasında yarış",
+  "Only from {0} to {1}: a snowy course and a snowflake rosette for the top three. Once a day.": "Yalnızca {0} – {1}: karlı bir parkur ve ilk üçe kar tanesi rozeti. Günde bir kez.",
+  "Winter Week! Snow on the farm, and the New Year Cup is open until 6 January.": "Kış Haftası! Çiftlikte kar var ve Yılbaşı Kupası 6 Ocak'a kadar açık.",
+  "New Year": "Yılbaşı",
 };
