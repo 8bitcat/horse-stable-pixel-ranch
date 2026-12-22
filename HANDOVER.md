@@ -34,3 +34,20 @@
 3. **Avslag från Apple:** rätta på **master** (utan `uppd`), bygg nytt (BYGGKO, `ios-linux/bygg.sh ranch 1.0`) och
    skicka in igen med `node asc/asc-app.mjs bygge` och `skicka`. Annars hamnar 42 ogranskade ändringar i bygget.
 4. Kör ingen vänteloop. Tornet meddelar Apples beslut.
+
+## Öppna frågor (rekommenderat val står först, inget väntar på svar)
+- Nattläget (a7): mellan 22 och 07 sover de vuxna hästarna i boxarna och hagen står tom. Behålls om Carl inte säger annat.
+- Badet (s9) görs i boxen och inte i bassängen. Bassängen låses upp först på nivå 6.
+- Ger en kompis morötter två dagar i rad innan mottagaren öppnar rutan räknas bara en (s7). Det håller nere skrivningarna.
+
+## Bevis
+- Commits per del: `git log master..uppd --oneline` (worktree `C:\GamesProjects\horse-stable-pixel-ranch-uppd`). Branchen
+  `uppd` är också pushad till GitHub som säkerhetskopia.
+- Skärmbilder: `spel/bilder/test/` i worktreen (sv-15 … sv-91 och motsvarande de-/enS-).
+- Ett val per del står i BESLUT.md i `uppd`. Framsteg syns i tornet på `/jobb` (42/44, p7/p8 väntar).
+- Servertest: `server/test.mjs` mot en lokal `wrangler dev --port 8841 --local` gav «SERVERTEST GODKÄNT».
+
+## Inget pågår
+Inga vakter, loopar eller köjobb körs från den här sessionen. Väck sessionen när 1.0 är READY_FOR_SALE (punkt 2 ovan)
+eller vid ett avslag från Apple (punkt 3).
+
