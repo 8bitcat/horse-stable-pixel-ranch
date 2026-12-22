@@ -539,10 +539,26 @@ function startLopp(typ, h, klassId){
   L0.malFore = (D.NIVAER[S.niva].mal || []).map((m) => { const [a, b] = malVarde(m); return a >= b; });   // u3: vilka nivåmål loppet klarade
   if(typ !== 'tran'){ const mot = typ === 'helg' ? Math.min(0.8, 0.25 + S.niva * 0.06) : k.mot; L0.mot = D.MOTSTANDARE.slice().sort(() => Math.random() - 0.5).slice(0, 5).map((namn) => {
       let fel = 0; for(let i = 0; i < n; i++) if(Math.random() < Math.max(0.03, 0.34 - mot * 0.32)) fel += 4; return { namn, fel, tid: L0.par * (1.1 - mot * 0.1 + Math.random() * 0.08) }; }); }
+  if(L0.mot) L0.folk = folkTill(L0);
   T.lopp = L0; C.scen = 'bana'; C.modal = null; musik(typ === 'tran' ? 'bana' : 'tavling'); P.h('lopp_start', { typ, klass: klassId || '' });
   if(guide) guideSteg(GS.HOPP);
 }
 const markY = () => Math.round(C.H * 0.66 / 2) * 2;
+// a11: motståndarna syns. Tre väntar i startfållan vid starten, en galopperar förbi bakom banan och en rider tillbaka åt
+// andra hållet mot framridningen. De är ritade i gårdens storlek (samma 2×2-pixlar), så att de ser ut att vara längre bort.
+const FOLK_RAS = ['ponny', 'fjord', 'arab', 'varmblod', 'kallblod'], FOLK_PALS = ['brun', 'svart', 'skimmel', 'palomino', 'black', 'skack', 'fux'];
+function folkTill(Lp){
+  return Lp.mot.map((m, i) => { const k = [...m.namn].reduce((s, c) => s * 31 + c.charCodeAt(0), 7) >>> 0;
+    const look = { ras: FOLK_RAS[k % FOLK_RAS.length], pals: FOLK_PALS[(k >> 3) % FOLK_PALS.length], schabrak: HFARG[(k >> 6) % HFARG.length], hjalm: HFARG[(k >> 9) % HFARG.length], ryttare: true, sadel: true };
+    if(i < 3) return { namn: m.namn, look, x: 58 + i * 46, falla: true, spegel: i === 1 };
+    return i === 3 ? { namn: m.namn, look, v: Lp.fart * 1.6, vid: Lp.mal * 0.22 } : { namn: m.namn, look, v: -Lp.fart * 0.45, vid: Lp.mal * 0.55, spegel: true }; });
+}
+function folkTick(Lp, dt){
+  const hx = Math.round(C.W * 0.27 / 2) * 2;
+  for(const f of Lp.folk || []){ if(f.falla || f.borta) continue;
+    if(!f.aktiv){ if(Lp.x >= f.vid){ f.aktiv = true; f.x = f.v > 0 ? Lp.x - (hx + 110) / BZ : Lp.x + (C.W - hx + 110) / BZ; } continue; }
+    f.x += f.v * dt; const sx = f.x * BZ - (Lp.x * BZ - hx); if(sx < -200 || sx > C.W + 200) f.borta = true; }
+}
 const BZ = 1.6;   // u2: hur mycket fortare banan rullar på skärmen när kameran är närmare (världens x → skärmens x)
 function nastaHinder(Lp){ return Lp.hinder.find((o) => !o.res); }
 function hoppa(){
@@ -580,6 +596,7 @@ function loppTick(dt){
   if(Lp.vingel){ Lp.vingel.t += sdt; if(Lp.vingel.t >= Lp.vingel.seq.length * 0.09) Lp.vingel = null; }
   if(Lp.skak > 0) Lp.skak -= dt;
   for(const ob of Lp.hinder) for(const b of ob.los || []) bomTick(b, sdt);
+  folkTick(Lp, sdt);
   for(const t of Lp.txt) t.t += dt; Lp.txt = Lp.txt.filter((t) => t.t < 1.1);
   if(Lp.x >= Lp.mal - 60 && !Lp.slut){ Lp.slut = 0.01; ljud(Lp.typ === 'tran' ? 'gnagg' : 'applad'); }
 }
@@ -664,6 +681,13 @@ function ritaBana(dt){
   for(let i = gx0 - 2; i <= gx0 + Math.ceil(C.W / 32) + 2; i++){ const r = ((i * 2654435761) >>> 0) % 7, sx = i * 32 - camX;
     if(r === 0) bild(G.buske(i), sx, fy + 18); else if(r === 3) bild(G.blommor(i), sx + 6, fy + 30); else if(r === 5) bild(G.blommor(i + 1), sx + 10, fy + 92); }
   if(Lp.typ !== 'tran'){ const pc = G.publik(Math.floor(C.t * 4) % 2); for(let x = -((camX * 0.75) % 128) - 128; x < C.W; x += 128) bild(pc, x, my - 70); }
+  // a11: motståndarna bakom banan (fötterna på gräskanten bortom sanden), med namnet ovanför
+  if(Lp.folk){ const fot = my - 6, sk = G.skuggaHast(30);
+    Lp.folk.forEach((f, i) => { if(!f.falla && (!f.aktiv || f.borta)) return; const sx = wx(f.x); if(sx < -120 || sx > C.W + 120) return;
+      const rid = !f.falla, c = G.ryttareHast({ ...f.look, anim: rid ? 'galopp' : 'idle', fi: rid ? Math.floor(C.t * 12 + i) % 6 : Math.floor(C.t * 2 + i) % 4 });
+      bild(sk, sx - sk.width, fot - 4); bildFot(c, sx, fot, !!f.spegel);
+      text(f.namn, sx, fot - c.height * 2 + 16, { just: 'center', storlek: 11, farg: FARG.ljus, skugga: FARG.mork }); });
+    const fs = Lp.folk.filter((f) => f.falla); if(fs.length){ const fc = G.falla(80), mitt = (fs[0].x + fs[fs.length - 1].x) / 2; bildFot(fc, wx(mitt), fot + 2); } }
   // avsprångspilarna och hindren. a5: pilen ligger där hästens framhovar ska vara när man trycker (FRAM punkter framför
   // hästens mitt), och den tänds och blinkar när det är dags.
   const FRAM = 16, nasta = nastaHinder(Lp);

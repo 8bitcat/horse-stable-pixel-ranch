@@ -461,6 +461,11 @@ export function hageFram(b){ return memo('hagef' + b, () => { const P = Pix(b, 1
   for(let i = 0; i <= n; i++){ const x = Math.round(i * (b - 3) / n); if(x + 3 <= g0 - 3 || x >= g1 + 3) stolpe(P, x, 0, 11); }
   stolpe(P, g0 - 3, 0, 11); stolpe(P, g1, 0, 11); P.rect(g0 - 3, 0, 3, 1, VITT[0]); P.rect(g1, 0, 3, 1, VITT[0]);
   return ut(P); }); }
+// a11: startfållan vid tävlingsbanan sedd från sidan: b bp bred, 16 bp hög, stolpar var 16:e bp och två slanor i trä
+export function falla(b){ return memo('falla' + b, () => { const P = Pix(b, 16), n = Math.max(1, Math.round((b - 3) / 16));
+  slana(P, 1, 5, b - 2); slana(P, 1, 10, b - 2);
+  for(let i = 0; i <= n; i++) stolpe(P, Math.round(i * (b - 3) / n), 1, 15);
+  return ut(P, [(b - 1) / 2, 15, b / 2, 1]); }); }
 export function vattenkar(){ return memo('vkar', () => { const P = Pix(20, 12); bx(P, 1, 3, 18, 7, [TRA[0], TRA[1], TRA[3]]); P.rect(2, 4, 16, 2, VATTEN[1]); P.rect(2, 4, 16, 1, VATTEN[0]); P.px(5, 5, 0xffffff); P.px(12, 4, 0xffffff); P.px(13, 5, VATTEN[2]);
   P.rect(4, 6, 1, 4, STAL[3]); P.rect(15, 6, 1, 4, STAL[3]); P.rect(2, 10, 2, 1, TRA[3]); P.rect(16, 10, 2, 1, TRA[4]); for(let x = 2; x < 18; x += 3) P.px(x, 8, TRA[2]); return ut(P, [10, 10, 9, 1]); }); }
 export function hobal(v){ const k = (v | 0) & 1; return memo('hobal' + k, () => { const P = Pix(16, 14);

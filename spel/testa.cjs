@@ -85,8 +85,13 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
 
   // ---- en tävling i ponnyklassen ----
   await p.evaluate(() => { const s = window.SPEL.S(); for(const h of s.hastar) h.behov = { mat: 100, ren: 100, glad: 100 }; });
-  await p.evaluate(() => window.SPEL.startLopp('tav', null, 'c')); await p.waitForTimeout(1500); await bild('bana-tavling');
-  for(let i = 0; i < 60 && (await S()).scen === 'bana' && !(await S()).modal; i++){ await p.keyboard.press('Space'); await p.waitForTimeout(450); }
+  await p.evaluate(() => window.SPEL.startLopp('tav', null, 'c')); await p.waitForTimeout(400); await bild('bana-startfallan');   // a11: motståndarna väntar i startfållan
+  if(!(await p.evaluate(() => window.SPEL.T.lopp?.folk?.length === 5))) fel.push('motståndarna syns inte i tävlingen');
+  await p.waitForTimeout(850); await bild('bana-tavling');
+  let forbi = false;
+  for(let i = 0; i < 160 && (await S()).scen === 'bana' && !(await S()).modal; i++){ if(i % 3 === 0) await p.keyboard.press('Space'); await p.waitForTimeout(150);
+    if(!forbi && await p.evaluate(() => { const L = window.SPEL.T.lopp, C = window.SPEL.C, hx = Math.round(C.W * 0.27 / 2) * 2; return !!L?.folk?.some((f) => { const sx = (f.x - L.x) * 1.6 + hx; return f.aktiv && !f.borta && sx > 160 && sx < C.W - 40; }); })){ forbi = true; await bild('bana-motstandare-forbi'); } }
+  if(!forbi) fel.push('ingen motståndare red förbi');
   await p.waitForTimeout(1500); await bild('resultat-tavling'); console.log('efter tävlingen:', await S());
   await stang(); await p.evaluate(() => { window.SPEL.C.scen = 'gard'; });
 

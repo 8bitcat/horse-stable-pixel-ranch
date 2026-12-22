@@ -379,9 +379,9 @@ const TYPER = {
         text(L(['Coat colour: {0}', 'Pälsfärg: {0}'], L(D.PALS[h.pals].namn)), x + 58, y + 136, { storlek: 16, max: w - 60 });
         text(L(['{0} colours in the coat book', '{0} färger i pälsboken'], `${D.PALSBOK.filter((p) => S().pals[p]).length}/${D.PALSBOK.length}`), x + 58, y + 156, { storlek: 13, farg: FARG.gron, max: w - 60 });
         g.globalAlpha = 1; }
-      stycke(h.box >= 0 ? L(['{0} has moved into a stall and can be ridden today!', '{0} har flyttat in i en box och kan ridas idag!'], h.namn) : L(['{0} needs a free stall. Build one!', '{0} behöver en ledig box. Bygg en!'], h.namn), x, y + 186, w, { storlek: 14 });
-      knapp('folVuxenOk', x, y + 232, w, 46, h.box >= 0 ? L(['Ride {0}', 'Rid {0}'], h.namn) : L(['Build a stall', 'Bygg en box']), () => { if(h.box >= 0){ C.modal = null; F.oppnaBox(h.id); } else oppna('nyBox'); }, { farg: 'gul' });
-      knapp('folVuxenPals', x, y + 286, w, 40, L(['Coat book', 'Pälsbok']), () => { ljud('oppna'); oppna('palsbok'); }, { farg: 'vit', storlek: 14, ikon: 'pals' }); }, 400); },
+      const sh = stycke(h.box >= 0 ? L(['{0} has moved into a stall and can be ridden today!', '{0} har flyttat in i en box och kan ridas idag!'], h.namn) : L(['{0} needs a free stall. Build one!', '{0} behöver en ledig box. Bygg en!'], h.namn), x, y + 186, w, { storlek: 14 }), ky = y + 186 + Math.max(40, sh) + 6;   // texten kan ta tre rader på vissa språk
+      knapp('folVuxenOk', x, ky, w, 46, h.box >= 0 ? L(['Ride {0}', 'Rid {0}'], h.namn) : L(['Build a stall', 'Bygg en box']), () => { if(h.box >= 0){ C.modal = null; F.oppnaBox(h.id); } else oppna('nyBox'); }, { farg: 'gul' });
+      knapp('folVuxenPals', x, ky + 54, w, 40, L(['Coat book', 'Pälsbok']), () => { ljud('oppna'); oppna('palsbok'); }, { farg: 'vit', storlek: 14, ikon: 'pals' }); }, 416); },
   // ---------- Saga i hagen (köpet visas där bristen syns) ----------
   saga(){
     const har = S().kop.saga || S().kop.mastargard;
