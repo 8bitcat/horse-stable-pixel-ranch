@@ -1,4 +1,4 @@
-# Överlämning – Horse Stable: Pixel Ranch (21 dec 2026, kväll)
+# Överlämning – Horse Stable: Pixel Ranch (22 dec 2026)
 
 ## Läget
 - **1.0 bygge 2 ligger hos App Review** (inskick c1374945, AFTER_APPROVAL, alla 6 köpen i samma inskick).
@@ -10,24 +10,27 @@
   (`tools/granskningsfilm.cjs`).
 - Apprapporten: https://kingensdator.taildec823.ts.net/rapport/horse-stable-pixel-ranch/
 - Stiljämförelsen: https://kingensdator.taildec823.ts.net/rapport/horse-stable-pixel-ranch-stil/
-- Ljudet: 1.0 har syntljud. GPU-jobbet gpu:97 (job-000367, `tools/ljud/`) gör 3 låtar och 25 ljud, och
-  `hs_commit.sh` committar `spel/audio` när det är klart.
+- Ljudet: 1.0 har syntljud. Den egna musiken (3 låtar) och 25 ljud ligger i `spel/audio` (e1e88a2) och kommer med i 1.0.1.
 
-## Carls 44 val ur rapporten
-- Byggs i worktree `C:\GamesProjects\horse-stable-pixel-ranch-uppd` (branch `uppd`).
-- Omgång 1 (u, m, p) pågår med en agent. a4 och huvuddelen av u1 ingår redan i bygge 2.
-- Framsteg: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport horse-stable-pixel-ranch --klar <id>`.
-- Omgång 2: animationerna a1, a7, a8, a9, a10, a11.
-- Omgång 3: utbyggnaderna s1, s2, s3, s4, s5, s7 (+ servern), s8 (väntar på musiken) och s9.
-- p7 (produktsidan, PPO-test) görs i App Store Connect när det finns två veckors siffror: `--vantar p7`.
-- p8 (Vinterpaketet) är ett nytt köp och kräver en ny appversion.
+## Carls 44 val ur rapporten (läge 22 dec)
+- **42 av 44 är byggda** i worktree `C:\GamesProjects\horse-stable-pixel-ranch-uppd` (branch `uppd`, senaste 31162e4),
+  med en commit per del och en rad per del i BESLUT.md. sv, de och en-stor ger «inga fel», och i18n-koll ger 0 fel i 13 språk.
+  `master` är inmergad i `uppd` (musiken och serverfixen finns med).
+- **p7** (produktsidan, PPO) och **p8** (Vinterpaketet, nytt köp) står som «väntar» i tornet. Båda görs när 1.0 är
+  READY_FOR_SALE.
+- **s7 (kompisar) behöver servern:** nya `/morot` och `/spoke` plus nya fält i `/vanner`. Ändringen är bakåtkompatibel
+  och testad lokalt (`server/test.mjs` GODKÄNT), men inte driftsatt. Den skriver högst en rad per morot eller per
+  förbättrad ritt.
+- **s2 (Vinterveckan och Nyårscupen) gäller 27 dec–6 jan.** Den syns bara om 1.0.1 hinner ut innan dess, och stänger
+  av sig själv 7 jan.
 
 ## Nästa steg
-1. **Publicera ingen självuppdatering medan 1.0 ligger hos App Review.**
-2. Bygg klart omgångarna i worktreen. Kör `node spel/testa.cjs --lang sv|de|en --snabb` (alla ska ge «inga fel»)
-   och i18n-koll med 0 fel. Granska bilderna och merga `uppd` till `master` del för del.
-3. När 1.0 står som **READY_FOR_SALE**: `node tools/slapp.mjs 1.0.1 "<vad som är nytt>"` (tar med `spel/audio` om
-   ljudet är klart). Skicka sedan klart.mjs-notisen (`--typ slappt`).
-4. Avslag från Apple: läs beskedet, rätta, bygg nytt (BYGGKO, `ios-linux/bygg.sh ranch 1.0`) och skicka in igen
-   med `node asc/asc-app.mjs bygge` + `skicka`.
-5. Kör ingen vänteloop. Tornet meddelar Apples beslut.
+1. **Publicera ingen självuppdatering och merga inte `uppd` medan 1.0 ligger hos App Review.**
+2. När 1.0 står som **READY_FOR_SALE**, i den här ordningen:
+   1. `git merge uppd` i master och kör `node spel/testa.cjs --lang sv --snabb` för att se «inga fel».
+   2. Driftsätt servern: `cd server && npx wrangler deploy`. Kolla sedan att `/vanner` svarar.
+   3. Kör `node tools/slapp.mjs 1.0.1 "<vad som är nytt>"` och skicka klart.mjs-notisen (`--typ slappt`).
+   4. Bocka av p7 och p8 i App Store Connect.
+3. **Avslag från Apple:** rätta på **master** (utan `uppd`), bygg nytt (BYGGKO, `ios-linux/bygg.sh ranch 1.0`) och
+   skicka in igen med `node asc/asc-app.mjs bygge` och `skicka`. Annars hamnar 42 ogranskade ändringar i bygget.
+4. Kör ingen vänteloop. Tornet meddelar Apples beslut.
