@@ -20,6 +20,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await p.goto(`http://127.0.0.1:${port}/index.html?lang=${LANG}&testkop=1&testnotis=1&notch=1`);
   await p.evaluate(() => localStorage.clear()); await p.reload();
   await p.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
+  await p.evaluate(() => window.SPEL.natt(false));   // a7: samma bilder dag som natt (natten provas för sig)
   let n = 0; const bild = async (namn) => { n++; await p.waitForTimeout(250); await p.screenshot({ path: path.join(UT, PFX + String(n).padStart(2, '0') + '-' + namn + '.png') }); };
   const kn = () => p.evaluate(() => window.SPEL.kn());
   const tryck = async (re, vant = 300) => {
@@ -91,6 +92,13 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   for(let i = 0; i < 3; i++){ await p.waitForTimeout(i ? 120 : 200); await p.screenshot({ path: path.join(UT, PFX + String(++n).padStart(2, '0') + '-rivning-' + i + '.png') }); }
   if(!(await p.evaluate(() => window.SPEL.T.lopp?.hinder.some((o) => o.los?.length)))) fel.push('rivningen släppte ingen bom');
   await p.evaluate(() => window.SPEL.T.lopp && (window.SPEL.T.lopp.slut = 0.01)); await p.waitForTimeout(1800); await stang(); await p.evaluate(() => { window.SPEL.T.lopp = null; window.SPEL.C.scen = 'gard'; });
+
+  // ---- a7: hästen i boxdörren gnäggar när man kommer ut på gården, och sover på natten ----
+  await p.evaluate(() => { const s = window.SPEL.S(); s.hastar[0].behov = { mat: 55, ren: 30, glad: 55 }; window.SPEL.natt(false); window.SPEL.C.scen = 'box'; });
+  await p.waitForTimeout(100); await p.evaluate(() => { window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; });
+  await p.waitForTimeout(450); await p.screenshot({ path: path.join(UT, PFX + String(++n).padStart(2, '0') + '-gard-gnagg.png') });
+  if(!(await p.evaluate(() => !!window.SPEL.T.gnagg))) fel.push('gnägget startade inte');
+  await p.evaluate(() => window.SPEL.natt(true)); await bild('gard-natt'); await p.evaluate(() => window.SPEL.natt(false));
 
   // ---- nivåerna: hoppa upp nivå för nivå ----
   for(let i = 0; i < 9; i++){

@@ -72,7 +72,11 @@ function hastTick(h, nu){
 function smutsFolj(h){ const mal = Math.min(8, Math.round((100 - h.behov.ren) / 12.5)); let n = h.smuts.filter(Boolean).length;
   for(let i = 0; i < 8 && n < mal; i++){ const j = (i * 3 + h.id) % 8; if(!h.smuts[j]){ h.smuts[j] = 1; n++; } } }
 // En häst är ute i hagen när den är glad och mätt (och inte är den man tittar på)
-const iHagen = (h) => !h.fol && h.box >= 0 && S.guide.klar && h.behov.mat >= 60 && h.behov.glad >= 60 && h.behov.ren >= 50 && (T.box !== h.id);
+// a7: på natten (22–07 på telefonens klocka) står alla vuxna hästar i sina boxar och sover
+export const natt = () => S.guide.klar && (T.natt ?? (() => { const t = new Date().getHours(); return t >= 22 || t < 7; })());   // guiden visar alltid en vaken Kanel
+const iHagen = (h) => !h.fol && h.box >= 0 && S.guide.klar && !natt() && h.behov.mat >= 60 && h.behov.glad >= 60 && h.behov.ren >= 50 && (T.box !== h.id);
+// a7: en mätt och glad häst i boxdörren gnäggar när man kommer ut på gården (en i taget, från vänster)
+const gladIBox = (h) => h.behov.glad >= 50 && h.behov.mat >= 40;
 export function ledigBox(){ for(let i = 0; i < S.boxar; i++) if(!S.hastar.some((h) => !h.fol && h.box === i)) return i; return -1; }
 export function nyHast(o){
   const h = { id: S.nid++, namn: o.namn || hittaNamn(), ras: o.ras, pals: o.pals, stats: o.stats ? [...o.stats] : [...D.RASER[o.ras].bas],
@@ -287,11 +291,14 @@ function ritaBox(b, nu){
   const y = wy(b.y), x = b.x, byggd = b.i < S.boxar, h = S.hastar.find((q) => !q.fol && q.box === b.i);
   if(byggd){
     if(h && !iHagen(h)){
-      const a = T.anim.get(h.id) || 'idle';
-      const c = G.hastHuvud({ ras: h.ras, pals: h.pals, anim: a, fi: Math.floor(C.t * 4 + h.id) % 4, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null });
+      let a = T.anim.get(h.id) || 'idle', fi = Math.floor(C.t * 4 + h.id) % 4;
+      const sover = natt(), gn = T.gnagg && !sover && gladIBox(h) ? C.t - T.gnagg.t0 - b.i * 0.45 : -1;
+      if(sover){ a = 'sover'; fi = 0; }
+      else if(gn >= 0 && gn < 1.1){ a = 'gnagg'; fi = Math.floor(gn * 6) % 2; if(!T.gnagg.ljud){ T.gnagg.ljud = true; ljud('gnagg'); } }
+      const c = G.hastHuvud({ ras: h.ras, pals: h.pals, anim: a, fi, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null });
       bild(c, x + 30 - c.width, y + 50 - c.height * 2);
       bild(G.boxDorr('oppen'), x, y + 32);
-      const bub = behovBubbla(h); if(bub) bild(G.bubbla(bub), x + 38, y - 18 + Math.round(Math.sin(C.t * 4 + h.id) * 2) * 2);
+      const bub = sover ? 'zzz' : behovBubbla(h); if(bub) bild(G.bubbla(bub), x + 38, y - 18 + Math.round(Math.sin(C.t * (sover ? 1.6 : 4) + h.id) * 2) * 2);
     } else bild(G.boxDorr('tom'), x, y + 32);
     if(h){ bild(G.namnskylt('#e8b878'), x + 12, y - 14); text(h.namn, x + 30, y - 2, { just: 'center', storlek: 11, farg: FARG.ljus, skugga: FARG.mork, max: 70 });
       for(let i = 0; i < Math.min(3, h.godsel || 0); i++) bild(G.godselHog(i), x + 4 + i * 18, y + 62); }
@@ -893,6 +900,8 @@ function loop(nu){
   sparTid += dt; if(sparTid > 5){ sparTid = 0; spara(); }
   g.setTransform(C.dpr, 0, 0, C.dpr, 0, 0); g.imageSmoothingEnabled = false;
   C.KN.length = 0; T.myntMal = null;
+  if(C.scen === 'gard' && T.forraScen !== 'gard') T.gnagg = { t0: C.t + 0.35 };   // a7: man kommer ut på gården
+  T.forraScen = C.scen;
   if(C.scen === 'gard'){ ritaGard(dt); ritaHud(); ritaBricka(); }
   else if(C.scen === 'box') ritaBoxScen(dt);
   else if(C.scen === 'bana') ritaBana(dt);
@@ -922,7 +931,7 @@ P.startaNotiser({ lage: () => { const f = S.hastar.filter((h) => h.fol).sort((a,
   serverInfo: () => ({ stjarnor: S.niva + 1, svit: S.gava.svit | 0, idag: S.dag?.st.tavla | 0 }), oppnad: () => {} });
 P.startaUppdatering();
 if(!S.guide.klar && S.guide.steg > GS.BOX) guideStart();
-document.addEventListener('visibilitychange', () => { if(document.hidden) spara(); else { dagen(); } });
+document.addEventListener('visibilitychange', () => { if(document.hidden) spara(); else { dagen(); if(C.scen === 'gard') T.gnagg = { t0: C.t + 0.5 }; } });
 musik('stall');
 document.fonts?.load?.('16px Pix').catch(() => {});
 requestAnimationFrame(loop);
@@ -931,4 +940,4 @@ requestAnimationFrame(loop);
 window.SPEL = { S: () => S, T, C, kn: () => C.KN.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })),
   guideMal: () => { const m = guideMal(); if(!m) return null; const k = m.id ? C.KN.filter((k) => m.id.test(k.id)).pop() : null; return { text: m.text, drag: !!m.drag, mal: k ? { id: k.id, x: k.x, y: k.y, w: k.w, h: k.h } : null }; },
   cam, nastaNiva, guideStart, oppna: (...a) => M.oppna(...a), oppnaBox, startLopp: (typ, id, k) => startLopp(typ, hast(id || S.hastar[0].id), k), hoppa, spara, mynt: (n) => mynt(n),
-  stor: () => ({ pos: T.hastPos, smuts: G.STOR?.smuts }) };
+  stor: () => ({ pos: T.hastPos, smuts: G.STOR?.smuts }), natt: (v) => { T.natt = v; } };
