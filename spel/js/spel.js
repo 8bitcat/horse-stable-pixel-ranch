@@ -277,8 +277,8 @@ function ritaGard(dt){
   for(const b of GL.box) ritaBox(b, nu);
   // småsaker längs stigarna: blommor, buskar, mjölkkannor, lådor och stenar
   const deko = (c, x, y) => bildFot(c, GL.ox + x, wy(y)), hy0 = GL.hage.y, g2 = GL.grus2;
-  if(!sno){ deko(G.blommor(1), 24, GL.grus1 + 2); deko(G.blommor(0), 366, GL.grus1 + 2); }
-  deko(G.smasak('mjolk'), 10, GL.grus1 - 6); deko(G.smasak('lador'), 378, GL.grus1 - 4);
+  if(!sno){ deko(G.blommor(1), 52, GL.grus1 + 6); deko(G.blommor(0), 334, GL.grus1 + 6); }
+  deko(G.smasak('mjolk'), 22, GL.grus1 + 6); deko(G.smasak('lador'), 368, GL.grus1 + 6);
   // hagen
   const hg = GL.hage, hx = hg.x, hy = wy(hg.y);
   bild(G.vattenkar(), hx + 300, hy + 30); bild(G.hobal(0), hx + (sas?.gran ? 76 : 24), hy + 26);   // s2: höbalen flyttar åt julgranen
@@ -318,7 +318,7 @@ function ritaGard(dt){
   }
   bild(G.hageFram(hg.b), hx, hy + (hg.h - 12) * 2);
   if(!sno) for(const [i, x] of [[0, 34], [2, 96], [1, 284], [0, 352]]) deko(G.blommor(i), x, hy0 + 160);
-  for(let r = 1; r < 4; r++){ const y = g2 + 34 + r * 150 - 4; if(!sno){ deko(G.blommor(r), 196, y - 40); } deko(r === 2 ? G.smasak('stubbe') : G.smasak('sten'), 196, y); }
+  for(let r = 1; r < 4; r++){ const y = g2 + 34 + r * 150 - 4; if(!sno){ deko(G.blommor(r), 196, y - 40); } if(r !== 2) deko(G.smasak(r === 1 ? 'sten' : 'stubbe'), 196, y); }
   // platserna: banan, byggnaderna och rosettväggen
   for(const p of GL.platser) ritaPlats(p, nu);
   // effekter i världen
@@ -351,7 +351,7 @@ function ritaBox(b, nu){
       bild(G.boxDorr('oppen'), x, y + 32);
       const bub = sover ? 'zzz' : behovBubbla(h); if(bub) bild(G.skumBubbla(bub), x + 38, y - 18 + Math.round(Math.sin(C.t * (sover ? 1.6 : 4) + h.id) * 2) * 2);
     } else bild(G.boxDorr('tom'), x, y + 32);
-    if(h){ bild(G.namnskylt('#e8b878'), x - 4, y - 16); text(h.namn, x + 30, y - 3, { just: 'center', storlek: 12, farg: FARG.ljus, skugga: FARG.mork, max: 60 });
+    if(h){ bild(G.namnskylt('#e8b878'), x - 10, y - 16); text(h.namn, x + 30, y - 3, { just: 'center', storlek: bredd(h.namn, 12) > 72 ? 11 : 12, farg: FARG.ljus, skugga: FARG.mork, max: 76 });
       for(let i = 0; i < Math.min(3, h.godsel || 0); i++) bild(G.godselHog(i), x + 4 + i * 18, y + 62); }
     kn('box' + b.i, x - 6, y - 16, 72, 84, () => { if(h){ ljud('oppna'); oppnaBox(h.id); } else { ljud('oppna'); M.oppna('hastar', { flik: 'kop' }); } });
   } else if(b.i === S.boxar && b.i < boxTak()){
@@ -368,7 +368,7 @@ export function behovBubbla(h){ if(h.behov.mat < 40) return 'ho'; if((h.godsel |
 // En häst eller ett föl som strövar i hagen: går mot en punkt, betar en stund, går vidare
 function vandra(h, dt, hg, saga = false, vanster = 40){
   let v = T.vandrare.get(h.id);
-  const xmin = saga ? 300 : vanster, xmax = saga ? 350 : 280;
+  const xmin = saga ? 290 : vanster, xmax = saga ? 334 : 280;
   if(v && !saga && v.xmin !== xmin){ v.xmin = xmin; if(v.mx < xmin) v.mx = xmin + Math.random() * (xmax - xmin); }
   if(!v){ v = { x: xmin + Math.random() * (xmax - xmin), y: 60 + Math.random() * 80, mx: 0, my: 0, paus: Math.random() * 2, anim: 'graze', fi: 0, dir: 1, xmin, xmax }; v.mx = v.x; v.my = v.y; T.vandrare.set(h.id, v); }
   v.fi += dt * (v.anim === 'walk' || v.anim === 'trot' ? 7 : 3);
@@ -460,6 +460,7 @@ function ritaBoxScen(dt){
   hastTick(h, Date.now());
   const B = boxGeo(), a = T.boxAnim; a.t += dt; if(a.typ !== 'idle' && a.t > a.dur){ T.boxAnim = { typ: 'idle', t: 0 }; }
   g.fillStyle = '#56321e'; g.fillRect(0, 0, C.W, C.H);
+  { const tv = G.takvagg(Math.ceil(C.W / 2), Math.ceil((B.top + 2) / 2)); bild(tv, 0, B.top + 2 - tv.height * 2); const by = B.top + Math.round(B.bh / 2) * 2; bild(G.bricka(Math.ceil(C.W / 2), Math.ceil((C.H - by) / 2)), 0, by); }
   bild(G.boxInne(195, Math.round(B.bh / 2)), B.ix, B.top);
   bild(G.hohack(T.krubba > 0 || h.behov.mat > 70), B.krubba[0], B.krubba[1]);
   bild(G.hink(T.hink > 0 || h.behov.mat > 50), B.hink[0], B.hink[1]);
@@ -1115,7 +1116,7 @@ function ritaBana(dt){
   text(ut ? L(['Trail ride', 'Utritt']) : Lp.typ === 'tran' ? L(['Training', 'Träning']) : Lp.typ === 'spoke' ? spokeNamn(Lp.klass) : cup ? L(cup.namn) : L(D.KLASSER.find((k) => k.id === Lp.klass).namn), 80, C.st + 28, { storlek: 14, farg: FARG.ljus, max: C.W - 200 });
   if(ut){ bild(G.apple(), 80, C.st + 33); text(String(Lp.plock.apple), 104, C.st + 49, { storlek: 13, farg: '#f0e4cc' }); bild(G.sko(), 140, C.st + 34); text(String(Lp.plock.sko), 164, C.st + 49, { storlek: 13, farg: '#f0e4cc' }); }
   else { text(L(['Jumps {0}/{1}', 'Hinder {0}/{1}'], klar, Lp.hinder.length), 80, C.st + 46, { storlek: 13, farg: '#f0e4cc' });
-    text(L(['Faults {0}', 'Fel {0}'], Lp.res.riv * 4), C.W - 20, C.st + 28, { just: 'right', storlek: 14, farg: Lp.res.riv ? '#ff9a84' : FARG.ljus }); }
+    text(L(['Faults {0}', 'Fel {0}'], Lp.res.riv * 4), C.W - 20, C.st + 28, { just: 'right', storlek: 14, farg: Lp.res.riv ? '#8c2430' : FARG.ljus }); }
   text(`${Lp.tid.toFixed(1)} s`, C.W - 20, C.st + 46, { just: 'right', storlek: 13, farg: '#f0e4cc' });
   matare(80, C.st + 62, C.W - 100, 8, Math.min(1, Lp.x / Lp.mal), 'gul');
   // starten och handen
@@ -1124,7 +1125,8 @@ function ritaBana(dt){
   // s5: på den ljusa sanden står tipset på en mörk platta, så att det går att läsa
   if(ut){ if(!Lp.slut && Lp.start <= 0 && (S.tot.utritt | 0) < 3){ const tt = L(['Tap to jump for what hangs high up', 'Tryck för att hoppa efter det som hänger högt']), pw = Math.round(Math.min(C.W - 16, bredd(tt, 15) + 28) / 2) * 2, py = C.H - C.sb - 62;
       panel(Math.round((C.W - pw) / 4) * 2, py, pw, 34, 'mork'); text(tt, C.W / 2, py + 23, { just: 'center', storlek: 15, farg: FARG.ljus, skugga: FARG.mork, max: pw - 20 }); } }
-  else if(!Lp.slut && Lp.start <= 0 && (S.tot.trana + S.tot.tavla < 5 || (T.missar | 0) >= 2 || Lp.guide)){ text(L(['Tap when the horse reaches the green arrow', 'Tryck när hästen når den gröna pilen']), C.W / 2, C.H - C.sb - 40, { just: 'center', storlek: 15, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 20 }); }
+  else if(!Lp.slut && Lp.start <= 0 && (S.tot.trana + S.tot.tavla < 5 || (T.missar | 0) >= 2 || Lp.guide)){ const tt = L(['Tap when the horse reaches the green arrow', 'Tryck när hästen når den gröna pilen']), pw = Math.round(Math.min(C.W - 16, bredd(tt, 15) + 28) / 2) * 2, py = C.H - C.sb - 62;
+    panel(Math.round((C.W - pw) / 4) * 2, py, pw, 34, 'mork'); text(tt, C.W / 2, py + 23, { just: 'center', storlek: 15, farg: FARG.ljus, skugga: FARG.mork, max: pw - 20 }); }
   if(Lp.handNu){ bild(G.hand(Math.floor(C.t * 4) % 2), C.W / 2 - 16, my + 70); text(L(['Tap now!', 'Tryck nu!']), C.W / 2, my + 130, { just: 'center', storlek: 22, farg: FARG.guld, skugga: FARG.mork }); }
   kn('hoppa', 0, C.st + 80, C.W, C.H - C.st - 80, () => hoppa());
 }
@@ -1136,7 +1138,7 @@ function ritaHud(){
   const x = 6, y = C.st + 4, w = C.W - 12, h = 80;
   // bandet bakom skylten och snabbraden målas om varje bild (annars ligger gamla bildrutor kvar där gården inte ritar),
   // och det tar emot tryck i glappen mellan knapparna så att de inte går igenom till gården under
-  { const tv = G.takvagg(Math.ceil(C.W / 2), Math.ceil((topY() - 6) / 2)); bild(tv, 0, topY() - 6 - tv.height * 2); }
+  { const tv = G.takvagg(Math.ceil(C.W / 2), Math.ceil((topY() + 8) / 2)); bild(tv, 0, topY() + 8 - tv.height * 2); }
   kn('hudBand', 0, 0, C.W, topY() - 6, () => {});
   bild(G.skylt(Math.round(w / 2), h / 2), x, y);
   text(L(['Level {0}/10', 'Nivå {0}/10'], S.niva + 1), x + 16, y + 32, { storlek: 13, farg: '#fff0d0', skugga: '#7c4a2a' });

@@ -231,11 +231,11 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   const fore9 = await p.evaluate(() => window.SPEL.S().mynt);
   await tryck(/^vard_hovar$/, 900); await bild('vard-hovar');
   if((await p.evaluate(() => window.SPEL.T.boxAnim.typ)) !== 'hov') fel.push('hovarna rensades inte');
-  await p.waitForTimeout(2300); await tryck(/^vard_flata$/, 1900); await bild('vard-flata');
+  await p.waitForFunction(() => window.SPEL.T.boxAnim.typ === 'idle', null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(200); await tryck(/^vard_flata$/, 1900); await bild('vard-flata');
   if(!(await p.evaluate(() => !!window.SPEL.flatHex(window.SPEL.S().hastar[0])))) fel.push('manen fick inga flätor');
-  await p.waitForTimeout(800); await tryck(/^vard_bad$/, 900); await bild('vard-bad');
+  await p.waitForFunction(() => window.SPEL.T.boxAnim.typ === 'idle', null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(200); await tryck(/^vard_bad$/, 900); await bild('vard-bad');
   if((await p.evaluate(() => window.SPEL.T.boxAnim.typ)) !== 'bad') fel.push('badet startade inte');
-  await p.waitForTimeout(3300); await bild('vard-klar');
+  await p.waitForFunction(() => window.SPEL.T.boxAnim.typ === 'idle', null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(400); await bild('vard-klar');
   const v9 = await p.evaluate(() => { const h = window.SPEL.S().hastar[0]; return { ren: h.behov.ren, smuts: h.smuts.some(Boolean), vard: h.vard }; });
   if(v9.ren < 99 || v9.smuts) fel.push('badet gjorde inte hästen ren: ' + JSON.stringify(v9));
   if(!(v9.vard?.hovar && v9.vard?.flata && v9.vard?.bad)) fel.push('vården sparades inte: ' + JSON.stringify(v9.vard));

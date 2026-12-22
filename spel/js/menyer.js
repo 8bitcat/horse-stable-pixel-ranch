@@ -264,7 +264,7 @@ const TYPER = {
     const extraH = extra.reduce((a, e) => a + e.r.length * 17 + 5, 0);
     // p6: efter en vinst visas Ryttarpaketet direkt i rutan (från pass 3, efter första rosetten), så att även den som trycker «Rid igen» ser det
     if(m.erbj == null) m.erbj = !tran && !!m.rosett && F.erbjudandeKan();
-    const hh = tran ? 380 : 470 + Math.max(0, extraH - 24) + (m.erbj ? 76 : 0);
+    const hh = tran ? 400 : 492 + Math.max(0, extraH - 24) + (m.erbj ? 76 : 0);
     ruta(tran ? L(['Training done!', 'Träningen klar!']) : m.rosett ? L(['Place {0}!', 'Plats {0}!'], m.plac) : L(['Place {0}', 'Plats {0}'], m.plac), tran ? 'trana' : 'tavla', (x, y, w) => {
       const dt = C.t - (m.t0 || C.t);
       if(tran){
@@ -729,7 +729,7 @@ const TYPER = {
   fler(){
     const l = P.flerSpel();
     ark(L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'fler', l.map((a) => R(60, (x, y, w) => { const ik = P.flerIkon(a, 40); if(ik){ C.g.imageSmoothingEnabled = true; C.g.drawImage(ik, x + 4, y + 10, 40, 40); C.g.imageSmoothingEnabled = false; } else ikon('fler', x + 6, y + 14);
-      rad(x + 6, y, w - 6, 60, null, a.namn, 'App Store', L(['Open', 'Öppna']), () => P.oppnaSpel(a), { id: 'fler_' + a.id, bakgrund: false }); })));
+      rad(x + 42, y, w - 42, 60, null, a.namn, 'App Store', L(['Open', 'Öppna']), () => P.oppnaSpel(a), { id: 'fler_' + a.id, bakgrund: false }); })));
   },
   // ---------- K26: notisfrågan som en egen ruta med ett konkret löfte ----------
   notis(){
