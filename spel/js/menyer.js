@@ -18,7 +18,8 @@ const hex = (f) => (f && D.FARGER[f] ? D.FARGER[f].hex : null);
 export function oppna(typ, o = {}){
   C.modal = { sk: 0, skMax: 0, ...o, typ };
   if(typ === 'butik') P.h('butik_oppnad', { fran: o.fran || o.flik || 'meny' });
-  if(typ === 'kompisar') P.vanner.lista().then((l) => { if(C.modal?.typ === 'kompisar') C.modal.lista = l; }).catch(() => {});
+  // s7: kompislistan hämtas när rutan öppnas, högst var 10:e minut (ingen polling); nya morötter blir extra morötter
+  if(typ === 'kompisar') P.vanner.lista(undefined, D.SPOKE.lista).then((l) => { const ny = F.kompisLista ? F.kompisLista(l) : []; if(C.modal?.typ === 'kompisar'){ C.modal.lista = l; if(ny.length) C.modal.nyaMoroter = ny; } }).catch(() => {});
   if(typ === 'saga' && kopTillat()) P.h('erbjudande_visat', { kop: 'saga' });
   if(typ === 'notis') P.h('notis_visad');   // p1
   // s1: tangentbordet öppnas direkt när rutan öppnas av ett tryck (fokus inom samma tryck, annars vägrar iOS)
@@ -123,6 +124,8 @@ function rad(x, y, w, h, ik, rubrik, under, knappText, fn, o = {}){
   else if(o.id) kn(o.id, x, y + 2, w, h - 4, fn || (() => {}));
 }
 const R = (h, rita) => ({ h, rita });
+// s7: en spökritts tid: «18,4 s» och felen om det finns några
+const spokeTid = (r) => r ? `${(r.tid / 100).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s` + (r.fel ? ' · ' + L(['{0} faults', '{0} fel'], r.fel) : '') : '–';
 // m6/a3: mynten flyger till räknaren i rutan, och räknaren räknar upp när de landar
 function flygTill(m, fx, fy, tx, ty, n){ m.landat = 0; m.nFlyg = n; F.flyg(fx, fy, 'mynt', 0, n, { mal: { x: tx, y: ty }, landa: () => { m.landat++; m.studs = C.t; } }); }
 function raknare(m, x, y){ const n = m.nFlyg || 1, v = m.landat == null ? 0 : m.landat >= n ? m.mynt || 0 : Math.round((m.mynt || 0) * m.landat / n), st = m.studs && C.t - m.studs < 0.15 ? -2 : 0;
@@ -421,6 +424,22 @@ const TYPER = {
       const igen = !F.kanRida(h);
       knapp('dressyrIgen', x, y + 258, w, 48, igen ? L(['Ride again', 'Rid igen']) : L(['Back to {0}', 'Tillbaka till {0}'], h.namn), () => { if(igen){ C.modal = null; if(!F.forsokDressyr(h.id, m.klass)){ F.tillbakaFranLopp(); } } else { F.tillbakaFranLopp(); F.oppnaBox(h.id); } }, { farg: 'gron', ikon: igen ? 'dressyr' : 'ho' });
       knapp('dressyrHem', x, y + 314, w, 40, L(['Back to the farm', 'Tillbaka till gården']), () => F.tillbakaFranLopp(), { farg: 'vit', storlek: 14 }); }, 430, { las: true }); },
+  // s7: spökritten klar: min tid mot spökets, personbästa, bonusen för att slå en kompis och pengarna
+  spokeKlar(m){ const h = F.hast(m.hast); if(!h){ C.modal = null; return; }
+    const titel = m.slog ? L(['You beat the ghost!', 'Du slog spöket!']) : m.spoke ? L(['The ghost won', 'Spöket vann']) : L(['Ghost ride done!', 'Spökritten klar!']);
+    ruta(titel, 'spoke', (x, y, w) => { const dt = C.t - (m.t0 || C.t), tx = x + 108;
+      bildFot(G.hast({ ras: h.ras, pals: h.pals, anim: m.slog || m.nyBast ? 'happy' : 'idle', fi: Math.floor(C.t * 5) % 4, flator: hex(h.ut.flator) }), x + 50, y + 74);
+      text(h.namn, tx, y + 22, { storlek: 13, farg: FARG.gra, max: w - 210 }); text(spokeTid(m.egen), x + w - 4, y + 22, { just: 'right', storlek: 17, farg: m.slog ? FARG.gron : FARG.text });
+      if(m.spoke){ text(m.spoke.namn, tx, y + 52, { storlek: 13, farg: FARG.gra, max: w - 210 }); text(spokeTid(m.spoke), x + w - 4, y + 52, { just: 'right', storlek: 17, farg: FARG.gra }); }
+      const r1 = m.nyBast ? (m.fore ? L(['New personal best!', 'Nytt personbästa!']) : L(['Your first time on this course!', 'Din första tid på banan!'])) : L(['Your best: {0}', 'Ditt bästa: {0}'], spokeTid(m.fore));
+      text(r1, x + 4, y + 104, { storlek: 16, farg: m.nyBast ? FARG.gron : FARG.text, max: w - 8 });
+      stycke(m.nyBast ? L(['Your friends now ride against this ghost.', 'Dina kompisar rider nu mot det här spöket.']) : L(['Beat your best time and your ghost gets faster.', 'Slå din bästa tid så blir ditt spöke snabbare.']), x + 4, y + 124, w - 8, { storlek: 13, farg: FARG.gra });
+      if(m.bonus){ ikon('spoke', x + 4, y + 148); text(L(['+{0} for beating {1}', '+{0} för att du slog {1}'], m.bonus, m.spoke.namn), x + 42, y + 170, { storlek: 14, max: w - 46 }); }
+      if(!m.flugit && dt > 0.6){ m.flugit = true; flygTill(m, x + w / 2, y + 100, x + w / 2 - 34, y + 212, m.slog ? 6 : 3); }
+      raknare(m, x + w / 2 - 50, y + 196);
+      const igen = !F.kanRida(h);
+      knapp('spokeIgen', x, y + 250, w, 48, igen ? L(['Ride again', 'Rid igen']) : L(['Back to {0}', 'Tillbaka till {0}'], h.namn), () => { if(igen){ C.modal = null; if(!F.forsokSpoke(m.bana, m.spoke?.kod)) F.tillbakaFranLopp(); } else { F.tillbakaFranLopp(); F.oppnaBox(h.id); } }, { farg: 'gron', ikon: igen ? 'spoke' : 'ho' });
+      knapp('spokeKompisar', x, y + 306, w, 40, L(['Back to your friends', 'Tillbaka till kompisarna']), () => { F.tillbakaFranLopp(); oppna('kompisar'); }, { farg: 'vit', storlek: 14 }); }, 420, { las: true }); },
   utrittKlar(m){ const h = F.hast(m.hast); if(!h){ C.modal = null; return; }
     ruta(L(['Trail ride done!', 'Utritten klar!']), 'utritt', (x, y, w) => { const dt = C.t - (m.t0 || C.t);
       bildFot(G.hast({ ras: h.ras, pals: h.pals, anim: 'happy', fi: Math.floor(C.t * 5) % 4, flator: hex(h.ut.flator) }), x + w / 2, y + 74);
@@ -653,9 +672,27 @@ const TYPER = {
   },
   // ---------- kompisar ----------
   kompisar(m){
-    const v = P.vanner, kod = v.kod(), l = m.lista?.vanner || v.cachad()?.vanner || [];
-    const rader = l.map((f) => R(56, (x, y, w) => rad(x, y, w, 56, f.inne ? 'hjarta' : 'kompisar', f.namn || f.kod, L(['Level {0}', 'Nivå {0}'], f.rang || 1) + (f.stjarnor ? ' · ' + L(['{0} shows today', '{0} tävlingar i dag'], f.stjarnor) : '') + (f.inne ? ' · ' + L(['riding now', 'rider nu']) : ''), null, null)));
+    const v = P.vanner, kod = v.kod(), lst = m.lista || v.cachad(), l = lst?.vanner || [], s = S(), rader = [];
+    // s7: morötterna kompisarna gett de senaste dagarna (de blir extra morötter i boxen)
+    const fick = [...new Set((lst?.moroter || []).map((q) => q.namn || q.kod))];
+    if(fick.length){ const rub = L(['{0} gave you a carrot', '{0} gav dig en morot'], fick.join(', ')), ex = s.morotExtra | 0, under = ex === 1 ? L(['1 extra carrot to give in the stall', '1 extra morot att ge i boxen']) : ex ? L(['{0} extra carrots to give in the stall', '{0} extra morötter att ge i boxen'], ex) : L(['Say thanks with a carrot back!', 'Tacka med en morot tillbaka!']);
+      const H = 64 + radExtra(W0(), 'morot', rub, under, null, {});
+      rader.push(R(H, (x, y, w) => rad(x, y, w, H, 'morot', rub, under, null, null, { markerad: !!m.nyaMoroter }))); }
+    // kompisarna: nivå, dagens tävlingar, om de rider nu, och en morot att ge (en per kompis och dag)
+    for(const f of l){ const under = L(['Level {0}', 'Nivå {0}'], f.rang || 1) + (f.idag?.stjarnor ? ' · ' + L(['{0} shows today', '{0} tävlingar i dag'], f.idag.stjarnor) : '') + (f.inne ? ' · ' + L(['riding now', 'rider nu']) : '');
+      const kt = f.morot ? '✓' : L(['Give', 'Ge']), o = { id: 'morot_' + f.kod, knappIkon: f.morot ? null : 'morot', farg: 'gul' }, H = 64 + radExtra(W0(), 'kompisar', f.namn || f.kod, under, kt, o);
+      rader.push(R(H, (x, y, w) => rad(x, y, w, H, f.inne ? 'hjarta' : 'kompisar', f.namn || f.kod, under, f.morot ? '✓' : L(['Give', 'Ge']), () => {
+        if(f.morot){ ljud('klick'); toast(L(['{0} has already had a carrot from you today.', '{0} har redan fått en morot av dig i dag.'], f.namn || f.kod), 'morot'); return; }
+        if(!m.ger) { m.ger = true; F.geMorot(f).finally(() => { m.ger = false; }); } }, o))); }
     if(!l.length) rader.push(R(80, (x, y, w) => stycke(L(['No friends yet. Share your code and see who wins the most rosettes!', 'Inga kompisar än. Dela din kod och se vem som vinner flest rosetter!']), x, y + 20, w, { storlek: 14, farg: FARG.gra })));
+    // s7: spökritten: en bana per klass som är öppen. Kompisens bästa ritt rider bredvid som ett spöke.
+    const intro = L(['Ride the same course as your friends. Their best ride runs beside you as a ghost.', 'Rid samma bana som dina kompisar. Deras bästa ritt rider bredvid dig som ett spöke.']), hI = 58 + radbryt(intro, W0(), 13).length * 17;
+    rader.push(R(hI, (x, y, w) => { ikon('spoke', x, y + 8); text(L(['Ghost rides', 'Spökritt']), x + 42, y + 32, { storlek: 17 }); stycke(intro, x, y + 60, w, { storlek: 13, farg: FARG.gra }); }));
+    for(const k of D.KLASSER.filter((q) => q.niva <= s.niva)){ const alla = F.spokenPa(k.id), b = alla[0], egen = s.spoke?.[k.id];
+      const rub = F.spokeNamn(k.id) + ' · ' + L(['{0} jumps', '{0} hinder'], k.hinder);
+      const under = (b ? L(['Best: {0} {1}', 'Bäst: {0} {1}'], b.namn, spokeTid(b)) : L(['No friend has ridden it yet', 'Ingen kompis har ridit den än'])) + ' · ' + (egen ? L(['You: {0}', 'Du: {0}'], spokeTid(egen)) : L(['You: not ridden yet', 'Du: inte riden än']));
+      const kt = L(['Ride', 'Rid']), o = { id: 'spoke_' + k.id, farg: 'gron' }, H = 64 + radExtra(W0(), 'spoke', rub, under, kt, o);
+      rader.push(R(H, (x, y, w) => rad(x, y, w, H, 'spoke', rub, under, kt, () => { C.modal = null; F.forsokSpoke(k.id, b?.kod); }, o))); }
     // integritetssidan: «Reset my friend code» raderar allt på servern och ger en ny kod
     rader.push(R(60, (x, y, w) => knapp('vanNollstall', x, y + 12, w, 40, m.nollFraga ? L(['Tap again to erase your friends and code', 'Tryck igen för att radera kompisar och kod']) : L(['Reset my friend code', 'Nollställ min kompiskod']), async () => {
       if(!m.nollFraga){ m.nollFraga = true; ljud('klick'); return; }

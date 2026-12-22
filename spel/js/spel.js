@@ -650,15 +650,16 @@ export function forsokLopp(typ, hastId, klassId){
   startLopp(typ, h, klassId); return true;
 }
 const HFARG = ['#c23e3a', '#3d6cb8', '#4c8a36', '#d8a030', '#7a4ca8', '#e07a30'];
-function startLopp(typ, h, klassId){
-  const k = typ === 'tav' ? D.KLASSER.find((q) => q.id === klassId) : null;
+function startLopp(typ, h, klassId, spoke){
+  const sp = typ === 'spoke', k = typ === 'tav' || sp ? D.KLASSER.find((q) => q.id === klassId) : null;
   const guide = typ === 'tran' && !S.guide.klar;
   const cup = cupFor(typ), ut = typ === 'utritt';
   const n = guide ? 3 : ut ? 0 : typ === 'tran' ? D.TRANING.hinder : cup ? cup.hinder : k.hinder;
-  const hojd = typ === 'tav' ? k.hojd : cup ? Math.min(5, Math.floor(S.niva / 2)) : Math.min(2, Math.floor(S.niva / 3));
+  const hojd = k ? k.hojd : cup ? Math.min(5, Math.floor(S.niva / 2)) : Math.min(2, Math.floor(S.niva / 3));
   const ids = guide ? ['kryss', 'stang', 'blom'] : null, pool = ['kryss', 'stang', 'blom', ...(hojd >= 1 ? ['oxer', 'mur'] : []), ...(hojd >= 2 ? ['vatten'] : [])];
-  const hinder = []; let x = 560;
-  for(let i = 0; i < n; i++){ const id = ids ? ids[i] : slump(pool); hinder.push({ x, id, farg: HFARG[(i + S.tot.trana) % HFARG.length], res: null, rivT: 0 }); x += 360 + Math.random() * 100 + (D.HINDER[id].lang ? 50 : 0); }
+  // s7: spökbanan är samma för alla (fröet är banans id), så att kompisarnas ritter går att jämföra
+  const rnd = sp ? fro('spoke-' + klassId) : Math.random, hinder = []; let x = 560;
+  for(let i = 0; i < n; i++){ const id = ids ? ids[i] : sp ? pool[Math.floor(rnd() * pool.length)] : slump(pool); hinder.push({ x, id, farg: HFARG[(i + (sp ? 0 : S.tot.trana)) % HFARG.length], res: null, rivT: 0 }); x += 360 + rnd() * 100 + (D.HINDER[id].lang ? 50 : 0); }
   const ridhus = typ === 'tran' && byggKlar('ridhus') ? 1.1 : 1;
   const fart = 190 * (0.86 + h.stats[0] / 100 * 0.5) * (k?.fart || (cup ? 1.15 : ut ? D.UTRITT.fart : 1)) * ridhus;
   const vard = snittBehov(h) >= 70 ? 1.15 : snittBehov(h) >= 40 ? 1 : 0.85;
@@ -671,10 +672,11 @@ function startLopp(typ, h, klassId){
     for(let sx = 480; sx < L0.mal - 260; sx += 150 + Math.random() * 90){ L0.saker.push({ x: sx, typ: Math.random() < 0.62 ? 'apple' : 'sko', hog: Math.random() < 0.4 }); } }
   L0.par = L0.mal / fart;
   L0.malFore = (D.NIVAER[S.niva].mal || []).map((m) => { const [a, b] = malVarde(m); return a >= b; });   // u3: vilka nivåmål loppet klarade
-  if(typ !== 'tran' && !ut){ const mot = cup ? Math.min(0.8, 0.25 + S.niva * 0.06) : k.mot; L0.mot = D.MOTSTANDARE.slice().sort(() => Math.random() - 0.5).slice(0, 5).map((namn) => {
+  if(sp) L0.spoke = spoke ? { ...spoke, kn: null } : null;
+  if(typ !== 'tran' && !ut && !sp){ const mot = cup ? Math.min(0.8, 0.25 + S.niva * 0.06) : k.mot; L0.mot = D.MOTSTANDARE.slice().sort(() => Math.random() - 0.5).slice(0, 5).map((namn) => {
       let fel = 0; for(let i = 0; i < n; i++) if(Math.random() < Math.max(0.03, 0.34 - mot * 0.32)) fel += 4; return { namn, fel, tid: L0.par * (1.1 - mot * 0.1 + Math.random() * 0.08) }; }); }
   if(L0.mot) L0.folk = folkTill(L0);
-  T.lopp = L0; C.scen = 'bana'; C.modal = null; musik(ut ? 'stall' : typ === 'tran' ? 'bana' : 'tavling'); P.h('lopp_start', { typ, klass: klassId || '' });
+  T.lopp = L0; C.scen = 'bana'; C.modal = null; musik(ut ? 'stall' : typ === 'tran' || sp ? 'bana' : 'tavling'); P.h('lopp_start', { typ, klass: klassId || '' });
   if(guide) guideSteg(GS.HOPP);
 }
 const markY = () => Math.round(C.H * 0.66 / 2) * 2;
@@ -701,7 +703,7 @@ function hoppa(){
   const o = nastaHinder(Lp); if(!o) return;
   const dStar = Lp.v * Lp.J / 2 + (D.HINDER[o.id].lang ? 14 : 0), d = o.x - Lp.x, e = d - dStar;
   if(d > dStar + Lp.bra * 2.5) return;   // för tidigt: inget hopp alls (förlåtande)
-  Lp.hopp = { t: 0, o }; Lp.slowmo = 1; ljud('hopp');
+  Lp.hopp = { t: 0, o }; o.ht = Lp.tid; Lp.slowmo = 1; ljud('hopp');
   if(Math.abs(e) <= Lp.perf){ o.res = 'perfekt'; Lp.res.perfekt++; Lp.txt.push({ s: L(['Perfect!', 'Perfekt!']), f: FARG.guld, t: 0 }); ljud('pling'); try { navigator.vibrate?.(10); } catch { /* ok */ } }
   else if(Math.abs(e) <= Lp.bra){ o.res = 'bra'; Lp.res.bra++; Lp.txt.push({ s: L(['Good!', 'Bra!']), f: FARG.ljus, t: 0 }); }
   else { o.res = 'riv'; o.sen = e < 0; }
@@ -726,7 +728,7 @@ function loppTick(dt){
         Lp.vingel = { t: 0, seq: snubbel ? [0, 0, 1, 1, 2, 3, 2, 3] : [2, 3, 2, 3] }; if(snubbel) Lp.skak = 0.3; }
       else T.missar = 0; } }
   // missat hinder (inget hopp): hästen snubblar igenom i en låg, klumpig båge och river
-  if(o && !Lp.hopp && o.x - Lp.x < Lp.v * Lp.J / 2 - Lp.bra){ o.res = 'riv'; Lp.hopp = { t: Lp.J * 0.3, o, snubbel: true }; ljud('hopp'); }
+  if(o && !Lp.hopp && o.x - Lp.x < Lp.v * Lp.J / 2 - Lp.bra){ o.res = 'riv'; o.ht = Lp.tid; Lp.hopp = { t: Lp.J * 0.3, o, snubbel: true }; ljud('hopp'); }
   for(const ob of Lp.hinder) if(ob.rivT > 0) ob.rivT += sdt;
   if(Lp.vingel){ Lp.vingel.t += sdt; if(Lp.vingel.t >= Lp.vingel.seq.length * 0.09) Lp.vingel = null; }
   if(Lp.skak > 0) Lp.skak -= dt;
@@ -762,9 +764,10 @@ function loppKlart(){
   const st = [Lp.tid <= Lp.par * 1.04 || Lp.res.riv === 0 && Lp.tid <= Lp.par * 1.12, Lp.res.riv === 0, Lp.res.perfekt >= Math.ceil(n * 0.5)];
   const okning = [0, 1, 2].map((i) => { const s = h.stats[i], plus = Math.max(1, Math.round((st[i] ? 3 : 1) * (1 - s / 115))); h.stats[i] = Math.min(100, s + plus); return plus; });
   const res = { loppTyp: Lp.typ, hast: h.id, stjarnor: st, okning, riv: Lp.res.riv, perfekt: Lp.res.perfekt, n, tid: Lp.tid, klass: Lp.klass };
-  if(Lp.typ === 'tran'){
+  if(Lp.typ === 'tran' || Lp.typ === 'spoke'){
     const antal = st.filter(Boolean).length, m = D.TRANING.mynt[antal]; res.mynt = m; mynt(m);
-    S.tot.trana++; S.nivaStat.trana++; S.dag.st.trana++; P.h('traning_klar', { stjarnor: antal, riv: Lp.res.riv, guide: Lp.guide ? 1 : 0 });   // p1
+    S.tot.trana++; S.nivaStat.trana++; S.dag.st.trana++;
+    if(Lp.typ === 'spoke') spokeResultat(Lp, h, res); else P.h('traning_klar', { stjarnor: antal, riv: Lp.res.riv, guide: Lp.guide ? 1 : 0 });   // p1
     if(antal === 3) P.gladtOgonblick('tre_stjarnor', S.speldagar.length);
   } else {
     S.tot.tavla++; S.dag.st.tavla++;
@@ -788,8 +791,85 @@ function loppKlart(){
   }
   res.malKlar = (D.NIVAER[S.niva].mal || []).filter((m, i) => { const [a, b] = malVarde(m); return Lp.malFore && !Lp.malFore[i] && a >= b; });
   T.senastRes = res; spara(); P.tillServern();
-  M.oppna('resultat', res);
+  M.oppna(Lp.typ === 'spoke' ? 'spokeKlar' : 'resultat', res);
 }
+// =====================================================================================================================
+// s7: KOMPISAR: MORÖTTER OCH SPÖKRITT. Spökbanorna har samma id som klasserna och byggs av ett frö, så att alla rider
+// samma hinder. Servern sparar bara den bästa ritten per spelare och bana: tiden, felen, när varje hinder hoppades
+// (hundradelar) och vilka som revs. Spöket rids upp ur det: rakt mellan hoppen, och en båge vid varje hopp.
+// =====================================================================================================================
+export const spokeNamn = (id) => L(['Ghost course {0}', 'Spökbana {0}'], id === 'gp' ? 'GP' : String(id).toUpperCase());
+function fro(s){ let a = [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0, 2166136261);
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+export const spokeBattre = (a, b) => !!a && (!b || a.fel < b.fel || (a.fel === b.fel && a.tid < b.tid));   // färre fel, sedan kortare tid
+const LOOK_OK = (ras, pals) => D.RASER[ras] && D.PALS[pals] && /^[a-z]{2,12}$/.test(ras) && /^[a-z]{2,12}$/.test(pals);
+// kompisarnas spöken på en bana ur den sparade kompislistan, bäst först
+export function spokenPa(bana){ const l = P.vanner.cachad()?.vanner || [];
+  return l.filter((f) => f.spoke?.[bana]?.hopp?.length).map((f) => ({ kod: f.kod, namn: f.namn || f.kod, ...f.spoke[bana] })).sort((a, b) => a.fel - b.fel || a.tid - b.tid); }
+export function forsokSpoke(bana, kod){
+  const k = D.KLASSER.find((q) => q.id === bana); if(!k || k.niva > S.niva) return false;
+  const l = vuxna(), h = l.find((x) => !kanRida(x)) || l[0]; if(!h) return false;
+  const fel = kanRida(h); if(fel){ ljud('nej'); M.oppna('trott', { id: h.id, text: fel }); return false; }
+  const alla = spokenPa(bana), egen = S.spoke?.[bana];
+  let sp = (kod && alla.find((f) => f.kod === kod)) || alla[0] || null;
+  if(!sp && egen?.hopp?.length) sp = { kod: null, namn: L(['Your best', 'Ditt bästa']), ...egen, egen: true };   // ingen kompis än: rid mot dig själv
+  ljudStart(); startLopp('spoke', h, bana, sp); P.h('spokritt_start', { bana, spoke: sp ? (sp.egen ? 'egen' : 'kompis') : 'ingen' }); return true;
+}
+// var spöket är vid loppets tid t (sekunder): rakt mellan hoppen, en båge i varje hopp
+function spokeLage(Lp, t){ const sp = Lp.spoke; if(!sp) return null;
+  if(!sp.kn){ sp.kn = [[0, 0]]; sp.hopp.forEach((c, i) => { const o = Lp.hinder[i]; if(o) sp.kn.push([c / 100, o.x - Lp.fart * Lp.J / 2]); }); sp.kn.push([sp.tid / 100, Lp.mal - 60]); }
+  const kn = sp.kn, sl = kn[kn.length - 1];
+  let x; if(t >= sl[0]) x = sl[1] + (t - sl[0]) * 80;
+  else { let i = 1; while(i < kn.length - 1 && kn[i][0] <= t) i++; const [t0, x0] = kn[i - 1], [t1, x1] = kn[i]; x = x0 + (x1 - x0) * Math.max(0, Math.min(1, (t - t0) / Math.max(0.01, t1 - t0))); }
+  let hopp = null; sp.hopp.forEach((c, i) => { const p = (t - c / 100) / Lp.J; if(p >= 0 && p < 1) hopp = { p, riv: !!(sp.riv & (1 << i)) }; });
+  return { x, hopp, klar: t >= sl[0] }; }
+function ritaSpoke(Lp, wx, my){ const sp = Lp.spoke; if(!sp) return;
+  const t = Lp.start > 0 ? 0 : Lp.tid, s = spokeLage(Lp, t); if(!s) return;
+  const sx = wx(s.x), [ras, pals] = String(sp.look || '').split(':'), look = LOOK_OK(ras, pals) ? { ras, pals } : { ras: 'ponny', pals: 'skimmel' };
+  if(sx < -60 || sx > C.W + 60){ if(Lp.start <= 0 && !Lp.slut){ const fore = sx > 0, tt = fore ? L(['{0} ahead', '{0} före'], sp.namn) : L(['{0} behind', '{0} efter'], sp.namn);
+      const pw = Math.round((bredd(tt, 13) + 24) / 2) * 2, px = fore ? C.W - 10 - pw : 10;
+      panel(px, my - 196, pw, 28, 'mork'); text(tt, px + pw / 2, my - 177, { just: 'center', storlek: 13, farg: '#b8d8ff' }); } return; }
+  let hy = 0, anim = 'galopp', fi = Math.floor(t * 9) % 6;
+  if(Lp.start > 0){ anim = 'skritt'; fi = Math.floor(C.t * 6) % 4; }
+  else if(s.hopp){ const p = s.hopp.p; hy = Math.sin(Math.PI * p) * (54 + Lp.hojd * 6) * 1.45 * (s.hopp.riv ? 0.24 : 1); anim = 'hopp'; fi = p < 0.22 ? 0 : p < 0.78 ? 1 : 2; }
+  else if(s.klar){ anim = 'glad'; fi = Math.floor(C.t * 6) % 4; }
+  const rc = G.ryttareHastStor({ ...look, anim, fi, schabrak: null, flator: null, lindor: null, hjalm: '#b8d8ff', ryttare: true, sadel: true }), R0 = G.STOR_RYTTARE;
+  g.globalAlpha = 0.45; bild(rc, sx - R0.ox * 2, my + 4 - R0.oy * 2 - Math.round(hy / 2) * 2); g.globalAlpha = 1;
+  // namnet på en liten mörk platta ovanför spöket, så att det går att läsa mot himlen
+  const ny = my - 168 - Math.round(hy / 2) * 2, nw = Math.round((bredd(sp.namn, 13) + 18) / 2) * 2, nx = Math.round((sx + 20 - nw / 2) / 2) * 2;
+  panel(nx, ny, nw, 24, 'mork'); text(sp.namn, nx + nw / 2, ny + 17, { just: 'center', storlek: 13, farg: '#b8d8ff' }); }
+// efter ritten: jämför med spöket, spara ett nytt eget rekord och skicka det (en rad på servern, bara när det är bättre)
+function spokeResultat(Lp, h, res){ const bana = Lp.klass, sp = Lp.spoke;
+  const hopp = Lp.hinder.map((o) => Math.round((o.ht ?? Lp.tid) * 100)); for(let i = 1; i < hopp.length; i++) if(hopp[i] <= hopp[i - 1]) hopp[i] = hopp[i - 1] + 1;
+  const mitt = { tid: Math.max(Math.round(Lp.tid * 100), hopp[hopp.length - 1] + 1), fel: Lp.res.riv * 4, hopp, riv: Lp.hinder.reduce((a, o, i) => a | (o.res === 'riv' ? 1 << i : 0), 0), look: LOOK_OK(h.ras, h.pals) ? `${h.ras}:${h.pals}` : null };
+  S.spoke = S.spoke || {}; const fore = S.spoke[bana] || null, nyBast = spokeBattre(mitt, fore);
+  res.bana = bana; res.egen = mitt; res.fore = fore ? { tid: fore.tid, fel: fore.fel } : null; res.nyBast = nyBast;
+  res.spoke = sp ? { kod: sp.kod || null, namn: sp.namn, tid: sp.tid, fel: sp.fel, egen: !!sp.egen } : null;
+  res.slog = !!sp && spokeBattre(mitt, sp);
+  // att slå en kompis spöke ger en bonus en gång per kompis och dag
+  const d = dagStr(); if(S.spokeSlog?.dag !== d) S.spokeSlog = { dag: d, koder: [] };
+  if(res.slog && sp.kod && !S.spokeSlog.koder.includes(sp.kod)){ S.spokeSlog.koder.push(sp.kod); res.bonus = D.SPOKE.bonus; res.mynt += res.bonus; mynt(res.bonus); }
+  if(nyBast){ S.spoke[bana] = { ...mitt, sand: false }; spokeSkicka(bana); }
+  P.h('spokritt_klar', { bana, slog: res.slog ? 1 : 0, nyBast: nyBast ? 1 : 0, fel: mitt.fel }); }
+// skickar ett eget rekord som inte gått fram (utan nät eller vid servergränsen). Högst var 10:e minut per bana.
+function spokeSkicka(bana){ const r = S.spoke?.[bana]; if(!r || r.sand || !r.hopp) return; const nu = Date.now();
+  T.spokeForsok = T.spokeForsok || {}; if(nu - (T.spokeForsok[bana] || 0) < D.SPOKE.vanta && T.spokeForsok[bana]) return; T.spokeForsok[bana] = nu;
+  P.vanner.spoke({ bana, tid: r.tid, fel: r.fel, hopp: r.hopp, riv: r.riv, look: r.look }).then((j) => { if(j?.ok || j?.fel === 'samre'){ r.sand = true; spara(); } }).catch(() => {}); }
+// kompislistan har kommit: nya morötter blir extra morötter i boxen, och servern kan ha bättre egna rekord (ny telefon)
+export function kompisLista(l){ if(!l) return [];
+  S.spoke = S.spoke || {};
+  for(const [b, m] of Object.entries(l.mina || {})){ const r = S.spoke[b]; if(m && Number.isFinite(m.tid) && spokeBattre(m, r)) S.spoke[b] = { tid: m.tid, fel: m.fel, sand: true }; else if(r && !r.sand && !spokeBattre(r, m)) r.sand = true; }
+  for(const b of Object.keys(S.spoke)) spokeSkicka(b);
+  const d = dagStr(), grans = dagStr(Date.now() - 5 * 864e5), ny = []; S.morotFick = S.morotFick || {};
+  for(const m of l.moroter || []){ const k = m.kod + ':' + m.dag; if(S.morotFick[k]) continue; S.morotFick[k] = d; ny.push(m.namn || m.kod); }
+  for(const [k, v] of Object.entries(S.morotFick)) if(v < grans) delete S.morotFick[k];
+  if(ny.length){ S.morotExtra = (S.morotExtra | 0) + ny.length; ljud('mums'); P.h('morot_fick', { n: ny.length }); spara(); }
+  return ny; }
+export async function geMorot(f){ ljud('klick'); const r = await P.vanner.morot(f.kod);
+  if(r.ok){ f.morot = true; S.tot.morotGav = (S.tot.morotGav | 0) + 1; P.h('morot_gav'); spara(); toast(L(['{0} got a carrot from you!', '{0} fick en morot av dig!'], f.namn || f.kod), 'morot'); ljud('mums'); }
+  else if(r.fel === 'redan'){ f.morot = true; toast(L(['{0} has already had a carrot from you today.', '{0} har redan fått en morot av dig i dag.'], f.namn || f.kod), 'morot'); }
+  else toast(L(['No connection. Try again later.', 'Ingen anslutning. Försök igen senare.']), 'kompisar');
+  return r; }
 // s5: utrittens belöning: hästskorna blir mynt, äpplena gör hästen glad och lite mätt. Turen tröttar mindre än en träning
 // och höjer inga stjärnor, så den är ett lugnt komplement och ingen genväg (en träning ger 12–40 mynt).
 function utrittKlar(Lp, h){ const U = D.UTRITT, a = Lp.plock.apple, s = Lp.plock.sko;
@@ -941,7 +1021,7 @@ function ritaDressyr(dt){
 function ritaBana(dt){
   const Lp = T.lopp; if(!Lp){ C.scen = 'gard'; return; }
   loppTick(dt);
-  const h = hast(Lp.hast), my = markY(), cup = cupFor(Lp.typ), ut = Lp.typ === 'utritt', tema = Lp.typ === 'tran' || ut ? 'tran' : cup ? cup.tema || 'helg' : 'tav', vinter = tema === 'vinter';
+  const h = hast(Lp.hast), my = markY(), cup = cupFor(Lp.typ), ut = Lp.typ === 'utritt', tema = Lp.typ === 'tran' || Lp.typ === 'spoke' || ut ? 'tran' : cup ? cup.tema || 'helg' : 'tav', vinter = tema === 'vinter';
   // u2: kameran närmare. Hästen och hindren är ritade på nytt i dubbel storlek (fortfarande 1 bp = 2×2 punkter), och
   // banan rullar BZ gånger fortare på skärmen. Spelets avstånd och tider är desamma som förut.
   const hx = Math.round(C.W * 0.27 / 2) * 2, camX = Lp.x * BZ - hx, wx = (x) => Math.round(x * BZ - camX);
@@ -975,7 +1055,7 @@ function ritaBana(dt){
   for(let j = 0; fy + j * 32 < C.H; j++) for(let i = 0; i <= Math.ceil(C.W / 32) + 1; i++){ const sx = (gx0 + i) * 32 - camX; bild(ytaVid(sx) === 'strand' ? G.strandYta(gx0 + i, j) : G.gras(gx0 + i, j, vinter), sx, fy + j * 32); }
   if(!vinter) for(let i = gx0 - 2; i <= gx0 + Math.ceil(C.W / 32) + 2; i++){ const r = ((i * 2654435761) >>> 0) % 7, sx = i * 32 - camX; if(ytaVid(sx) === 'strand') continue;
     if(r === 0) bild(G.buske(i), sx, fy + 18); else if(r === 3) bild(G.blommor(i), sx + 6, fy + 30); else if(r === 5) bild(G.blommor(i + 1), sx + 10, fy + 92); }
-  if(Lp.typ !== 'tran' && !ut){ const pc = G.publik(Math.floor(C.t * 4) % 2); for(let x = -((camX * 0.75) % 128) - 128; x < C.W; x += 128) bild(pc, x, my - 70); }
+  if(Lp.typ !== 'tran' && Lp.typ !== 'spoke' && !ut){ const pc = G.publik(Math.floor(C.t * 4) % 2); for(let x = -((camX * 0.75) % 128) - 128; x < C.W; x += 128) bild(pc, x, my - 70); }
   // a11: motståndarna bakom banan (fötterna på gräskanten bortom sanden), med namnet ovanför
   if(Lp.folk){ const fot = my - 6, sk = G.skuggaHast(30);
     Lp.folk.forEach((f, i) => { if(!f.falla && (!f.aktiv || f.borta)) return; const sx = wx(f.x); if(sx < -120 || sx > C.W + 120) return;
@@ -1006,6 +1086,7 @@ function ritaBana(dt){
   else if(Lp.vingel && !Lp.slut){ anim = 'snubbla'; fi = Lp.vingel.seq[Math.min(Lp.vingel.seq.length - 1, Math.floor(Lp.vingel.t / 0.09))]; }
   if(Lp.slut){ anim = Lp.slut > 0.5 ? 'glad' : 'galopp'; fi = Math.floor(C.t * 6) % (anim === 'glad' ? 4 : 6); }
   if(ut && Lp.hopp) hy *= 0.85;   // s5: ett lagom hopp, högt nog för det som hänger högt
+  ritaSpoke(Lp, wx, my);   // s7: kompisens spöke, halvt genomskinligt bakom den egna hästen
   const sk = G.skuggaHast(62 - Math.round(hy / 8) * 2); bild(sk, hx - sk.width, my + 2);
   const rc = G.ryttareHastStor({ ras: h.ras, pals: h.pals, anim, fi, schabrak: h.ut.schabrak ? D.FARGER[h.ut.schabrak].hex : null, flator: flatHex(h), lindor: h.ut.lindor ? D.FARGER[h.ut.lindor].hex : null, hjalm: D.FARGER[S.hjalm].hex, ryttare: true, sadel: true });
   const R0 = G.STOR_RYTTARE; bild(rc, hx - R0.ox * 2, my + 4 - R0.oy * 2 - Math.round(hy / 2) * 2);
@@ -1023,7 +1104,7 @@ function ritaBana(dt){
   rundKnapp('paus', 10, C.st + 6, 44, 'vit', 'meny', L(['Pause', 'Paus']), () => { ljud('oppna'); M.oppna('paus'); });
   const klar = Lp.hinder.filter((o) => o.res).length;
   panel(66, C.st + 8, C.W - 76, 48, 'tra');
-  text(ut ? L(['Trail ride', 'Utritt']) : Lp.typ === 'tran' ? L(['Training', 'Träning']) : cup ? L(cup.namn) : L(D.KLASSER.find((k) => k.id === Lp.klass).namn), 80, C.st + 28, { storlek: 14, farg: FARG.ljus, max: C.W - 200 });
+  text(ut ? L(['Trail ride', 'Utritt']) : Lp.typ === 'tran' ? L(['Training', 'Träning']) : Lp.typ === 'spoke' ? spokeNamn(Lp.klass) : cup ? L(cup.namn) : L(D.KLASSER.find((k) => k.id === Lp.klass).namn), 80, C.st + 28, { storlek: 14, farg: FARG.ljus, max: C.W - 200 });
   if(ut){ bild(G.apple(), 80, C.st + 33); text(String(Lp.plock.apple), 104, C.st + 49, { storlek: 13, farg: '#f0e4cc' }); bild(G.sko(), 140, C.st + 34); text(String(Lp.plock.sko), 164, C.st + 49, { storlek: 13, farg: '#f0e4cc' }); }
   else { text(L(['Jumps {0}/{1}', 'Hinder {0}/{1}'], klar, Lp.hinder.length), 80, C.st + 46, { storlek: 13, farg: '#f0e4cc' });
     text(L(['Faults {0}', 'Fel {0}'], Lp.res.riv * 4), C.W - 20, C.st + 28, { just: 'right', storlek: 14, farg: Lp.res.riv ? '#ff9a84' : FARG.ljus }); }
@@ -1291,7 +1372,7 @@ P.startaStats(befintlig);
 M.init({ spara, flyg, fest, mynt, betala, byggStart, boxStart, nyHast, ledigBox, folPals, oppnaBox, forsokLopp, tillbakaFranLopp, avbrytLopp, valjTrana,
   malVarde, malText, malKlara, nivaKlar, nastaNiva, gardNamn, uppdragVarde, guideStart, guideHoppa, startpaketAktivt, kanRida, byggKlar, boxTak, stjarnor,
   snittBehov, vuxna, hast, larare, forsokUtritt, lektionTimmar, arHelg, helgKlar, dagStr, bandNiva, idag, sasong, sasongCup, cupFor, cupKlar, rosettTyper, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart,
-  forsokDressyr, dressyrNamn, dressyrSteg });
+  forsokDressyr, dressyrNamn, dressyrSteg, forsokSpoke, spokeNamn, spokenPa, spokeBattre, kompisLista, geMorot });
 P.startaButik(() => {});
 P.startaNotiser({ lage: () => { const f = S.hastar.filter((h) => h.fol).sort((a, b) => a.vuxen - b.vuxen)[0];
   return { hast: S.hastar[0]?.namn, fol: f ? { namn: f.namn, t: f.vuxen } : null, kassaFull: lektionNiva() ? S.lektion.t + D.LEKTION.maxTim * 3600e3 : null }; },
@@ -1308,5 +1389,5 @@ window.SPEL = { S: () => S, T, C, kn: () => C.KN.map(({ id, x, y, w, h }) => ({ 
   guideMal: () => { const m = guideMal(); if(!m) return null; const k = m.id ? C.KN.filter((k) => m.id.test(k.id)).pop() : null; return { text: m.text, drag: !!m.drag, mal: k ? { id: k.id, x: k.x, y: k.y, w: k.w, h: k.h } : null }; },
   cam, nastaNiva, guideStart, oppna: (...a) => M.oppna(...a), oppnaBox, startLopp: (typ, id, k) => startLopp(typ, hast(id || S.hastar[0].id), k), hoppa, spara, mynt: (n) => mynt(n),
   lappar: () => ({ toast: C.toastRekt, upptagna: C.upptagna.slice(), modal: C.modal?.typ || null }),
-  stor: () => ({ pos: T.hastPos, smuts: G.STOR?.smuts }), flatHex, forsokDressyr, dressyrTryck, dressyrTid: () => T.dressyr?.cues ? drTid(T.dressyr) : null, natt: (v) => { T.natt = v; }, datum: (d) => { T.datum = d || null; return sasong()?.id || null; },
+  stor: () => ({ pos: T.hastPos, smuts: G.STOR?.smuts }), flatHex, forsokDressyr, forsokSpoke, kompisLista, spokeLage: () => T.lopp?.spoke ? spokeLage(T.lopp, T.lopp.tid) : null, dressyrTryck, dressyrTid: () => T.dressyr?.cues ? drTid(T.dressyr) : null, natt: (v) => { T.natt = v; }, datum: (d) => { T.datum = d || null; return sasong()?.id || null; },
   nyttFol: (pals = 'palomino', ms = 300) => nyHast({ ras: 'ponny', pals, fol: true, vuxen: Date.now() + ms, foraldrar: [] }).id };

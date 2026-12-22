@@ -12,6 +12,12 @@
 //   POST /tack       {id, kod, guld, klass, namn}                             → {ok}   (oanvänd; + push till långivaren)
 //   POST /tack/hamta {id}                                                     → {guld, fran:[{namn, klass, guld, hjalte, t}]}
 //   POST /bort       {id}                                                     → {ok}   (tar bort allt om installationen)
+//   POST /morot      {id, kod, dag}                                           → {ok} | {ok:false, fel:'kod'|'egen'|'van'|'redan'|'dag'|'id'}
+//                    (s7: en morot till en kompis, högst en per kompis och dag; skriver EN rad)
+//   POST /spoke      {id, bana, tid, fel, hopp:[cs…], riv, look, dag}         → {ok} | {ok:false, fel:'samre'|'grans'|'bana'|'data'|'dag'|'id'}
+//                    (s7: bästa ritten på en spökbana; skrivs bara när den är bättre, högst 3 gånger per bana och dag)
+//   /vanner har fått fält som 1.0 inte läser: kompisraden {morot, spoke:{<bana>:{tid, fel, hopp, riv, look}}} och
+//   svaret {moroter:[{kod, namn, dag}], mina:{<bana>:{tid, fel}}}. Läsningen skriver inget nytt.
 //   GET  /v/<kod>    landningssida för en delad kompislänk          GET /   → en rad text
 //   GET  /handelse   → {id:'none', start, end}  (ingen händelse i 1.0; HANDELSE_ID/HANDELSE_START/HANDELSE_END slår på en)
 //   POST /test/skicka {nyckel, token} · /test/tillbaka {nyckel, nu, koder:[]}
@@ -42,6 +48,10 @@ const MAX_VANNER = 30, SEDD = 10 * MIN, INNE = 15 * MIN;   // `sedd` skrivs hög
 const TB = [3 * DAG, 7 * DAG, 14 * DAG], GLOM = 180 * DAG; // kom tillbaka efter 3, 7 och 14 dagar, sedan tyst
 const PER_VARV = 40;          // gratisnivån: högst 50 utgående anrop per körning
 const TACK_MAX = 500, TACK_PER_DYGN = 10, TACK_PAR = H; // tackguld: kläm, högst 10/långivare/dygn, 1/par/timme
+// s7: spökbanorna (samma id som tävlingsklasserna; banan byggs av ett frö i klienten, så servern sparar bara ritten)
+const BANOR = ['c', 'b', 'a', 'm', 's', 'gp'];
+const SPOKE_PER_DAG = 3, HOPP_MAX = 16, MOROT_DAGAR = 3;  // nya spökritter per bana och dag; morötter syns i 3 dagar
+const LOOK_RE = /^[a-z]{2,12}:[a-z]{2,12}$/;              // «ras:pals», t.ex. «ponny:brun»
 
 // ---------- språk och texter (15 språk; okänt → en) ----------
 const SPRAK = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
@@ -130,6 +140,20 @@ function hjalteRen(h) {
   if (!namn || !KLASSER.includes(klass) || !Number.isFinite(niva) || niva < 1 || niva > 50) return null;
   return { namn, klass, niva };
 }
+// s7: spökritten. tid i hundradelar (5–600 s), fel = rivningar × 4, hopp = när hästen hoppade varje hinder (hundradelar,
+// stigande, före målet), riv = vilka hinder som revs (bit i). Annars null.
+function spokeRen(d) {
+  const tid = Math.round(+d.tid), fel = Math.round(+d.fel), riv = Math.round(+d.riv || 0);
+  if (!Number.isFinite(tid) || tid < 500 || tid > 60000 || !Number.isFinite(fel) || fel < 0 || fel > 4 * HOPP_MAX || fel % 4) return null;
+  if (!Array.isArray(d.hopp) || d.hopp.length < 1 || d.hopp.length > HOPP_MAX) return null;
+  const hopp = d.hopp.map((v) => Math.round(+v));
+  for (let i = 0; i < hopp.length; i++) if (!Number.isFinite(hopp[i]) || hopp[i] < 0 || hopp[i] >= tid || (i && hopp[i] <= hopp[i - 1])) return null;
+  if (!Number.isFinite(riv) || riv < 0 || riv >= 2 ** hopp.length) return null;
+  const look = d.look == null ? null : String(d.look);
+  if (look != null && !LOOK_RE.test(look)) return null;
+  return { tid, fel, hopp: hopp.join(','), riv, look };
+}
+const battre = (a, b) => !b || a.fel < b.fel || (a.fel === b.fel && a.tid < b.tid); // färre fel, sedan kortare tid
 // tz: IANA-namn («Europe/Stockholm») eller Date.getTimezoneOffset() i minuter (UTC − lokal)
 function tzRen(v) {
   if (typeof v === 'number' && Number.isFinite(v)) return String(heltal(v, -840, 720));
@@ -318,6 +342,22 @@ export default {
       if (r.push.length) ctx.waitUntil(kompisPush(env, r.namn, r.stjarnor, r.push));
       return svar({ ok: true });
     }
+    // s7: en morot till en kompis (skriver en rad, högst en per kompis och dag)
+    if (sok === '/morot') {
+      const kod = String(d.kod ?? '').replace(/\D/g, ''), dag = String(d.dag || '');
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+      if (!dagOk(dag, nu)) return svar({ ok: false, fel: 'dag' });
+      return svar(await hub.morot(id, kod, dag, nu));
+    }
+    // s7: spökritten: bästa ritten per spelare och bana, kompakt (tid och fel, hoppens tider i hundradelar, rivna hinder som bitar)
+    if (sok === '/spoke') {
+      const bana = String(d.bana || ''), dag = String(d.dag || '');
+      if (!BANOR.includes(bana)) return svar({ ok: false, fel: 'bana' });
+      if (!dagOk(dag, nu)) return svar({ ok: false, fel: 'dag' });
+      const r = spokeRen(d);
+      if (!r) return svar({ ok: false, fel: 'data' });
+      return svar(await hub.spoke(id, bana, r, dag, nu));
+    }
     if (sok === '/lana') {
       const h = d.hjalte == null ? null : hjalteRen(d.hjalte);
       if (d.hjalte != null && !h) return svar({ ok: false, fel: 'hjalte' });
@@ -348,6 +388,10 @@ export default {
 //          lan_namn/lan_klass/lan_niva (hjälten som är utlånad till vännerna)
 // vanner   (a, b) = två koder, en rad åt varje håll
 // tack     till (långivarens kod), fran (låntagarens kod), namn (låntagarens smeknamn), klass, hjalte, guld, t, hamtad
+// morot    (till, fran) = mottagarens och givarens kod, dag = givarens datum för senaste moroten. En rad per par som
+//          skrivs över nästa dag: aldrig fler rader än kompispar, och inga rader att städa bort (s7)
+// spoke    (kod, bana) = bästa ritten: tid (hundradelar), fel, hopp («123,456,…»), riv (bitar), look («ras:pals»),
+//          dag + n = hur många gånger raden skrivits den dagen (högst 3) (s7)
 export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -360,7 +404,10 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS tack (nr INTEGER PRIMARY KEY AUTOINCREMENT, till TEXT NOT NULL, fran TEXT NOT NULL, namn TEXT NOT NULL,
         klass TEXT NOT NULL, hjalte TEXT, guld INTEGER NOT NULL, t INTEGER NOT NULL, hamtad INTEGER NOT NULL DEFAULT 0);
-      CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);`);
+      CREATE INDEX IF NOT EXISTS tack_till ON tack (till, t);
+      CREATE TABLE IF NOT EXISTS morot (till TEXT NOT NULL, fran TEXT NOT NULL, dag TEXT NOT NULL, PRIMARY KEY (till, fran)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS spoke (kod TEXT NOT NULL, bana TEXT NOT NULL, tid INTEGER NOT NULL, fel INTEGER NOT NULL, hopp TEXT NOT NULL,
+        riv INTEGER NOT NULL, look TEXT, dag TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (kod, bana)) WITHOUT ROWID;`);
   }
   rader(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   rad(q, ...a) { return this.rader(q, ...a)[0] || null; }
@@ -413,18 +460,58 @@ export class Hub extends DurableObject {
   }
   antal(kod) { return this.rad('SELECT COUNT(*) AS n FROM vanner WHERE a = ?', kod).n; }
   lista(kod, dag, nu) {
-    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.lan_namn, s.lan_klass, s.lan_niva
-      FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
+    // s7: spökritterna för alla kompisar i en läsning (primärnyckelns början), morot = jag har redan gett en i dag
+    const sp = {};
+    for (const g of this.rader('SELECT g.kod, g.bana, g.tid, g.fel, g.hopp, g.riv, g.look FROM vanner v JOIN spoke g ON g.kod = v.b WHERE v.a = ?', kod))
+      (sp[g.kod] ||= {})[g.bana] = { tid: g.tid, fel: g.fel, hopp: g.hopp.split(',').map(Number), riv: g.riv, look: g.look };
+    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.lan_namn, s.lan_klass, s.lan_niva, m.dag AS mdag
+      FROM vanner v JOIN spelare s ON s.kod = v.b LEFT JOIN morot m ON m.till = v.b AND m.fran = v.a WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
       kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak,
       idag: s.dag && s.dag === dag ? { stjarnor: s.stjarnor, tips: s.tips, ledtradar: s.ledtradar, t: s.dag_t } : null,
       inne: nu - s.sedd < INNE,
       lanad: s.lan_klass ? { namn: s.lan_namn, klass: s.lan_klass, niva: s.lan_niva } : null,
+      morot: !!s.mdag && s.mdag === dag,
+      spoke: sp[s.kod] || {},
     }));
+  }
+  // s7: morötter jag fått de senaste dagarna (från dem som fortfarande är kompisar) och mina egna bästa spökritter
+  extra(kod, dag) {
+    const fran = new Date(Date.parse(dag + 'T00:00:00Z') - (MOROT_DAGAR - 1) * DAG).toISOString().slice(0, 10);
+    const moroter = this.rader(`SELECT m.fran AS kod, s.namn, m.dag FROM morot m JOIN spelare s ON s.kod = m.fran
+      JOIN vanner v ON v.a = m.till AND v.b = m.fran WHERE m.till = ? AND m.dag >= ? AND m.dag <= ? ORDER BY m.dag`, kod, fran, dag);
+    const mina = {};
+    for (const g of this.rader('SELECT bana, tid, fel FROM spoke WHERE kod = ?', kod)) mina[g.bana] = { tid: g.tid, fel: g.fel };
+    return { moroter, mina };
+  }
+  // vem som anropar, utan att skriva något (s7: morot och spöke ska bara skriva sin egen rad)
+  vem(id) { return this.rad('SELECT kod, tz FROM spelare WHERE id = ?', id); }
+  morot(id, kod, dag, nu) {
+    const jag = this.vem(id);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (kod === jag.kod) return { ok: false, fel: 'egen' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: this.rad('SELECT 1 AS x FROM spelare WHERE kod = ?', kod) ? 'van' : 'kod' };
+    const r = this.rad('SELECT dag FROM morot WHERE till = ? AND fran = ?', kod, jag.kod);
+    if (r && r.dag >= dag) return { ok: false, fel: 'redan' };
+    this.sql.exec('INSERT INTO morot (till, fran, dag) VALUES (?, ?, ?) ON CONFLICT (till, fran) DO UPDATE SET dag = excluded.dag', kod, jag.kod, dag);
+    return { ok: true };
+  }
+  spoke(id, bana, p, dag, nu) {
+    const jag = this.vem(id);
+    if (!jag) return { ok: false, fel: 'id' };
+    const r = this.rad('SELECT tid, fel, dag, n FROM spoke WHERE kod = ? AND bana = ?', jag.kod, bana);
+    if (r && !battre(p, r)) return { ok: false, fel: 'samre', tid: r.tid, fel2: r.fel };
+    const n = r && r.dag === dag ? r.n + 1 : 1;
+    if (n > SPOKE_PER_DAG) return { ok: false, fel: 'grans' };
+    this.sql.exec(`INSERT INTO spoke (kod, bana, tid, fel, hopp, riv, look, dag, n) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT (kod, bana) DO UPDATE SET tid = excluded.tid, fel = excluded.fel, hopp = excluded.hopp, riv = excluded.riv, look = excluded.look, dag = excluded.dag, n = excluded.n`,
+      jag.kod, bana, p.tid, p.fel, p.hopp, p.riv, p.look, dag, n);
+    return { ok: true };
   }
   vanner(id, dag, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id', kod: null, vanner: [] };
-    return { kod: jag.kod, vanner: this.lista(jag.kod, dag || lokal(nu, jag.tz).dag, nu) };
+    const d = dag || lokal(nu, jag.tz).dag;
+    return { kod: jag.kod, vanner: this.lista(jag.kod, d, nu), ...this.extra(jag.kod, d) };
   }
   van(id, kod, nu) {
     const jag = this.jag(id, nu);
@@ -441,6 +528,7 @@ export class Hub extends DurableObject {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
     this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', jag.kod, kod, kod, jag.kod);
+    this.sql.exec('DELETE FROM morot WHERE (till = ? AND fran = ?) OR (till = ? AND fran = ?)', jag.kod, kod, kod, jag.kod);
     return { ok: true };
   }
   // dagens resultat: antalet ridna tävlingar (stjarnor) växer under dagen, så värdena höjs men sänks aldrig samma dag.
@@ -506,6 +594,8 @@ export class Hub extends DurableObject {
     if (r) {
       this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod);
       this.sql.exec('DELETE FROM tack WHERE till = ? OR fran = ?', r.kod, r.kod);
+      this.sql.exec('DELETE FROM morot WHERE till = ? OR fran = ?', r.kod, r.kod);
+      this.sql.exec('DELETE FROM spoke WHERE kod = ?', r.kod);
       this.sql.exec('DELETE FROM spelare WHERE id = ?', id);
     }
     return { ok: true };
@@ -515,6 +605,8 @@ export class Hub extends DurableObject {
   rensa(nu) {
     this.sql.exec('DELETE FROM vanner WHERE a IN (SELECT kod FROM spelare WHERE sedd < ?) OR b IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM tack WHERE till IN (SELECT kod FROM spelare WHERE sedd < ?) OR fran IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
+    this.sql.exec('DELETE FROM morot WHERE till IN (SELECT kod FROM spelare WHERE sedd < ?) OR fran IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
+    this.sql.exec('DELETE FROM spoke WHERE kod IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM);
     this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM);
     this.sql.exec('DELETE FROM tack WHERE hamtad = 1 AND t < ?', nu - 2 * DAG);
   }

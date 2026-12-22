@@ -274,6 +274,69 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   console.log('dressyr:', JSON.stringify(r8?.res), r8?.pct + ' %', 'plats', r8?.plac);
   await p.evaluate(() => { window.SPEL.C.modal = null; window.SPEL.T.dressyr = null; window.SPEL.T.box = null; window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; });
 
+  // ---- s7: kompisar: morötter och spökritt. Den riktiga servern är fortsatt spärrad; kompisvägarna får fasta svar här ----
+  const idag7 = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+  await p.evaluate(() => { localStorage.removeItem('pixelranch.vanner'); const C = window.SPEL.C; C.modal = null; C.scen = 'gard'; window.SPEL.T.box = null; });
+  // utan server (500; 503 provas av rutan ovan): inga kompisar, inga fel, och spökbanan går ändå att rida
+  const RE7 = /pixelranch\.8bitcat\.io\/vanner/;
+  await p.route(RE7, (r) => r.fulfill({ status: 500, contentType: 'text/html', body: '<h1>500</h1>' }));
+  await p.evaluate(() => window.SPEL.oppna('kompisar')); await p.waitForTimeout(900); await bild('kompisar-server-500');
+  if((await kn()).some((k) => /^morot_/.test(k.id))) fel.push('kompisar visades fast servern svarade 500');
+  if(!(await kn()).some((k) => /^spoke_c(_k)?$/.test(k.id))) fel.push('spökbanan saknas när servern inte svarar');
+  await stang(); await p.unroute(RE7);
+  const van7 = { vanner: 0, morot: [], spoke: [] };
+  const spoke7 = { tid: 1335, fel: 0, hopp: [247, 452, 657, 862, 1067, 1272], riv: 0, look: 'arab:skimmel' };
+  const lista7 = () => ({ kod: '654321', vanner: [
+    { kod: '111111', namn: 'Ella', rang: 3, streak: 4, idag: { stjarnor: 2, tips: 0, ledtradar: 0, t: 1 }, inne: true, lanad: null, morot: false, spoke: { c: spoke7 } },
+    { kod: '222222', namn: 'Theo', rang: 1, streak: 0, idag: null, inne: false, lanad: null, morot: true, spoke: {} }],
+  moroter: [{ kod: '222222', namn: 'Theo', dag: idag7 }], mina: {} });
+  const RE7b = /pixelranch\.8bitcat\.io\/(vanner|morot|spoke|reg)/;
+  await p.route(RE7b, (r) => { const u = r.request().url(), b = r.request().postData() || '', j = (o) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(o) });
+    if(/\/vanner/.test(u)){ van7.vanner++; return j(lista7()); }
+    if(/\/morot/.test(u)){ van7.morot.push(JSON.parse(b || '{}')); return j({ ok: true }); }
+    if(/\/spoke/.test(u)){ van7.spoke.push(b); return j({ ok: true }); }
+    return j({ kod: '654321' }); });
+  const extra0 = await p.evaluate(() => window.SPEL.S().morotExtra | 0);
+  await p.evaluate(() => window.SPEL.oppna('kompisar')); await p.waitForTimeout(900); await bild('kompisar-morot-spoke');
+  const extra1 = await p.evaluate(() => window.SPEL.S().morotExtra | 0);
+  if(extra1 !== extra0 + 1) fel.push(`moroten från Theo blev inte en extra morot (${extra0} → ${extra1})`);
+  for(const id of ['morot_111111_k', 'morot_222222_k', 'spoke_c_k']) if(!(await kn()).some((k) => k.id === id)) fel.push('kompisrutan saknar ' + id);
+  await tryck(/^morot_111111_k$/, 700); await bild('kompisar-morot-given');
+  await tryck(/^morot_111111_k$/, 400); await tryck(/^morot_222222_k$/, 400);
+  if(van7.morot.length !== 1 || van7.morot[0].kod !== '111111' || van7.morot[0].dag !== idag7) fel.push('moroten skickades fel: ' + JSON.stringify(van7.morot));
+  await stang(); await p.evaluate(() => window.SPEL.oppna('kompisar')); await p.waitForTimeout(600); await stang();
+  if(van7.vanner !== 1) fel.push(`kompislistan hämtades ${van7.vanner} gånger inom 10 minuter (ska vara 1)`);
+  if((await p.evaluate(() => window.SPEL.S().morotExtra | 0)) !== extra1) fel.push('samma morot räknades två gånger');
+  // spökritten på bana C mot Ellas spöke; en spelare som hoppar i tid på varje hinder
+  await p.evaluate(() => { const s = window.SPEL.S(); for(const h of s.hastar) h.behov = { mat: 100, ren: 100, glad: 100 }; });
+  const spela7 = () => p.evaluate(() => { let sist = null; const tick = () => { const Lp = window.SPEL.T.lopp; if(!Lp || Lp.slut) return; const o = Lp.hinder.find((q) => !q.res);
+    if(o && !Lp.hopp && Lp.start <= 0 && o !== sist && o.x - Lp.x - Lp.v * Lp.J / 2 <= 6){ sist = o; window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' })); } requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  const lopp7 = () => p.evaluate(() => { const Lp = window.SPEL.T.lopp; return Lp ? { typ: Lp.typ, spoke: Lp.spoke?.namn || null, x: Lp.hinder.map((o) => `${o.id}@${Math.round(o.x)}`).join(' ') } : null; });
+  await p.evaluate(() => window.SPEL.oppna('kompisar')); await p.waitForTimeout(500); await tryck(/^spoke_c_k$/, 300);
+  const L7 = await lopp7();
+  if(L7?.typ !== 'spoke' || L7?.spoke !== 'Ella') fel.push('spökritten startade inte mot Ellas spöke: ' + JSON.stringify(L7));
+  await bild('spokritt-start'); await spela7();
+  let spokeBild = false;
+  for(let i = 0; i < 150 && (await S()).scen === 'bana' && !(await S()).modal; i++){ await p.waitForTimeout(150);
+    if(!spokeBild){ const g7 = await p.evaluate(() => { const s = window.SPEL.spokeLage(), Lp = window.SPEL.T.lopp; return s && Lp ? { d: s.x - Lp.x, hopp: s.hopp ? s.hopp.p : null, t: Lp.tid } : null; });
+      if(g7 && g7.t > 3 && g7.hopp != null && g7.hopp > 0.2 && g7.hopp < 0.5 && Math.abs(g7.d) < 200){ spokeBild = true; await bild('spokritt-hopp'); } } }
+  if(!spokeBild) fel.push('spöket syntes aldrig hoppa nära hästen');
+  await p.waitForTimeout(2600); await bild('spokritt-klar');
+  const r7 = await p.evaluate(() => window.SPEL.T.senastRes);
+  if((await S()).modal !== 'spokeKlar' || r7?.loppTyp !== 'spoke') fel.push('spökrittens resultat visades inte: ' + JSON.stringify(await S()));
+  else { if(!r7.nyBast || r7.spoke?.namn !== 'Ella' || r7.egen?.hopp?.length !== 6) fel.push('spökritten räknades fel: ' + JSON.stringify(r7));
+    if(van7.spoke.length !== 1) fel.push(`rekordet skickades ${van7.spoke.length} gånger (ska vara 1)`);
+    else { const sb = JSON.parse(van7.spoke[0]); if(sb.bana !== 'c' || sb.hopp.length !== 6 || van7.spoke[0].length > 300 || sb.tid !== r7.egen.tid) fel.push('rekordet skickades fel: ' + van7.spoke[0]); }
+    if(!(await p.evaluate(() => window.SPEL.S().spoke?.c?.sand))) fel.push('rekordet märktes inte som skickat'); }
+  console.log('spökritt:', JSON.stringify({ egen: r7?.egen && { tid: r7.egen.tid, fel: r7.egen.fel, hopp: r7.egen.hopp }, spoke: r7?.spoke, slog: r7?.slog, mynt: r7?.mynt, bonus: r7?.bonus || 0 }), 'skickat:', van7.spoke[0]);
+  // rid igen: samma bana (fröet), och sämre än rekordet skickas inte
+  await tryck(/^spokeIgen$/, 400); const L7b = await lopp7();
+  if(L7b?.x !== L7?.x) fel.push('spökbanan blev inte samma andra gången: ' + L7?.x + ' / ' + L7b?.x);
+  await p.evaluate(() => window.SPEL.oppna('paus')); await p.waitForTimeout(300); await tryck(/^pausAvbryt$/, 400);
+  if(van7.spoke.length !== 1) fel.push('en avbruten ritt skickades');
+  await p.unroute(RE7b); await p.evaluate(() => { const C = window.SPEL.C; C.modal = null; C.scen = 'gard'; window.SPEL.T.box = null; window.SPEL.T.lopp = null; });
+  console.log('kompisar: listan hämtad', van7.vanner, 'gång, morötter skickade', van7.morot.length, ', rekord skickade', van7.spoke.length);
+
   // ---- nivåerna: hoppa upp nivå för nivå ----
   for(let i = 0; i < 9; i++){
     await p.evaluate(() => { const s = window.SPEL.S(); s.mynt += 2e6; window.SPEL.nastaNiva(true); window.SPEL.C.modal = null; });

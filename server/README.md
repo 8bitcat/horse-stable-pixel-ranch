@@ -20,12 +20,14 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://pixelranch.8b
 | `POST /reg` | `{ id, namn, sprak, tz, token?, rang?, streak? }` | `{ kod }` |
 | `POST /van` | `{ id, kod }` | `{ ok:true, vanner:[…] }` eller `{ ok:false, fel }` |
 | `POST /van/bort` | `{ id, kod }` | `{ ok }` |
-| `GET /vanner?id=&dag=` | | `{ kod, vanner:[{ kod, namn, rang, streak, idag, inne, lanad }] }` |
+| `GET /vanner?id=&dag=` | | `{ kod, vanner:[{ kod, namn, rang, streak, idag, inne, lanad, morot, spoke }], moroter:[…], mina:{…} }` |
 | `POST /dag` | `{ id, dag, stjarnor, tips, ledtradar, streak, rang }` | `{ ok }` |
 | `POST /lana` (oanvänd) | `{ id, hjalte: { namn, klass, niva } \| null }` | `{ ok }` |
 | `POST /tack` (oanvänd) | `{ id, kod, guld, klass, namn }` | `{ ok }` eller `{ ok:false, fel }` |
 | `POST /tack/hamta` (oanvänd) | `{ id }` | `{ guld, fran:[{ namn, klass, guld, hjalte, t }] }` |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
+| `POST /morot` (s7) | `{ id, kod, dag }` | `{ ok }` eller `{ ok:false, fel }` |
+| `POST /spoke` (s7) | `{ id, bana, tid, fel, hopp:[…], riv, look, dag }` | `{ ok }` eller `{ ok:false, fel }` |
 | `GET /v/<kod>` | | landningssida med «Open Horse Stable» → `horsestable://v/<kod>` + App Store-länk (id 6850370923) |
 | `GET /handelse` | | `{ "id":"none", "start":"2099-12-30", "end":"2099-12-31" }` – ingen händelse i 1.0 (datumen ligger långt fram, så den är aldrig aktiv) |
 | `GET /` | | 200, en rad text |
@@ -50,6 +52,12 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://pixelranch.8b
     bestämmer. `t` är när talen senast ändrades (ms). Utelämnas `dag` används dagens datum i din tidszon.
   - `inne` = hördes av de senaste 5 minuterna.
   - `lanad` = kompisens utlånade hjälte `{ namn, klass, niva }`, eller `null`.
+  - `morot` (s7) = du har redan gett kompisen en morot för dagen `dag`. `spoke` (s7) = kompisens bästa spökritter
+    `{ <bana>: { tid, fel, hopp:[…], riv, look } }` (se `/spoke`), `{}` om inga.
+  - `moroter` (s7) = morötter du fått de senaste tre dagarna (till och med `dag`) från dem som fortfarande är kompisar:
+    `[{ kod, namn, dag }]`, en per kompis (den senaste). Klienten kommer själv ihåg vilka den redan räknat.
+  - `mina` (s7) = dina egna bästa spökritter `{ <bana>: { tid, fel } }`, så att en ny telefon får rekorden tillbaka.
+  - 1.0-klienten läser inte de nya fälten. Läsningen skriver inget nytt (bara «senast sedd», högst var 10:e minut, som förut).
   - Okänt id → `{ ok:false, fel:'id', kod:null, vanner:[] }`.
 - **`/dag`** – `dag` är spelarens kalenderdag `YYYY-MM-DD` och måste vara serverns UTC-datum ± 1, annars `fel:'dag'`.
   Skicka gärna varje gång en tävling rids: samma dag **höjs** talen (stjärnor, tips, ledtrådar) men sänks aldrig.
@@ -65,6 +73,15 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://pixelranch.8b
 - **`/tack/hamta`** – långivaren hämtar och nollar sitt väntande tackguld: `guld` = summan, `fran` = varje tack
   (äldst först) med `namn` = **låntagarens smeknamn**, `klass` och `hjalte` = den utlånade hjälten, `guld`, `t` (ms).
   Inget väntande → `{ guld:0, fran:[] }`. Spelet lägger guldet i kassan och kan visa raderna i loggen.
+- **`/morot`** (s7) – ger kompisen `kod` en morot för din dag `dag` (UTC-datumet ± 1, annars `fel:'dag'`). Skriver
+  **en** rad (paret givare–mottagare skrivs över nästa gång), högst en per kompis och dag. Fel: `'redan'` = kompisen
+  har redan fått en i dag, `'van'` = ni är inte kompisar, `'kod'` = okänd kod, `'egen'`, `'id'`. Läser «vem är jag» utan
+  att skriva «senast sedd».
+- **`/spoke`** (s7) – din bästa ritt på spökbanan `bana` (`c b a m s gp`, samma som klasserna; hindren byggs av ett
+  frö i klienten, så servern sparar bara ritten). `tid` i hundradelar (500–60000), `fel` = rivningar × 4, `hopp` =
+  när varje hinder hoppades (1–16 tal, stigande, före `tid`), `riv` = bitar för rivna hinder, `look` = `"ras:pals"`
+  (eller null). Sparas **bara** om ritten är bättre (färre fel, sedan kortare tid) än den som står där, och högst 3
+  gånger per bana och dag (räknas i samma rad). Fel: `'samre'` (inget skrivs), `'grans'`, `'bana'`, `'data'`, `'dag'`, `'id'`.
 - **`/handelse`** – ingen nyckel, inget id. Pixel Ranch 1.0 har ingen händelse (en veckohändelse kan bli en), så standardsvaret är
   `{ id:'none', start:'2099-12-30', end:'2099-12-31' }`. En händelse slås på utan appbygge med Worker-variablerna
   `HANDELSE_ID`, `HANDELSE_START` och `HANDELSE_END` (`YYYY-MM-DD`, t.ex. i `[vars]` i `wrangler.toml` och
@@ -94,6 +111,12 @@ En rad per installation: id, kod, smeknamn, språk, tidszon, pushkod, rang, stre
 ridna tävlingar, tips, ledtrådar, tid), när appen senast hördes av och bokföring för pushen. Plus kompisparen (två
 koder). (Utlånad hjälte och tackrader lagras bara om /lana och /tack används, vilket 1.0 inte gör.) Inget annat: ingen e-post, inget riktigt namn, ingen IP-adress, ingen plats.
 
+s7 (kompisar): `morot (till, fran, dag)`, en rad per kompispar som skrivs över, och `spoke (kod, bana, tid, fel, hopp,
+riv, look, dag, n)`, en rad per spelare och bana. Båda är `WITHOUT ROWID` med primärnyckeln som enda index, så en
+skrivning är en rad. **Mest per aktiv spelare och dag:** 30 morötter (en per kompis, högst 30 kompisar) + 3 spökritter
+per öppen bana (högst 6 banor = 18) = 48 rader; en vanlig spelare skriver 0–5. Morötter och spöken tas bort med
+`/bort`, när kompisen tas bort (morötterna) och när installationen glöms efter 180 dagar.
+
 En installation som varit tyst i 180 dagar tas bort helt. Hämtade tack tas bort efter två dygn.
 `POST /bort { id }` tar bort allt direkt (även tackraderna åt båda håll).
 
@@ -119,7 +142,9 @@ Appen behöver också push på App ID:t, `aps-environment = production` i `App.e
 ```bash
 node server/test.mjs                                    # mot https://pixelranch.8bitcat.io
 QM_SERVER=https://pixelranch.pixelcity-kbk-push.workers.dev node server/test.mjs   # om DNS-cachen inte hittar domänen
-QM_SERVER=http://127.0.0.1:8787 QM_TEST_NYCKEL=… node server/test.mjs   # mot `npx wrangler dev --var TEST_NYCKEL:…` (eller .dev.vars)
+QM_SERVER=http://127.0.0.1:8841 node server/test.mjs   # mot `npx wrangler dev --port 8841 --inspector-port 9441 --local`
+# lokalt används den påhittade nyckeln «lokal-prov» ur server/.dev.vars (git ignorerar den: TEST_NYCKEL=lokal-prov),
+# och den riktiga pushen till Apple hoppas över
 ```
 
 Testet skapar låtsasinstallationer, provar alla vägar och städar bort dem med `/bort`. Med testnyckeln

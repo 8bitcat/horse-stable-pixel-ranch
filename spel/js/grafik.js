@@ -1045,6 +1045,8 @@ const IK = {
   morot: P => morotRit(P, 3, 3), ho: P => hoRit(P, 3, 3), vatten: P => hinkLiten(P, 3, 3), borste: P => borsteRit(P, 3, 3), grep: P => grepRit(P, 3, 3),
   hovkrats: P => hovkratsRit(P, 2, 2),
   dressyr: P => { karta(P, 0, 0, ['................', '.........GGGGg..', '.........GYYGg..', '.........G...g..', '.........G...g..', '.........G...g..', '.........G...g..', '......GGGG..Gg..', '.....GGGGG.GGg..', '.....gGGGg.GGg..', '......ggg...gg..']); karta(P, 1, 10, ['.SSSS..', 'SZ..sS.', 'S....s.', 'S....s.', '.s..s..']); }, flata: P => flataRit(P, 2, 2), bad: P => svampRit(P, 2, 3),
+  // s7: spöket: ett blekt hästhuvud med vågig kant nertill
+  spoke: P => karta(P, 0, 0, ['................', '....aa....aa....', '....aCa..aCa....', '.....aCaaCa.....', '....aZZZZZZa....', '...aZcZZZZcZa...', '...aZZZZZZZZa...', '....aZZZZZZa....', '....aZZZZZZa....', '....aZCCCCZa....', '....aCcCCcCa....', '.....aCCCCa.....', '....aZZZZZZa....', '...aZZZZZZZZa...', '...aZZaZZaZZa...', '...a..a..a..a...']),
   fol: P => { hastIkon(P, { ras: 'ponny', pals: 'palomino', fol: true }, 6, 14, 1.1); hjartaRit(P, 10, 1); },
   helg: P => { bx(P, 2, 3, 12, 11, VR); P.rect(2, 3, 12, 3, ROD[1]); P.rect(2, 3, 12, 1, ROD[0]); P.rect(4, 1, 2, 3, STAL[3]); P.rect(10, 1, 2, 3, STAL[3]); karta(P, 5, 7, ['..GG..', 'YGGGGg', '.YGGg.', '.GGGg.', '.G..g.']); },
   lektion: P => { P.ellips(7, 8, 6, 5, BLA[2]); P.ellips(7, 7, 5, 4, BLA[1]); P.rect(1, 9, 13, 5, -1); for(let x = 1; x < 14; x++) for(let y = 9; y < 14; y++) P.d[y * 16 + x] = -1; P.rect(1, 9, 14, 2, BLA[2]); P.rect(1, 9, 14, 1, BLA[1]); P.px(4, 5, BLA[0]); P.px(5, 4, BLA[0]); P.px(7, 2, BLA[0]); P.rect(11, 11, 4, 1, BLA[3]); P.rect(4, 11, 1, 3, TRA[3]); P.rect(5, 13, 3, 1, TRA[3]); },

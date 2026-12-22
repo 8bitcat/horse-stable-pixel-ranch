@@ -3,12 +3,16 @@
 // Kompispushen torrkörs (inget skickas); en riktig push går till en påhittad pushkod, och Apple ska svara
 // BadDeviceToken (= nyckeln och JWT:n godtas, koden är okänd).
 // Testnyckeln läses ur C:/Users/palss/.secrets/pixelranch-test.txt (eller QM_TEST_NYCKEL) och skrivs aldrig ut.
+// Mot en lokal server (127.0.0.1/localhost) används den påhittade nyckeln «lokal-prov» ur server/.dev.vars (git ignorerar
+// filen; skapa den med raden TEST_NYCKEL=lokal-prov), och den riktiga pushen till Apple hoppas över (ingen APNS_KEY lokalt).
 //   node server/test.mjs
+//   QM_SERVER=http://127.0.0.1:8841 node server/test.mjs   (mot `npx wrangler dev --port 8841 --inspector-port 9441 --local`)
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
 const URL_ = process.env.QM_SERVER || 'https://pixelranch.8bitcat.io';
-const nyckel = process.env.QM_TEST_NYCKEL || fs.readFileSync('C:/Users/palss/.secrets/pixelranch-test.txt', 'utf8').trim();
+const LOKAL = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(URL_);
+const nyckel = process.env.QM_TEST_NYCKEL || (LOKAL ? 'lokal-prov' : fs.readFileSync('C:/Users/palss/.secrets/pixelranch-test.txt', 'utf8').trim());
 const post = async (p, body) => { const r = await fetch(URL_ + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, ...(await r.json().catch(() => ({}))) }; };
 const get = async (p) => { const r = await fetch(URL_ + p); return { status: r.status, ...(await r.json().catch(() => ({}))) }; };
 let fel = 0;
@@ -202,8 +206,64 @@ try {
   check(hr.headers.get('access-control-allow-origin') === 'capacitor://localhost', 'GET /handelse: CORS för appen');
 
   // ---- APNs på riktigt (påhittad pushkod) ----
-  const a = (await post('/test/skicka', { nyckel, token: tok() })).apple || {};
-  check(a.status === 400 && a.reason === 'BadDeviceToken', `Apple godtar nyckeln och JWT:n (svar ${a.status} ${a.reason})`);
+  if (LOKAL) console.log('     (lokalt: pushen till Apple hoppas över, ingen APNS_KEY)');
+  else {
+    const a = (await post('/test/skicka', { nyckel, token: tok() })).apple || {};
+    check(a.status === 400 && a.reason === 'BadDeviceToken', `Apple godtar nyckeln och JWT:n (svar ${a.status} ${a.reason})`);
+  }
+
+  // ---- s7: morötter till kompisar (en rad per givare och kompis, högst en per dag) ----
+  const M1 = await ny('Carrot Giver', 'sv', TZ_DAG), M2 = await ny('Carrot Taker', 'en', TZ_DAG), M3 = await ny('Stranger Pony', 'en', TZ_DAG);
+  await post('/van', { id: M1.id, kod: M2.kod });
+  const igar = new Date(nu - DAG).toISOString().slice(0, 10);
+  const mo0 = await get(`/vanner?id=${M1.id}&dag=${idag}`);
+  check(mo0.vanner[0].morot === false && Array.isArray(mo0.moroter) && mo0.moroter.length === 0 && mo0.mina && typeof mo0.mina === 'object', '/vanner har morot:false, moroter:[] och mina:{} (nya fält)');
+  check((await post('/morot', { id: M1.id, kod: M2.kod, dag: igar })).ok, '/morot: M1 ger M2 en morot (i går)');
+  check((await post('/morot', { id: M1.id, kod: M2.kod, dag: idag })).ok, '/morot: … och en till i dag (samma rad skrivs över)');
+  const mo1 = await post('/morot', { id: M1.id, kod: M2.kod, dag: idag });
+  check(mo1.ok === false && mo1.fel === 'redan', "en morot till per kompis och dag → fel:'redan'");
+  check((await post('/morot', { id: M1.id, kod: M2.kod, dag: igar })).fel === 'redan', "en morot för en äldre dag → fel:'redan'");
+  check((await post('/morot', { id: M1.id, kod: M3.kod, dag: idag })).fel === 'van', "morot till någon som inte är kompis → fel:'van'");
+  check((await post('/morot', { id: M1.id, kod: '000000', dag: idag })).fel === 'kod', "morot till okänd kod → fel:'kod'");
+  check((await post('/morot', { id: M1.id, kod: M1.kod, dag: idag })).fel === 'egen', "morot till sig själv → fel:'egen'");
+  check((await post('/morot', { id: M1.id, kod: M2.kod, dag: '2020-01-01' })).fel === 'dag', "morot med fel datum → fel:'dag'");
+  check((await post('/morot', { id: crypto.randomUUID(), kod: M2.kod, dag: idag })).fel === 'id', "morot från okänt id → fel:'id'");
+  const mo2 = await get(`/vanner?id=${M2.id}&dag=${idag}`);
+  check(mo2.moroter.length === 1 && mo2.moroter[0].kod === M1.kod && mo2.moroter[0].namn === 'Carrot Giver' && mo2.moroter[0].dag === idag, `M2 ser moroten från M1 (${JSON.stringify(mo2.moroter)})`);
+  check((await get(`/vanner?id=${M1.id}&dag=${idag}`)).vanner.find((x) => x.kod === M2.kod).morot === true, 'M1 ser att moroten till M2 är given i dag');
+  check((await get(`/vanner?id=${M1.id}&dag=${new Date(nu + DAG).toISOString().slice(0, 10)}`)).vanner[0].morot === false, '… och i morgon går det att ge en ny');
+  const om = (await get(`/vanner?id=${M2.id}&dag=${new Date(nu + DAG).toISOString().slice(0, 10)}`)).moroter;
+  check(Array.isArray(om) && om.length === 1 && om[0].dag === idag, 'i morgon syns dagens morot fortfarande (de syns i tre dagar)');
+  await post('/van/bort', { id: M2.id, kod: M1.kod });
+  check((await get(`/vanner?id=${M2.id}&dag=${idag}`)).moroter.length === 0, 'tas kompisen bort försvinner moroten');
+
+  // ---- s7: spökritten (bästa ritten per spelare och bana, skrivs bara när den blir bättre) ----
+  const G1 = await ny('Ghost Rider', 'en', TZ_DAG), G2 = await ny('Ghost Watcher', 'sv', TZ_DAG);
+  await post('/van', { id: G1.id, kod: G2.kod });
+  const ritt = (tid, fel, extra = {}) => ({ id: G1.id, bana: 'c', tid, fel, hopp: [310, 520, 760, 1001, 1240, 1480], riv: fel ? 4 : 0, look: 'ponny:brun', dag: idag, ...extra });
+  check((await post('/spoke', ritt(1840, 4))).ok, '/spoke: första ritten på bana C sparas');
+  const s1 = await post('/spoke', ritt(1900, 4));
+  check(s1.ok === false && s1.fel === 'samre', "en långsammare ritt → fel:'samre' (inget skrivs)");
+  check((await post('/spoke', ritt(1700, 8))).fel === 'samre', 'fler fel är sämre även med bättre tid');
+  check((await post('/spoke', ritt(1910, 0))).ok, 'färre fel är bättre (sparas)');
+  check((await post('/spoke', ritt(1800, 0))).ok, 'samma fel, bättre tid (sparas, tredje gången i dag)');
+  check((await post('/spoke', ritt(1750, 0))).fel === 'grans', "en fjärde förbättring samma dag → fel:'grans'");
+  check((await post('/spoke', ritt(1700, 0, { bana: 'x' }))).fel === 'bana', "okänd bana → fel:'bana'");
+  check((await post('/spoke', ritt(1700, 0, { hopp: [500, 400] }))).fel === 'data', "hopp som inte stiger → fel:'data'");
+  check((await post('/spoke', ritt(1700, 0, { hopp: Array.from({ length: 17 }, (_, i) => i * 50) }))).fel === 'data', "fler än 16 hopp → fel:'data'");
+  check((await post('/spoke', ritt(1700, 3))).fel === 'data', "fel som inte är en multipel av 4 → fel:'data'");
+  check((await post('/spoke', ritt(1700, 0, { look: '<b>' }))).fel === 'data', "konstigt utseende → fel:'data'");
+  check((await post('/spoke', ritt(1700, 0, { riv: 1 << 7 }))).fel === 'data', "riv utanför hindren → fel:'data'");
+  check((await post('/spoke', ritt(1700, 0, { id: crypto.randomUUID() }))).fel === 'id', "spöke från okänt id → fel:'id'");
+  check((await post('/spoke', ritt(2100, 0, { bana: 'b' }))).ok, 'en annan bana (B) har sin egen rad');
+  const gl = await get(`/vanner?id=${G2.id}&dag=${idag}`), gs = gl.vanner.find((x) => x.kod === G1.kod)?.spoke;
+  check(gs && gs.c && gs.c.tid === 1800 && gs.c.fel === 0 && gs.c.hopp.join(',') === '310,520,760,1001,1240,1480' && gs.c.riv === 0 && gs.c.look === 'ponny:brun' && gs.b?.tid === 2100, `G2 ser G1:s spöken på bana C och B (${JSON.stringify(gs)})`);
+  check(JSON.stringify(gs.c).length < 160, `spöket är kompakt (${JSON.stringify(gs.c).length} tecken)`);
+  const gm = await get(`/vanner?id=${G1.id}&dag=${idag}`);
+  check(gm.mina?.c?.tid === 1800 && gm.mina?.b?.tid === 2100, 'G1 får sina egna bästa ritter i mina');
+  check((await post('/spoke', ritt(1750, 0, { dag: new Date(nu + DAG).toISOString().slice(0, 10) }))).ok, 'nästa dag går det att förbättra igen');
+  await post('/bort', { id: G1.id });
+  check(Object.keys((await get(`/vanner?id=${G2.id}&dag=${idag}`)).vanner.find((x) => x.kod === G1.kod)?.spoke || {}).length === 0, '/bort tar bort spökritterna');
 
   // ---- landningssidan och CORS ----
   const ls = await fetch(`${URL_}/v/${A.kod}`), html = await ls.text();
@@ -211,8 +271,9 @@ try {
   check((await fetch(`${URL_}/v/abc`)).status === 404, 'GET /v/<trasig kod> → 404');
   const o1 = await fetch(URL_ + '/reg', { method: 'OPTIONS', headers: { origin: 'capacitor://localhost', 'access-control-request-method': 'POST' } });
   check(o1.headers.get('access-control-allow-origin') === 'capacitor://localhost', 'CORS: capacitor://localhost släpps in');
+  // (wrangler dev byter ut avsändaren pixelranch.8bitcat.io mot den lokala adressen, så det går bara att prova i drift)
   const o2 = await fetch(`${URL_}/vanner?id=${A.id}`, { headers: { origin: 'https://pixelranch.8bitcat.io' } });
-  check(o2.headers.get('access-control-allow-origin') === 'https://pixelranch.8bitcat.io', 'CORS: https://pixelranch.8bitcat.io släpps in');
+  if (!LOKAL) check(o2.headers.get('access-control-allow-origin') === 'https://pixelranch.8bitcat.io', 'CORS: https://pixelranch.8bitcat.io släpps in');
   const o3 = await fetch(`${URL_}/vanner?id=${A.id}`, { headers: { origin: 'https://exempel.se' } });
   check(!o3.headers.get('access-control-allow-origin'), 'CORS: annan avsändare släpps inte in');
   check((await post('/finnsinte', { id: A.id })).status === 404, 'okänd adress → 404');

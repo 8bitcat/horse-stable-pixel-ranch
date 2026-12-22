@@ -16,6 +16,9 @@
 //   await vanner.rapportera({ dag, stjarnor, tips, ledtradar, streak, rang }) → { ok }
 //                                    (utan nät sparas resultatet och skickas vid nästa reg())
 //   vanner.delaLank()                https://pixelranch.8bitcat.io/v/<kod>, eller null utan kod
+//   await vanner.morot(kod)          s7: ge en kompis en morot → { ok } | { ok:false, fel:'redan'|'van'|'kod'|'nat'|… }
+//   await vanner.spoke(r)            s7: min bästa ritt på en spökbana { bana, tid, fel, hopp, riv, look } → { ok } | { ok:false, fel }
+//   vanner.lista(dag, maxAlder)      med maxAlder (ms) används listan i minnet om den är färsk nog (ingen polling)
 //   vanner.kodUrLank(text)           sex siffror ur «horsestable://v/123456», en https-länk eller inskriven text, annars null
 export const SERVER = 'https://pixelranch.8bitcat.io';
 const P = 'pixelranch.', TID = 4000;
@@ -55,8 +58,9 @@ async function anrop(metod, vag, body) {
   } catch { return null; } finally { clearTimeout(to); }
 }
 
-function sparaLista(j) {
-  const l = { kod: j.kod || vanner.kod(), vanner: Array.isArray(j.vanner) ? j.vanner : [], t: Date.now() };
+function sparaLista(j, dag) {
+  const l = { kod: j.kod || vanner.kod(), vanner: Array.isArray(j.vanner) ? j.vanner : [], t: Date.now(), dag: dag || idagLokalt(),
+    moroter: Array.isArray(j.moroter) ? j.moroter : [], mina: j.mina && typeof j.mina === 'object' ? j.mina : {} };
   skriv('vanner', JSON.stringify(l));
   return l;
 }
@@ -98,7 +102,8 @@ export const vanner = {
       if (j && j.fel === 'id' && (await this.reg())) j = await anrop('POST', '/van', { id: this.id(), kod }); // inte registrerad än
       if (!j) return { ok: false, fel: 'nat' };
       if (!j.ok) return { ok: false, fel: String(j.fel || 'kod') };
-      return { ok: true, vanner: sparaLista(j).vanner };
+      const c = lasJson('vanner'); // morötterna och spökena följer med nästa gång listan hämtas
+      return { ok: true, vanner: sparaLista({ ...(c || {}), ...j, kod: this.kod() }).vanner };
     } catch { return { ok: false, fel: 'nat' }; }
   },
 
@@ -126,18 +131,41 @@ export const vanner = {
     } catch { return { ok: false, fel: 'nat' }; }
   },
 
-  async lista(dag) {
+  async lista(dag, maxAlder) {
     try {
       const d = /^\d{4}-\d{2}-\d{2}$/.test(dag || '') ? dag : idagLokalt();
+      if (maxAlder) { const c = this.cachad(); if (c && c.dag === d && Date.now() - c.t < maxAlder && Date.now() >= c.t) return c; }
       let j = await anrop('GET', `/vanner?id=${encodeURIComponent(this.id())}&dag=${d}`);
       if (j && j.fel === 'id' && (await this.reg())) j = await anrop('GET', `/vanner?id=${encodeURIComponent(this.id())}&dag=${d}`);
-      if (j && j.kod && Array.isArray(j.vanner)) { skriv('kod', j.kod); return { ...sparaLista(j), cachad: false }; }
+      if (j && j.kod && Array.isArray(j.vanner)) { skriv('kod', j.kod); return { ...sparaLista(j, d), cachad: false }; }
       return this.cachad();
     } catch { return this.cachad(); }
   },
   cachad() {
     const c = lasJson('vanner');
-    return c && Array.isArray(c.vanner) ? { kod: c.kod || this.kod(), vanner: c.vanner, t: c.t || 0, cachad: true } : null;
+    return c && Array.isArray(c.vanner) ? { kod: c.kod || this.kod(), vanner: c.vanner, t: c.t || 0, dag: c.dag || null, moroter: c.moroter || [], mina: c.mina || {}, cachad: true } : null;
+  },
+
+  // s7: en morot till en kompis. Servern skriver en rad och säger 'redan' om kompisen redan fått en i dag.
+  async morot(kod) {
+    try {
+      kod = siffror(kod);
+      const j = await anrop('POST', '/morot', { id: this.id(), kod, dag: idagLokalt() });
+      if (!j) return { ok: false, fel: 'nat' };
+      if (j.ok || j.fel === 'redan') {
+        const c = lasJson('vanner');
+        if (c && Array.isArray(c.vanner)) { for (const v of c.vanner) if (v.kod === kod) v.morot = true; skriv('vanner', JSON.stringify(c)); }
+      }
+      return j.ok ? { ok: true } : { ok: false, fel: String(j.fel || 'kod') };
+    } catch { return { ok: false, fel: 'nat' }; }
+  },
+  // s7: min bästa ritt på en spökbana (klienten skickar bara när den slagit sitt eget rekord)
+  async spoke(r) {
+    try {
+      const j = await anrop('POST', '/spoke', { id: this.id(), dag: idagLokalt(), bana: r.bana, tid: r.tid, fel: r.fel, hopp: r.hopp, riv: r.riv, look: r.look });
+      if (!j) return { ok: false, fel: 'nat' };
+      return j.ok ? { ok: true } : { ok: false, fel: String(j.fel || 'data') };
+    } catch { return { ok: false, fel: 'nat' }; }
   },
 
   async rapportera(r) {

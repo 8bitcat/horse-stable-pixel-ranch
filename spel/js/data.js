@@ -96,6 +96,9 @@ export const MOTSTANDARE = ['Maja', 'Elsa', 'Theo', 'Noor', 'Leo', 'Ines', 'Wilm
 // s5: utritten: lugnt tempo, ingen rivning. Hästskorna ger mynt (ca 8 st → 24, som en träning med två stjärnor), äpplena
 // glädje och lite mat. Den tröttar mindre än en träning (ork) men höjer inga stjärnor.
 export const UTRITT = { fart: 0.82, langd: 4600, ork: 10, appleGlad: 2, appleMat: 1, skoMynt: 3 };
+// s7: spökritten. bonus = mynt för att slå en kompis spöke (en gång per kompis och dag), vanta = minsta tid mellan två
+// försök att skicka ett eget rekord som inte gick fram, lista = hur gammal kompislistan får vara innan den hämtas igen.
+export const SPOKE = { bonus: 25, vanta: 10 * 60e3, lista: 10 * 60e3 };
 // s8: dressyr i takt. Slagen i tävlingsmusiken (audio/music/tavling.m4a, 86.98 slag/min, slinga 65.52 s) är uppmätta med
 // tools/takt.py (spektralt flöde + dynamisk slagföljning). Tidsfönstren är generösa: Perfekt ±0,10 s, Bra ±0,20 s. Placeringen
 // (procent av högsta poäng) ger samma rosetter och pengar som hoppklassen med samma bokstav; under 3:e plats 15 % av 3:e pris.
