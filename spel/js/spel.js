@@ -198,6 +198,7 @@ export function ko(typ, o = {}, forst = false){ if(T.ko.some((k) => k.typ === ty
 let autoRutor = 0;
 function koTick(){
   if(C.modal || !T.ko.length || C.scen !== 'gard' || (!S.guide.klar && !['nyNiva'].includes(T.ko[0].typ))) return;
+  if(T.svep || C.t - (T.scenT || 0) < 1.2) return;   // a9: gården hinner synas en stund innan en ruta öppnas av sig själv
   const k = T.ko.shift();
   if(['notis', 'erbjudande', 'saga'].includes(k.typ)){ if(autoRutor >= 1) return; autoRutor++; }   // högst en egen ruta per start
   M.oppna(k.typ, k.o);
@@ -898,6 +899,25 @@ P.kopKopplingar({
   harTx: (id) => S.tx.includes(id), sparaTx: (id) => { S.tx = [...S.tx.slice(-80), id]; spara(); }, agt: (k) => !!S.kop[k],
 });
 
+// ---------- a9: övergången mellan gården, boxen och banan ----------
+// Den förra platsens sista bild glider undan åt sidan (in i boxen och ut på banan åt vänster, tillbaka åt höger) med en
+// mörk kant, och den nya platsen tonas fram ur en mörk slöja. Bilden flyttas i hela spelpixlar (2 punkter i taget).
+const ORDNING = { gard: 0, box: 1, bana: 2 }, SVEP = 0.38;
+let svepDuk = null;
+function overgang(fran, till){
+  if(!svepDuk) svepDuk = document.createElement('canvas');
+  if(svepDuk.width !== cv.width || svepDuk.height !== cv.height){ svepDuk.width = cv.width; svepDuk.height = cv.height; }
+  const sg = svepDuk.getContext('2d'); sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, cv.width, cv.height); sg.drawImage(cv, 0, 0);
+  T.svep = { t0: C.t, dir: (ORDNING[till] ?? 0) > (ORDNING[fran] ?? 0) ? -1 : 1 }; T.scenT = C.t;
+}
+function ritaOvergang(){
+  const sv = T.svep; if(!sv) return; const k = (C.t - sv.t0) / SVEP; if(k >= 1){ T.svep = null; return; }
+  const e = k * k * (3 - 2 * k), x = Math.round(sv.dir * e * C.W / 2) * 2;
+  g.fillStyle = `rgba(42,28,30,${(0.55 * (1 - e)).toFixed(3)})`; g.fillRect(0, 0, C.W, C.H);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(svepDuk, Math.round(x * C.dpr), 0); g.restore();
+  g.fillStyle = '#2a1c1e'; g.fillRect(sv.dir < 0 ? x + C.W : x - 4, 0, 4, C.H);
+}
+
 // ---------- huvudloopen ----------
 let sist = performance.now(), sparTid = 0;
 function loop(nu){
@@ -908,11 +928,13 @@ function loop(nu){
   sparTid += dt; if(sparTid > 5){ sparTid = 0; spara(); }
   g.setTransform(C.dpr, 0, 0, C.dpr, 0, 0); g.imageSmoothingEnabled = false;
   C.KN.length = 0; T.myntMal = null;
+  if(T.forraScen && T.forraScen !== C.scen) overgang(T.forraScen, C.scen);
   if(C.scen === 'gard' && T.forraScen !== 'gard') T.gnagg = { t0: C.t + 0.35 };   // a7: man kommer ut på gården
   T.forraScen = C.scen;
   if(C.scen === 'gard'){ ritaGard(dt); ritaHud(); ritaBricka(); }
   else if(C.scen === 'box') ritaBoxScen(dt);
   else if(C.scen === 'bana') ritaBana(dt);
+  ritaOvergang();
   // glitter och konfetti ovanpå allt
   for(const f of T.fx){ if(f.typ === 'konf'){ f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 600 * dt; bild(G.konfetti(f.i), f.x, f.y); }
     if(f.typ === 'glitter'){ bild(G.glans(Math.min(3, Math.floor(f.t * 7))), f.x - 7, f.y - 7 - f.t * 20); }

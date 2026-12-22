@@ -63,7 +63,9 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if(A && B){ await p.mouse.click((A.x + A.w + B.x) / 2, A.y + A.h / 2); await p.waitForTimeout(400); const s = await S();
       if(s.modal || s.scen !== 'gard'){ fel.push(`tryck mellan ${a} och ${b2} gick igenom: ${JSON.stringify(s)}`); await stang(); await p.evaluate(() => { window.SPEL.C.scen = 'gard'; }); } }
   }
-  await tryck(/^box0$/, 700); await bild('box-kanel');
+  await tryck(/^box0$/, 120); await p.screenshot({ path: path.join(UT, PFX + String(++n).padStart(2, '0') + '-svep-in-i-boxen.png') });   // a9: gården glider undan
+  if(!(await p.evaluate(() => !!window.SPEL.T.svep))) fel.push('ingen övergång mellan gården och boxen');
+  await p.waitForTimeout(600); await bild('box-kanel');
   await tryck(/^verk_vatten$/, 1300); await bild('box-dricker');   // a8: hästen har gått till hinken och dricker
   if((await p.evaluate(() => window.SPEL.T.boxAnim?.typ)) !== 'drick') fel.push('hästen dricker inte vid Vatten');
   await p.waitForTimeout(2600); await tryck(/^verk_grep$/, 400); await bild('box-grep');
