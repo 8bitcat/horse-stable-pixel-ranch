@@ -49,7 +49,12 @@ export const SKOTSEL = {
   vatten: { namn: ['Water', 'Vatten'],   ikon: 'vatten', mat: 15, glad: 4,  mynt: 2 },
   borste: { namn: ['Brush', 'Borste'],   ikon: 'borste', ren: 100, glad: 14, mynt: 6 },
   grep:   { namn: ['Muck out', 'Mocka'], ikon: 'grep',   glad: 10, mynt: 4 },
+  // s9: mer hästvård, en gång per häst och dag. Lika lite mynt som den vanliga skötseln, så ekonomin rubbas inte
+  hovar:  { namn: ['Hooves', 'Hovar'],   ikon: 'hovkrats', verk: 'hovkrats', glad: 8,  mynt: 4, dur: 2.8 },
+  flata:  { namn: ['Braid', 'Fläta'],    ikon: 'flata',    verk: 'kam',      glad: 12, mynt: 4, dur: 2.4, band: '#c23e3a' },
+  bad:    { namn: ['Bath', 'Bad'],       ikon: 'bad',      verk: 'svamp',    glad: 16, mynt: 6, dur: 3.6, ren: 100 },
 };
+export const VARDORDNING = ['hovar', 'flata', 'bad'];
 export const SKOTSELORDNING = ['ho', 'morot', 'vatten', 'borste', 'grep'];
 
 // ---------- träning och tävling ----------

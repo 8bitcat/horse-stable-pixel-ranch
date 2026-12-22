@@ -299,16 +299,16 @@ function ritaGard(dt){
     if(gran){ bildFot(G.julgran(Math.floor(C.t * 2) & 1), hx + v.x, hy + v.y); continue; }
     if(elev){ const c = G.ryttareHast({ ras: h.ras, pals: h.pals, anim: 'walk', fi: Math.floor(v.fi) % 4, schabrak: (D.FARGER[h.ut?.schabrak] || D.FARGER.rod).hex, hjalm: HFARG[(h.id * 3 + elev) % HFARG.length], tacke: null });
       const sx = hx + v.x, sy = hy + v.y; bildFot(c, sx, sy, v.dir < 0); const cy = sy - c.height;
-      if(h.id === lh?.id) bild(G.bubbla('not'), sx - 18, sy - c.height * 2 - 30 + Math.round(Math.sin(C.t * 3) * 2) * 2);
+      if(h.id === lh?.id) bild(G.skumBubbla('not'), sx - 18, sy - c.height * 2 - 30 + Math.round(Math.sin(C.t * 3) * 2) * 2);
       val.push({ cx: sx, cy, fn: () => { ljud('oppna'); M.oppna('ridskola'); } }); kn('elev' + elev, sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, valjHage); continue; }
     const tacke = sas?.tacke && !h.fol && !h.saga ? (D.FARGER[h.ut?.schabrak] || D.FARGER.rod).hex : null;   // s2: vintertäcke i schabrakets färg
-    const c = G.hast({ ras: h.ras, pals: h.pals, fol: !!h.fol, anim: v.anim, fi: Math.floor(v.fi) % 4, flator: h.ut?.flator ? D.FARGER[h.ut.flator].hex : null, tacke });
+    const c = G.hast({ ras: h.ras, pals: h.pals, fol: !!h.fol, anim: v.anim, fi: Math.floor(v.fi) % 4, flator: flatHex(h), tacke });
     const sx = hx + v.x, sy = hy + v.y; bildFot(c, sx, sy, v.dir < 0);
     const cy = sy - c.height;   // figurens mitt på höjden
-    if(h.id === -1){ bild(G.bubbla('las'), sx - 18, sy - c.height * 2 - 34); val.push({ cx: sx, cy, fn: () => { ljud('gnagg'); M.oppna('saga'); } }); kn('saga', sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, valjHage); }
+    if(h.id === -1){ bild(G.skumBubbla('las'), sx - 18, sy - c.height * 2 - 34); val.push({ cx: sx, cy, fn: () => { ljud('gnagg'); M.oppna('saga'); } }); kn('saga', sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, valjHage); }
     else { if(h.fol){ const kvar = (h.vuxen - nu) / 1000; text(tid(kvar), sx, sy + 16, { just: 'center', storlek: 12, farg: FARG.ljus, skugga: FARG.mork }); }
-      else if(h.box < 0){ bild(G.bubbla('utrop'), sx - 18, sy - c.height * 2 - 34); }
-      else if(v.hjarta && C.t - v.hjarta < 3.5) bild(G.bubbla('hjarta'), sx - 18, sy - c.height * 2 - 34 + Math.round(Math.sin(C.t * 4) * 2) * 2);
+      else if(h.box < 0){ bild(G.skumBubbla('utrop'), sx - 18, sy - c.height * 2 - 34); }
+      else if(v.hjarta && C.t - v.hjarta < 3.5) bild(G.skumBubbla('hjarta'), sx - 18, sy - c.height * 2 - 34 + Math.round(Math.sin(C.t * 4) * 2) * 2);
       val.push({ cx: sx, cy, fn: () => { ljud('frust'); if(h.fol) M.oppna('folInfo', { id: h.id }); else if(h.box < 0) M.oppna('ingenBox', { id: h.id }); else oppnaBox(h.id); } });
       kn('hage' + h.id, sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, valjHage); }
   }
@@ -340,10 +340,10 @@ function ritaBox(b, nu){
       const sover = natt(), gn = T.gnagg && !sover && gladIBox(h) ? C.t - T.gnagg.t0 - b.i * 0.45 : -1;
       if(sover){ a = 'sover'; fi = 0; }
       else if(gn >= 0 && gn < 1.1){ a = 'gnagg'; fi = Math.floor(gn * 6) % 2; if(!T.gnagg.ljud){ T.gnagg.ljud = true; ljud('gnagg'); } }
-      const c = G.hastHuvud({ ras: h.ras, pals: h.pals, anim: a, fi, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null });
+      const c = G.hastHuvud({ ras: h.ras, pals: h.pals, anim: a, fi, flator: flatHex(h) });
       bild(c, x + 30 - c.width, y + 50 - c.height * 2);
       bild(G.boxDorr('oppen'), x, y + 32);
-      const bub = sover ? 'zzz' : behovBubbla(h); if(bub) bild(G.bubbla(bub), x + 38, y - 18 + Math.round(Math.sin(C.t * (sover ? 1.6 : 4) + h.id) * 2) * 2);
+      const bub = sover ? 'zzz' : behovBubbla(h); if(bub) bild(G.skumBubbla(bub), x + 38, y - 18 + Math.round(Math.sin(C.t * (sover ? 1.6 : 4) + h.id) * 2) * 2);
     } else bild(G.boxDorr('tom'), x, y + 32);
     if(h){ bild(G.namnskylt('#e8b878'), x + 12, y - 14); text(h.namn, x + 30, y - 2, { just: 'center', storlek: 11, farg: FARG.ljus, skugga: FARG.mork, max: 70 });
       for(let i = 0; i < Math.min(3, h.godsel || 0); i++) bild(G.godselHog(i), x + 4 + i * 18, y + 62); }
@@ -351,7 +351,7 @@ function ritaBox(b, nu){
   } else if(b.i === S.boxar && b.i < boxTak()){
     const bygger = S.boxBygger && S.boxBygger > nu;
     if(bygger){ bild(G.boxDorr('stangd'), x, y); bild(G.byggplats(30, 30, Math.floor(C.t * 4) % 4), x, y); const kv = tid((S.boxBygger - nu) / 1000); panel(x - 8, y + 18, 76, 26, 'mork'); text(kv, x + 30, y + 36, { just: 'center', storlek: 11, farg: FARG.ljus, max: 70 }); }
-    else { bild(G.boxDorr('stangd'), x, y); bild(G.bubbla('utrop'), x + 21, y - 14); text(tal(D.boxPris(S.boxar)), x + 30, y + 74, { just: 'center', storlek: 12, farg: FARG.ljus, skugga: FARG.mork }); }
+    else { bild(G.boxDorr('stangd'), x, y); bild(G.skumBubbla('utrop'), x + 21, y - 14); text(tal(D.boxPris(S.boxar)), x + 30, y + 74, { just: 'center', storlek: 12, farg: FARG.ljus, skugga: FARG.mork }); }
     kn('box' + b.i, x - 6, y - 16, 72, 84, () => { ljud('oppna'); M.oppna('nyBox'); });
   } else {
     bild(G.boxDorr('las'), x, y);
@@ -476,21 +476,31 @@ function ritaBoxScen(dt){
     else { anim = 'nick'; fi = Math.min(3, Math.floor((a.t - ga) / 0.22)); if(!a.ljud){ a.ljud = true; ljud('gnagg'); for(let i = 0; i < 3; i++) fx({ typ: 'hjartaUpp', x: B.hx + 120 + i * 20, y: B.hy - 120 - i * 10, liv: 1.3 }); } } }
   if(a.typ === 'trick'){ const seq = a.vad === 'stegra' ? [0, 1, 2, 2, 2, 3, 3, 0] : [0, 1, 2, 3, 3, 3, 2, 1]; anim = a.vad; fi = seq[Math.min(seq.length - 1, Math.floor(a.t / 0.22))];
     if(!a.ljud && a.t > 0.3){ a.ljud = true; ljud(a.vad === 'stegra' ? 'gnagg' : 'frust'); for(let i = 0; i < 3; i++) fx({ typ: 'hjartaUpp', x: B.hx + 110 + i * 22, y: B.hy - 150 - i * 12, liv: 1.4 }); } }
+  if(a.typ === 'hov'){ anim = 'hov'; fi = (a.t < 1.35 ? 0 : 2) + (Math.floor(a.t * 5) & 1); }
+  if(a.typ === 'flata'){ anim = 'idle'; fi = 0; }
+  if(a.typ === 'bad'){ if(a.t > 2.6){ anim = 'skak'; fi = Math.floor((a.t - 2.6) * 12) % 4; } else { anim = 'idle'; fi = 0; } }
   const o = { ras: h.ras, pals: h.pals, anim, fi, smuts: h.smuts.map(Boolean), glans: T.glans > 0 ? 1 : (h.behov.ren > 95 ? 0.5 : 0),
-    schabrak: null, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null, lindor: null, sadel: false };
+    schabrak: null, flator: a.typ === 'flata' && a.t < 1.7 && !h.ut.flator ? null : flatHex(h), lindor: null, sadel: false };
   const c = G.hastStor(o); const hp = { x: B.hx + gaX, y: B.hy - c.height * 2, w: c.width * 2, h: c.height * 2 }; T.hastPos = hp;
   bild(c, hp.x, hp.y);
   if(T.glans > 0){ T.glans -= dt; for(let i = 0; i < 4; i++){ const k = G.STOR?.smuts?.[(i * 2 + Math.floor(C.t * 3)) % 8] || [40, 30]; bild(G.glans(Math.floor(C.t * 8 + i) % 4), hp.x + k[0] * 2 - 7, hp.y + k[1] * 2 - 7); } }
   kn('hastStor', hp.x + 20, hp.y + 10, hp.w - 40, hp.h - 20, (x, y) => tryckHast(h, x, y));
+  if(a.typ === 'hov' || a.typ === 'flata' || a.typ === 'bad' || T.vardP?.length) ritaVard(h, a, hp, dt);
   // s3: bandet som fem hjärtan på väggen (ett tryck visar vad nivåerna ger) och trickknappen från nivå 3
   { const n = bandNiva(h), bx = 12, by = B.top + 100; panel(bx, by, 112, 36, 'mork');
     for(let i = 0; i < 5; i++) bild(G.hjartaLiten(i >= n), bx + 8 + i * 20, by + 11);
     kn('band', bx - 4, by - 4, 120, 44, () => { ljud('oppna'); if(T.tipsNu?.knId === 'band') T.tipsNu = null; M.oppna('band', { id: h.id }); });
     if(S.guide.klar && !T.tipsNu && !C.modal && S.tips.dop) tips('band', L(['The hearts show your bond with {0}. Tap them to see what it gives.', 'Hjärtana visar bandet till {0}. Tryck på dem och se vad det ger.'], h.namn), 'band');
     if(n >= 3){ rundKnapp('trick', bx + 2, by + 50, 44, 'vit', 'stjarna', L(['Trick', 'Trick']), () => {
-        if(a.typ === 'drick' || a.typ === 'trick'){ ljud('klick'); return; } T.trickN = (T.trickN | 0) + 1;
+        if(animUpptagen()){ ljud('klick'); return; } T.trickN = (T.trickN | 0) + 1;
         T.boxAnim = { typ: 'trick', vad: n >= 4 && T.trickN % 2 === 0 ? 'buga' : 'stegra', t: 0, dur: 1.8 }; S.klappat = Math.max(3, S.klappat | 0); }, { etikettFarg: FARG.ljus });
       if(S.guide.klar && !T.tipsNu && !C.modal) tips('trick', L(['{0} has learned a trick! Tap Trick.', '{0} har lärt sig ett trick! Tryck på Trick.'], h.namn), 'trick'); } }
+  // s9: hovar, fläta och bad på väggen mellan Trick och Utritt, en gång per dag (en bock när det är gjort)
+  if(S.guide.klar){ const steg = (C.W - 70) / 4;
+    D.VARDORDNING.forEach((id, i) => { const x = Math.round((14 + steg * (i + 1)) / 2) * 2, y = B.top + 150, klar = vardKlar(h, id);
+      rundKnapp('vard_' + id, x, y, 44, 'vit', D.SKOTSEL[id].ikon, L(D.SKOTSEL[id].namn), () => vard(h, id), { etikettFarg: FARG.ljus });
+      if(klar) bild(G.bock(), x + 28, y - 2); });
+    if(!T.tipsNu && !C.modal && S.tips.utritt) tips('vard', L(['New: more horse care! Pick the hooves, braid the mane and give a bath, once a day.', 'Nytt: mer hästvård! Rensa hovarna, fläta manen och bada, en gång om dagen.']), 'vard_hovar'); }
   // s5: utritten startas från boxen, med en rund knapp under myntens räknare
   if(S.guide.klar){ rundKnapp('utritt', C.W - 56, B.top + 150, 44, 'vit', 'utritt', L(['Trail ride', 'Utritt']), () => { ljud('klick'); forsokLopp('utritt', h.id); }, { etikettFarg: FARG.ljus });
     if(!T.tipsNu && !C.modal && S.tips.dop) tips('utritt', L(['New: trail rides! Ride calmly through the forest and along the beach and pick apples and horseshoes.', 'Nytt: utritt! Rid lugnt genom skogen och längs stranden och plocka äpplen och hästskor.']), 'utritt'); }
@@ -531,6 +541,55 @@ function ritaBoxScen(dt){
   knapp('trana', 12, ay, aw, 48, L(['Train', 'Träna']), () => { ljud('klick'); forsokLopp('tran', h.id); }, { farg: 'gron', ikon: 'trana' });
   knapp('tavla', 24 + aw, ay, aw, 48, L(['Show', 'Tävla']), () => { ljud('oppna'); M.oppna('tavla', { hast: h.id }); }, { farg: 'bla', ikon: 'tavla', av: !S.guide.klar });
 }
+// s9: medan hästen dricker, gör ett trick eller sköts med hovar, fläta eller bad väntar de andra verktygen
+const animUpptagen = () => ['drick', 'trick', 'hov', 'flata', 'bad'].includes(T.boxAnim?.typ);
+// s9: flätorna: köpta band i garderoben, annars ett rött band den dag manen har flätats
+export const flatHex = (h) => h.ut?.flator ? D.FARGER[h.ut.flator].hex : h.flatad && h.flatad === dagStr() ? D.SKOTSEL.flata.band : null;
+export const vardKlar = (h, id) => h.vard?.dag === dagStr() && !!h.vard[id];
+// s9: mer hästvård: rensa hovarna, fläta manen och bada, en gång per häst och dag
+function vard(h, id){
+  ljudStart(); if(animUpptagen()){ ljud('klick'); return; }
+  const V = D.SKOTSEL[id], d = dagStr();
+  if(vardKlar(h, id)){ ljud('klick'); toast(id === 'hovar' ? L(['The hooves are already clean today.', 'Hovarna är redan rensade i dag.']) : id === 'flata' ? L(['The mane is already braided today.', 'Manen är redan flätad i dag.']) : L(['{0} has already had a bath today.', '{0} har redan badat i dag.'], h.namn), V.ikon); return; }
+  if(h.vard?.dag !== d) h.vard = { dag: d }; h.vard[id] = true;
+  if(T.tipsNu?.knId?.startsWith?.('vard_')) T.tipsNu = null;
+  T.verktyg = null; T.borstPos = null; T.vardP = []; T.skum = [];
+  T.boxAnim = { typ: id === 'hovar' ? 'hov' : id, t: 0, dur: V.dur, spawn: 0 };
+  ljud(id === 'hovar' ? 'grep' : id === 'flata' ? 'borste' : 'vatten');
+  if(id === 'flata') h.flatad = d;
+  const hp = T.hastPos || hastStorPos(boxGeo());
+  setTimeout(() => { h.behov.glad = Math.min(100, h.behov.glad + V.glad);
+    if(V.ren){ h.behov.ren = 100; h.smuts = h.smuts.map(() => 0); T.glans = 1.8; }
+    ljud('hjarta'); toast(id === 'hovar' ? L(['Clean hooves! {0} walks lighter.', 'Rena hovar! {0} går lättare.'], h.namn) : id === 'flata' ? L(['Pretty braids!', 'Fina flätor!']) : L(['Clean and fresh after the bath!', 'Ren och fräsch efter badet!']), V.ikon);
+    belona(h, id, hp.x + hp.w / 2, hp.y + 20); }, Math.round(V.dur * 1000 - 300));
+  P.h('vard', { vad: id });
+}
+// s9: småbitar i boxen (jord från hovarna, vattendroppar), 2×2 skärmpunkter på rutnätet
+function vardBit(x, y, vx, vy, farg, liv = 0.7, s = 2){ (T.vardP ||= []).push({ x, y, vx, vy, farg, liv, s, t: 0 }); }
+const VATTENF = ['#a8e4f0', '#6cc4e4', '#3e9ad0'];
+function ritaVard(h, a, hp, dt){
+  const r = (n) => Math.round(n / 2) * 2, rand = (a0, b0) => a0 + Math.random() * (b0 - a0);
+  if(a.typ === 'hov'){ const fram = a.t < 1.35, fi = (fram ? 0 : 2) + (Math.floor(a.t * 5) & 1), hv = G.hovStor(h.ras, 'hov', fi, fram ? 1 : 0), hx = hp.x + hv[0] * 2, hy = hp.y + hv[1] * 2;
+    const ic = G.verktyg('hovkrats'), sk = (Math.floor(a.t * 8) & 1) * 4; bild(ic, r(hx - 36 + sk), r(hy - 6));
+    a.spawn = (a.spawn || 0) - dt; if(a.spawn <= 0 && a.t > 0.25 && Math.abs(a.t - 1.35) > 0.15){ a.spawn = 0.09; const F = ['#6c4a30', '#8a6442', '#523624'];
+      vardBit(hx + rand(-4, 6), hy + rand(-6, 2), rand(-50, 50), rand(-80, -20), F[(Math.random() * 3) | 0], 0.8, Math.random() < 0.3 ? 4 : 2); if(Math.random() < 0.3) ljud('grep'); } }
+  if(a.typ === 'flata'){ if(a.t < 1.7){ const tf = Math.round((0.1 + 0.85 * ((a.t / 0.85) % 1)) * 20) / 20, m = G.manStor(h.ras, tf), ic = G.verktyg('kam');
+      bild(ic, r(hp.x + m[0] * 2 - ic.width), r(hp.y + m[1] * 2 - ic.height - 4 + (Math.floor(a.t * 10) & 1) * 2)); }
+    else for(let i = 0; i < 4; i++){ const m = G.manStor(h.ras, [0.2, 0.4, 0.6, 0.8][i]); bild(G.glans(Math.floor(C.t * 8 + i) % 4), r(hp.x + m[0] * 2 - 7), r(hp.y + m[1] * 2 - 9)); } }
+  if(a.typ === 'bad'){ const K = G.STOR.kropp, kx0 = hp.x + K[0] * 2, ky0 = hp.y + K[1] * 2, kx1 = hp.x + K[2] * 2, ky1 = hp.y + K[3] * 2;
+    T.skum ||= [];
+    if(a.t < 1.4){ const u = a.t / 1.4, sx = kx0 + (kx1 - kx0) * (0.5 + 0.5 * Math.sin(a.t * 9)), sy = ky0 - 8 + (ky1 - ky0) * u;
+      a.spawn = (a.spawn || 0) - dt; if(a.spawn <= 0){ a.spawn = 0.05; T.skum.push({ x: r(sx + rand(-10, 10)), y: r(sy + rand(-6, 6)), n: (Math.random() * 3) | 0 }); }
+      for(const b of T.skum) bild(G.skumBubbla(b.n), b.x - 4, b.y - 4);
+      const ic = G.verktyg('svamp'); bild(ic, r(sx - ic.width), r(sy - ic.height)); }
+    else if(a.t < 2.6){ const k = (a.t - 1.4) / 1.2; g.globalAlpha = Math.max(0, 1 - k); for(const b of T.skum) bild(G.skumBubbla(b.n), b.x - 4, b.y + r(k * 16) - 4); g.globalAlpha = 1;
+      for(let i = 0; i < 5; i++) vardBit(rand(kx0 - 10, kx1 + 10), ky0 - 50, rand(-6, 6), rand(260, 320), VATTENF[i % 3], 0.45, i < 2 ? 4 : 2);
+      if(!a.ljud2){ a.ljud2 = true; ljud('vatten'); } }
+    else { if(!a.ljud3){ a.ljud3 = true; ljud('frust'); T.skum = []; } if(Math.random() < 0.8) for(let i = 0; i < 2; i++){ const v = rand(0, Math.PI * 2); vardBit(rand(kx0, kx1), rand(ky0, ky1), Math.cos(v) * 160, Math.sin(v) * 120 - 60, VATTENF[i], 0.5); } } }
+  // bitarna faller och tonar bort
+  for(const b of T.vardP || []){ b.t += dt; b.vy += 420 * dt; b.x += b.vx * dt; b.y += b.vy * dt; g.globalAlpha = Math.max(0, 1 - b.t / b.liv); g.fillStyle = b.farg; g.fillRect(r(b.x), r(b.y), b.s, b.s); }
+  g.globalAlpha = 1; if(T.vardP) T.vardP = T.vardP.filter((b) => b.t < b.liv);
+}
 export const morotKvar = (h) => { const n = h.morot.dag !== dagStr() ? 0 : h.morot.n; return Math.max(0, D.SKOTSEL.morot.perDag - n) + (S.morotExtra | 0); };
 function belona(h, id, x, y){
   const d = D.SKOTSEL[id]; mynt(d.mynt); flyg(x, y, 'mynt', 0.2, 1); geHjartan(h, 1);
@@ -539,7 +598,7 @@ function belona(h, id, x, y){
   spara();
 }
 function verktyg(h, id, bx, by){
-  ljudStart(); if(T.boxAnim?.typ === 'drick' || T.boxAnim?.typ === 'trick'){ ljud('klick'); return; }   // a8: vänta tills hästen har druckit klart
+  ljudStart(); if(animUpptagen()){ ljud('klick'); return; }   // a8: vänta tills hästen har druckit klart
   const B = boxGeo(), hp = T.hastPos || hastStorPos(B), mun = G.STOR?.mun || [80, 20];
   const mx = hp.x + mun[0] * 2, my = hp.y + mun[1] * 2;
   if(id === 'ho'){ if(h.behov.mat >= 95){ ljud('frust'); toast(L(['{0} is full.', '{0} är mätt.'], h.namn), 'ho'); return; }
@@ -568,7 +627,7 @@ function borsta(h, x, y){
 }
 function tryckHast(h, x, y){
   if(T.verktyg === 'borste'){ borsta(h, x, y); return; }
-  if(T.boxAnim?.typ === 'drick' || T.boxAnim?.typ === 'trick') return;
+  if(animUpptagen()) return;
   ljud('gnagg'); T.boxAnim = { typ: 'glad', t: 0, dur: 1.2 }; fx({ typ: 'hjartaUpp', x, y: y - 20, liv: 1.2 }); S.klappat = (S.klappat | 0) + 1;
 }
 
@@ -811,7 +870,7 @@ function ritaBana(dt){
   if(Lp.slut){ anim = Lp.slut > 0.5 ? 'glad' : 'galopp'; fi = Math.floor(C.t * 6) % (anim === 'glad' ? 4 : 6); }
   if(ut && Lp.hopp) hy *= 0.85;   // s5: ett lagom hopp, högt nog för det som hänger högt
   const sk = G.skuggaHast(62 - Math.round(hy / 8) * 2); bild(sk, hx - sk.width, my + 2);
-  const rc = G.ryttareHastStor({ ras: h.ras, pals: h.pals, anim, fi, schabrak: h.ut.schabrak ? D.FARGER[h.ut.schabrak].hex : null, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null, lindor: h.ut.lindor ? D.FARGER[h.ut.lindor].hex : null, hjalm: D.FARGER[S.hjalm].hex, ryttare: true, sadel: true });
+  const rc = G.ryttareHastStor({ ras: h.ras, pals: h.pals, anim, fi, schabrak: h.ut.schabrak ? D.FARGER[h.ut.schabrak].hex : null, flator: flatHex(h), lindor: h.ut.lindor ? D.FARGER[h.ut.lindor].hex : null, hjalm: D.FARGER[S.hjalm].hex, ryttare: true, sadel: true });
   const R0 = G.STOR_RYTTARE; bild(rc, hx - R0.ox * 2, my + 4 - R0.oy * 2 - Math.round(hy / 2) * 2);
   if(!Lp.hopp && !Lp.slut && Lp.start <= 0 && Math.floor(Lp.fi * 0.5) % 6 === 0){ const dp = G.dammpuff(Math.floor(C.t * 8) % 4); bild(dp, hx - 84, my - 8); bild(G.dammpuff((Math.floor(C.t * 8) + 2) % 4), hx - 58, my - 4); }
   if(Lp.vingel?.seq.length > 4 && Lp.vingel.t < 0.3){ bild(G.dammpuff(Math.min(3, Math.floor(Lp.vingel.t * 12))), hx + 10, my - 10); bild(G.dammpuff(Math.min(3, Math.floor(Lp.vingel.t * 12) + 1)), hx + 40, my - 6); }
@@ -1107,5 +1166,5 @@ window.SPEL = { S: () => S, T, C, kn: () => C.KN.map(({ id, x, y, w, h }) => ({ 
   guideMal: () => { const m = guideMal(); if(!m) return null; const k = m.id ? C.KN.filter((k) => m.id.test(k.id)).pop() : null; return { text: m.text, drag: !!m.drag, mal: k ? { id: k.id, x: k.x, y: k.y, w: k.w, h: k.h } : null }; },
   cam, nastaNiva, guideStart, oppna: (...a) => M.oppna(...a), oppnaBox, startLopp: (typ, id, k) => startLopp(typ, hast(id || S.hastar[0].id), k), hoppa, spara, mynt: (n) => mynt(n),
   lappar: () => ({ toast: C.toastRekt, upptagna: C.upptagna.slice(), modal: C.modal?.typ || null }),
-  stor: () => ({ pos: T.hastPos, smuts: G.STOR?.smuts }), natt: (v) => { T.natt = v; }, datum: (d) => { T.datum = d || null; return sasong()?.id || null; },
+  stor: () => ({ pos: T.hastPos, smuts: G.STOR?.smuts }), flatHex, natt: (v) => { T.natt = v; }, datum: (d) => { T.datum = d || null; return sasong()?.id || null; },
   nyttFol: (pals = 'palomino', ms = 300) => nyHast({ ras: 'ponny', pals, fol: true, vuxen: Date.now() + ms, foraldrar: [] }).id };

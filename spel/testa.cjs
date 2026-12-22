@@ -222,6 +222,29 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   if(Math.round((await p.evaluate(() => window.SPEL.S().mynt)) - fore5) < (res5?.mynt | 0)) fel.push('mynten för hästskorna kom inte in');
   await stang(); await p.evaluate(() => { window.SPEL.T.lopp = null; window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; });
 
+  // ---- s9: mer hästvård: hovar, fläta och bad i boxen, en gång per dag ----
+  await p.evaluate(() => { const s = window.SPEL.S(), h = s.hastar[0]; h.smuts = [1, 1, 1, 0, 1, 1, 0, 1]; h.behov = { mat: 90, ren: 30, glad: 50 }; h.vard = null; h.flatad = null; s.tips.vard = false; s.tips.utritt = true;
+    window.SPEL.T.tipsNu = null; window.SPEL.oppnaBox(h.id); window.SPEL.T.boxAnim = { typ: 'idle', t: 0 }; });
+  await p.waitForTimeout(900); await bild('vard-tips');
+  for(const id of ['hovar', 'flata', 'bad']) if(!(await kn()).some((k) => k.id === 'vard_' + id)) fel.push('vårdknappen saknas: ' + id);
+  await p.evaluate(() => { window.SPEL.T.tipsNu = null; });
+  const fore9 = await p.evaluate(() => window.SPEL.S().mynt);
+  await tryck(/^vard_hovar$/, 900); await bild('vard-hovar');
+  if((await p.evaluate(() => window.SPEL.T.boxAnim.typ)) !== 'hov') fel.push('hovarna rensades inte');
+  await p.waitForTimeout(2300); await tryck(/^vard_flata$/, 1900); await bild('vard-flata');
+  if(!(await p.evaluate(() => !!window.SPEL.flatHex(window.SPEL.S().hastar[0])))) fel.push('manen fick inga flätor');
+  await p.waitForTimeout(800); await tryck(/^vard_bad$/, 900); await bild('vard-bad');
+  if((await p.evaluate(() => window.SPEL.T.boxAnim.typ)) !== 'bad') fel.push('badet startade inte');
+  await p.waitForTimeout(3300); await bild('vard-klar');
+  const v9 = await p.evaluate(() => { const h = window.SPEL.S().hastar[0]; return { ren: h.behov.ren, smuts: h.smuts.some(Boolean), vard: h.vard }; });
+  if(v9.ren < 99 || v9.smuts) fel.push('badet gjorde inte hästen ren: ' + JSON.stringify(v9));
+  if(!(v9.vard?.hovar && v9.vard?.flata && v9.vard?.bad)) fel.push('vården sparades inte: ' + JSON.stringify(v9.vard));
+  const plus9 = await p.evaluate((f) => Math.round(window.SPEL.S().mynt - f), fore9);
+  if(plus9 < 14) fel.push('vården gav för lite mynt: ' + plus9);
+  await tryck(/^vard_hovar$/, 300);
+  if((await p.evaluate(() => window.SPEL.T.boxAnim.typ)) === 'hov') fel.push('hovarna gick att rensa två gånger samma dag');
+  await p.evaluate(() => { window.SPEL.T.box = null; window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; });
+
   // ---- nivåerna: hoppa upp nivå för nivå ----
   for(let i = 0; i < 9; i++){
     await p.evaluate(() => { const s = window.SPEL.S(); s.mynt += 2e6; window.SPEL.nastaNiva(true); window.SPEL.C.modal = null; });
