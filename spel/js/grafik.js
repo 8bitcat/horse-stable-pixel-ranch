@@ -143,6 +143,10 @@ function pose(anim, fi, R){ const p = { legs: VILA.map(v => v.slice()), sw: 0 };
     case 'galopp': { const g = GALOPP[((fi % 6) + 6) % 6]; p.legs = g.l; p.tilt = g.tilt; p.hop = g.hop || 0; p.luft = g.luft; p.svans = 'flyg'; p.fl = [0, 1, 0, -1, 0, 1][fi % 6]; p.na = R.na + 16 + g.tilt; p.ha = 44;
       p.rb = [0, 0, 1, 1, 0, 0][fi % 6]; p.lean = 1.6; p.ora = 'bak'; break; }
     case 'hopp': { const g = HOPP[kl(fi, 0, 2)]; p.legs = g.l; p.tilt = g.tilt; p.luft = g.luft; p.svans = 'flyg'; p.fl = fi - 1; p.na = R.na + 22 + (g.na || 0); p.nk = g.nk || 1; p.ha = 40; p.lean = [3.2, 2.6, 0.6][kl(fi, 0, 2)]; p.ora = 'fram'; break; }
+    // a1: snubblar efter ett missat hinder. fi 0 nosen ner och frambenen viker sig, 1 reser sig, 2–3 ryttaren vinglar bak och fram
+    case 'snubbla': { const f = fi & 3; p.tilt = [22, 12, 2, -3][f]; p.svans = 'flyg'; p.fl = f & 1 ? 1 : -1; p.ora = 'bak';
+      p.legs = [[[-36, -20], [-22, -4], [2, 10], [10, 14]][f], [[-8, -96], [16, -56], [8, -6], [30, 20]][f], [[-46, -30], [-30, -12], [-8, 4], [-2, 8]][f], [[4, -84], [26, -40], [20, 6], [40, 30]][f]];
+      p.na = R.na + [34, 22, 12, 16][f]; p.ha = [72, 62, 52, 50][f]; p.lean = [3.8, 2.6, -1.4, 2.2][f]; p.rb = [1, 0, 0, 1][f]; p.mun = f < 2 ? 1 : 0; break; }
     case 'glad': { const f = fi & 3; p.tilt = [-6, -16, -20, -12][f]; p.legs = [[4, 12], [[40, -50], [58, -70], [64, -40], [46, -30]][f], [12, 16], [[52, -30], [68, -44], [50, -72], [60, -50]][f]];
       p.svans = 'upp'; p.sw = f & 1 ? 1 : -1; p.hand = 1; p.lean = 1.2; p.ora = 'fram'; p.na = R.na + 4; p.mun = f === 2 ? 1 : 0; break; }
     case 'ater': { const f = fi & 3; p.na = 80; p.nk = 1.15; p.ha = 46 + [0, 4, 0, 4][f]; p.mun = f & 1; p.sw = [0, 1, 0, -1][f]; break; }
@@ -514,7 +518,7 @@ function hinderStorRit(id, farg, hojd, riv){ const D = HINDER[id] || HINDER.stan
   const B = h - 2, topp = B - (D.h + Math.round(k * 2.4)) * 2 + 4, nb = 1 + ((k + 1) >> 1), L = 3, Rr = w - 6, b0 = L + 3, b1 = Rr - 1;
   const bommar = (y0, y1, x0, x1) => { for(let i = 1; i <= nb; i++){ const y = Math.round(y0 + (y1 - y0) * i / (nb + 0.4)); bom3(P, x0, y, x1, y, C); } };
   // den rivna bommen: fi 0 börjar falla, 1 faller, 2 studsar, 3 ligger på marken
-  const fall = (x0, x1, y) => { if(riv == null) return bom3(P, x0, y, x1, y, C); const f = kl(riv | 0, 0, 3), ned = B - 3 - y;
+  const fall = (x0, x1, y) => { if(riv == null) return bom3(P, x0, y, x1, y, C); if(riv === 4) return; const f = kl(riv | 0, 0, 3), ned = B - 3 - y;   // a1: 4 = bommen har flugit iväg (bomLos)
     if(f === 0) bom3(P, x0, y + 2, x1, y + 5, C); else if(f === 1) bom3(P, x0, y + Math.round(ned * 0.45), x1, y + Math.round(ned * 0.8), C); else if(f === 2) bom3(P, x0 + 2, B - 9, x1 + 2, B - 3, C); else bom3(P, x0 + 3, B - 2, Math.min(w - 1, x1 + 3), B - 2, C); };
   if(id === 'kryss'){ const hh = (7 + k * 2) * 2; stod3(P, L, B - hh - 8, B, C); stod3(P, Rr, B - hh - 8, B, C);
     if(riv == null || riv < 1){ bom3(P, b0, B - hh + (riv === 0 ? 4 : 0), b1, B - 6, C); bom3(P, b0, B - 6, b1, B - hh, C); } else { bom3(P, b0, B - 6, b1, B - hh, C); fall(b0, b1, B - hh); } }
@@ -524,7 +528,7 @@ function hinderStorRit(id, farg, hojd, riv){ const D = HINDER[id] || HINDER.stan
     for(let y = topp + 5; y <= B; y++) for(let x = b0; x < Rr; x++){ const r = Math.floor((y - topp - 5) / 6), yy = (y - topp - 5) % 6, lod = (x - b0 + (r & 1) * 5) % 10 === 0;
       P.px(x, y, lod ? M[2] : yy === 5 ? M[2] : yy === 0 ? M[0] : x === b0 ? M[0] : M[1]); }
     const block = (x, y, i) => { P.rect(x, y, 6, 3, i & 1 ? 0xfff8ec : C[1]); P.rect(x, y, 6, 1, i & 1 ? 0xffffff : C[0]); P.rect(x, y + 2, 6, 1, i & 1 ? VITT[2] : C[2]); };
-    for(let i = 0, x = b0; x + 6 <= Rr; x += 6, i++){ if(riv != null && (i === 1 || i === 2)){ const f = kl(riv | 0, 0, 3), yy = [topp + 3, topp + 3 + Math.round((B - topp) * 0.5), B - 7, B - 2][f]; block(x + (f > 1 ? i * 3 : 0) + (f === 3 ? 3 : 0), Math.min(B - 2, yy + (i === 2 && f < 3 ? 2 : 0)), i); } else block(x, topp + 2, i); } }
+    for(let i = 0, x = b0; x + 6 <= Rr; x += 6, i++){ if(riv === 4 && (i === 1 || i === 2)) continue; if(riv != null && (i === 1 || i === 2)){ const f = kl(riv | 0, 0, 3), yy = [topp + 3, topp + 3 + Math.round((B - topp) * 0.5), B - 7, B - 2][f]; block(x + (f > 1 ? i * 3 : 0) + (f === 3 ? 3 : 0), Math.min(B - 2, yy + (i === 2 && f < 3 ? 2 : 0)), i); } else block(x, topp + 2, i); } }
   else if(id === 'vatten'){ const y0 = B - 10; for(let y = y0; y <= B; y++) for(let x = 5 + (B - y > 6 ? 2 : 0); x < w - 4 - (y - y0 < 2 ? 2 : 0); x++) P.px(x, y, y <= y0 + 1 ? VATTEN[0] : y >= B - 1 ? VATTEN[3] : (x + y * 3) % 11 === 0 ? VATTEN[0] : y > B - 4 ? VATTEN[2] : VATTEN[1]);
     for(let x = 8; x < w - 8; x += 9){ P.rect(x, y0 + 4, 3, 1, 0xffffff); P.px(x + 1, y0 + 3, VATTEN[0]); }
     P.rect(3, y0 - 2, w - 6, 2, 0xfff8ec); P.rect(3, y0 - 1, w - 6, 1, VITT[2]);
@@ -538,7 +542,14 @@ function hinderStorRit(id, farg, hojd, riv){ const D = HINDER[id] || HINDER.stan
   else { stod3(P, L, topp - 4, B, C); stod3(P, Rr, topp - 4, B, C); bommar(topp, B - 2, b0, b1); fall(b0, b1, topp); }
   return ut(P, [(w - 1) / 2, B, w / 2 - 1, 1.5]); }
 export function hinderStor(id, farg, hojd){ return memo('HI' + id + farg + (hojd | 0), () => hinderStorRit(id, farg, hojd, null)); }
-export function hinderRivenStor(id, farg, hojd, fi){ return memo('HR' + id + farg + (hojd | 0) + ',' + (fi | 0), () => hinderStorRit(id, farg, hojd, kl(fi | 0, 0, 3))); }
+export function hinderRivenStor(id, farg, hojd, fi){ return memo('HR' + id + farg + (hojd | 0) + ',' + (fi | 0), () => hinderStorRit(id, farg, hojd, kl(fi | 0, 0, 4))); }
+// a1: en lös bom som snurrar mot kameran efter en rivning. len bp lång, 3 bp tjock (ljus, bas, skugga, ljuset alltid uppåt),
+// randig i färgen och vitt som bom3. fi 0–7 = vinkeln i steg om 22,5° (0 = vågrät, 4 = lodrät). Mitten i canvasens mitt.
+export function bomLos(farg, len, fi){ const f = ((fi | 0) % 8 + 8) % 8; return memo('BL' + farg + len + ',' + f, () => { const S = len + 6, P = Pix(S, S), C = ramp(hex(farg || '#c23e3a')), a = f * Math.PI / 8;
+  const dx = Math.cos(a), dy = Math.sin(a); let nx = -dy, ny = dx; if(ny < 0 || (ny === 0 && nx < 0)){ nx = -nx; ny = -ny; } const c = (S - 1) / 2;
+  for(let y = 0; y < S; y++) for(let x = 0; x < S; x++){ const rx = x - c, ry = y - c, u = rx * dx + ry * dy, w = rx * nx + ry * ny; if(Math.abs(u) > len / 2 || Math.abs(w) > 1.5) continue;
+    const k = w < -0.5 ? 0 : w < 0.5 ? 1 : 2, v = Math.floor((u + len / 2) / 6) & 1; P.px(x, y, v ? [0xffffff, 0xfff8ec, VITT[2]][k] : C[k]); }
+  return ut(P); }); }
 
 export function banaMini(){ return memo('banamini', () => { const M = Pix(112, 56), P = Pix(112, 56), cx = 55.5, cy = 29;
   for(let y = 0; y < 56; y++) for(let x = 0; x < 112; x++){ const d = ((x - cx) / 53) ** 2 + ((y - cy) / 24) ** 2; if(d > 1) continue; const t = hash(x, y, 81);

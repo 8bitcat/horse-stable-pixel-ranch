@@ -551,14 +551,34 @@ function loppTick(dt){
   else { Lp.handNu = false; if(!Lp.hopp) Lp.slowmo = 1; }
   const sdt = dt * Lp.slowmo; Lp.tid += sdt; Lp.fi += sdt * Lp.v / 30;
   Lp.v += (Lp.fart - Lp.v) * Math.min(1, sdt * 1.2); Lp.x += Lp.v * sdt;
-  if(Lp.hopp){ Lp.hopp.t += sdt; if(Lp.hopp.t >= Lp.J){ const ob = Lp.hopp.o; Lp.hopp = null; ljud('landa');
-      if(ob.res === 'riv'){ ob.rivT = 0.01; Lp.res.riv++; Lp.v *= 0.7; Lp.txt.push({ s: L(['Knocked a pole', 'Rivning']), f: '#ff9a84', t: 0 }); ljud('riv'); T.skak = C.t; T.missar = (T.missar | 0) + 1; }
+  if(Lp.hopp){ Lp.hopp.t += sdt;
+    // a1: mitt över hindret slår hästen i bommen, som flyger loss mot kameran (vattengraven stänker i stället)
+    const ho = Lp.hopp.o; if(ho.res === 'riv' && !ho.los && Lp.hopp.t >= Lp.J * 0.5){ ho.los = bomSlapp(ho, Lp); ljud('riv'); Lp.skak = 0.32; }
+    if(Lp.hopp.t >= Lp.J){ const ob = Lp.hopp.o, snubbel = !!Lp.hopp.snubbel; Lp.hopp = null; ljud('landa');
+      if(ob.res === 'riv'){ ob.rivT = 0.01; Lp.res.riv++; Lp.v *= snubbel ? 0.55 : 0.7; Lp.txt.push({ s: L(['Knocked a pole', 'Rivning']), f: '#ff9a84', t: 0 }); T.skak = C.t; T.missar = (T.missar | 0) + 1;
+        Lp.vingel = { t: 0, seq: snubbel ? [0, 0, 1, 1, 2, 3, 2, 3] : [2, 3, 2, 3] }; if(snubbel) Lp.skak = 0.3; }
       else T.missar = 0; } }
-  // missat hinder (inget hopp): hästen tar sig över klumpigt och river
-  if(o && !Lp.hopp && o.x - Lp.x < Lp.v * Lp.J / 2 - Lp.bra){ o.res = 'riv'; Lp.hopp = { t: Lp.J * 0.3, o }; ljud('hopp'); }
+  // missat hinder (inget hopp): hästen snubblar igenom i en låg, klumpig båge och river
+  if(o && !Lp.hopp && o.x - Lp.x < Lp.v * Lp.J / 2 - Lp.bra){ o.res = 'riv'; Lp.hopp = { t: Lp.J * 0.3, o, snubbel: true }; ljud('hopp'); }
   for(const ob of Lp.hinder) if(ob.rivT > 0) ob.rivT += sdt;
+  if(Lp.vingel){ Lp.vingel.t += sdt; if(Lp.vingel.t >= Lp.vingel.seq.length * 0.09) Lp.vingel = null; }
+  if(Lp.skak > 0) Lp.skak -= dt;
+  for(const ob of Lp.hinder) for(const b of ob.los || []) bomTick(b, sdt);
   for(const t of Lp.txt) t.t += dt; Lp.txt = Lp.txt.filter((t) => t.t < 1.1);
   if(Lp.x >= Lp.mal - 60 && !Lp.slut){ Lp.slut = 0.01; ljud(Lp.typ === 'tran' ? 'gnagg' : 'applad'); }
+}
+// a1: de lösa bommarna. x i världens enheter, y i skärmpunkter under marklinjen (minus = ovanför), studsar en gång framför banan.
+function bomSlapp(o, Lp){
+  if(o.id === 'vatten') return [];
+  const d = D.HINDER[o.id], hojd = (d.h + Math.round(Math.min(5, Lp.hojd) * 2.4)) * 4 - 8, [w] = G.hinderMattStor(o.id, Lp.hojd), n = o.id === 'oxer' ? 2 : 1;
+  return Array.from({ length: n }, (_, i) => ({ x: o.x + i * 12, y: -hojd + i * 10, vx: Lp.v * (0.82 + i * 0.1), vy: -170 - i * 50, rot: 0.2, vr: 9 + i * 3, mark: 70 + i * 16, studs: 0,
+    len: o.id === 'mur' ? 12 : w - 13, farg: o.farg }));
+}
+function bomTick(b, dt){
+  if(b.vila) return;
+  b.x += b.vx * dt; b.vy += 1100 * dt; b.y += b.vy * dt; b.rot += b.vr * dt;
+  if(b.y >= b.mark){ b.y = b.mark; if(!b.studs){ b.studs = 1; b.vy = -b.vy * 0.32; b.vx *= 0.5; b.vr *= 0.4; b.damm = 0.01; } else { b.vila = true; b.rot = Math.round(b.rot / Math.PI) * Math.PI; } }
+  if(b.damm > 0) b.damm += dt;
 }
 function loppKlart(){
   const Lp = T.lopp, h = hast(Lp.hast); const n = Lp.hinder.length;
@@ -609,6 +629,9 @@ function ritaBana(dt){
   // u2: kameran närmare. Hästen och hindren är ritade på nytt i dubbel storlek (fortfarande 1 bp = 2×2 punkter), och
   // banan rullar BZ gånger fortare på skärmen. Spelets avstånd och tider är desamma som förut.
   const hx = Math.round(C.W * 0.27 / 2) * 2, camX = Lp.x * BZ - hx, wx = (x) => Math.round(x * BZ - camX);
+  // a1: kameran skakar till när bommen rivs (hela pixlar, 2 punkter i taget)
+  const skX = Lp.skak > 0 ? Math.round(Math.sin(C.t * 73) * 1.4) * 2 : 0, skY = Lp.skak > 0 ? Math.round(Math.cos(C.t * 59)) * 2 : 0;
+  g.save(); g.translate(skX, skY);
   // himlen och lagren
   // himlen är 1 bp bred och ritas 2× lodrätt, förankrad mot horisonten; ovanför fylls den översta tonen ut
   const him = G.himmel(tema), hh = him.height * 2, ytop = my - 40 - hh; g.imageSmoothingEnabled = false;
@@ -631,18 +654,26 @@ function ritaBana(dt){
   for(const o of Lp.hinder){ const sx = wx(o.x); if(sx < -200 || sx > C.W + 200) continue;
     if(!o.res){ const dStar = Lp.v * Lp.J / 2 + (D.HINDER[o.id].lang ? 14 : 0), e = o.x - Lp.x - dStar, nu = o === nasta && !Lp.hopp && Math.abs(e) <= Lp.bra;
       const pc = G.avsprangPil(nu ? 1 + (Math.floor(C.t * 8) & 1) : 0); bild(pc, wx(o.x - dStar) + FRAM - G.PIL_SPETS * 2, my + 6); }
-    const c = o.rivT > 0 ? G.hinderRivenStor(o.id, o.farg, Lp.hojd, Math.min(3, Math.floor(o.rivT * 8))) : G.hinderStor(o.id, o.farg, Lp.hojd);
+    const c = o.los?.length ? G.hinderRivenStor(o.id, o.farg, Lp.hojd, 4) : o.rivT > 0 ? G.hinderRivenStor(o.id, o.farg, Lp.hojd, Math.min(3, Math.floor(o.rivT * 8))) : G.hinderStor(o.id, o.farg, Lp.hojd);
     bildFot(c, sx, my + 4); }
   const mf = G.malflaggaStor(Math.floor(C.t * 6) % 4); bildFot(mf, wx(Lp.mal), my + 4);
   // hästen
   let hy = 0, anim = 'galopp', fi = Math.floor(Lp.fi) % 6;
   if(Lp.start > 0){ anim = 'skritt'; fi = Math.floor(C.t * 6) % 4; }
-  if(Lp.hopp){ const p = Math.min(1, Lp.hopp.t / Lp.J); hy = Math.sin(Math.PI * p) * (54 + Lp.hojd * 6) * 1.45; anim = 'hopp'; fi = p < 0.22 ? 0 : p < 0.78 ? 1 : 2; }
+  if(Lp.hopp){ const p = Math.min(1, Lp.hopp.t / Lp.J); hy = Math.sin(Math.PI * p) * (54 + Lp.hojd * 6) * 1.45; anim = 'hopp'; fi = p < 0.22 ? 0 : p < 0.78 ? 1 : 2;
+    if(Lp.hopp.snubbel){ hy *= 0.24; fi = 0; if(p > 0.62){ anim = 'snubbla'; fi = 0; } } }   // a1: en låg, klumpig båge rakt genom hindret
+  else if(Lp.vingel && !Lp.slut){ anim = 'snubbla'; fi = Lp.vingel.seq[Math.min(Lp.vingel.seq.length - 1, Math.floor(Lp.vingel.t / 0.09))]; }
   if(Lp.slut){ anim = Lp.slut > 0.5 ? 'glad' : 'galopp'; fi = Math.floor(C.t * 6) % (anim === 'glad' ? 4 : 6); }
   const sk = G.skuggaHast(62 - Math.round(hy / 8) * 2); bild(sk, hx - sk.width, my + 2);
   const rc = G.ryttareHastStor({ ras: h.ras, pals: h.pals, anim, fi, schabrak: h.ut.schabrak ? D.FARGER[h.ut.schabrak].hex : null, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null, lindor: h.ut.lindor ? D.FARGER[h.ut.lindor].hex : null, hjalm: D.FARGER[S.hjalm].hex, ryttare: true, sadel: true });
   const R0 = G.STOR_RYTTARE; bild(rc, hx - R0.ox * 2, my + 4 - R0.oy * 2 - Math.round(hy / 2) * 2);
   if(!Lp.hopp && !Lp.slut && Lp.start <= 0 && Math.floor(Lp.fi * 0.5) % 6 === 0){ const dp = G.dammpuff(Math.floor(C.t * 8) % 4); bild(dp, hx - 84, my - 8); bild(G.dammpuff((Math.floor(C.t * 8) + 2) % 4), hx - 58, my - 4); }
+  if(Lp.vingel?.seq.length > 4 && Lp.vingel.t < 0.3){ bild(G.dammpuff(Math.min(3, Math.floor(Lp.vingel.t * 12))), hx + 10, my - 10); bild(G.dammpuff(Math.min(3, Math.floor(Lp.vingel.t * 12) + 1)), hx + 40, my - 6); }
+  // a1: de lösa bommarna snurrar fram mot kameran, framför hästen, och studsar i gräset framför banan
+  for(const o of Lp.hinder) for(const b of o.los || []){ const sx = wx(b.x); if(sx < -120 || sx > C.W + 120) continue;
+    const bc = G.bomLos(b.farg, b.len, Math.round(b.rot / (Math.PI / 8))); bild(bc, sx - bc.width, my + 4 + Math.round(b.y) - bc.height);
+    if(b.damm > 0 && b.damm < 0.45){ const dc = G.dammpuff(Math.min(3, Math.floor(b.damm * 9))); bild(dc, sx - 24, my + b.mark - 6); bild(dc, sx + 4, my + b.mark - 4); } }
+  g.restore();
   // texterna (Perfekt!, Bra!, Rivning) ovanför hästen
   for(const t of Lp.txt){ g.globalAlpha = Math.max(0, 1 - t.t / 1.1); text(t.s, hx + 30, my - 150 - Math.round(hy) - t.t * 40, { just: 'center', storlek: 22, farg: t.f, skugga: FARG.mork }); g.globalAlpha = 1; }
   // överst: paus, framsteg, fel

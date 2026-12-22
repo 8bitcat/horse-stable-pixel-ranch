@@ -85,6 +85,13 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await p.waitForTimeout(1500); await bild('resultat-tavling'); console.log('efter tävlingen:', await S());
   await stang(); await p.evaluate(() => { window.SPEL.C.scen = 'gard'; });
 
+  // ---- a1: en träning utan tryck: hästen snubblar igenom, bommen flyger mot kameran och ryttaren vinglar ----
+  await p.evaluate(() => { const s = window.SPEL.S(); s.hastar[0].behov = { mat: 100, ren: 100, glad: 100 }; window.SPEL.startLopp('tran'); });
+  for(let i = 0; i < 80 && !(await p.evaluate(() => !!window.SPEL.T.lopp?.hopp)); i++) await p.waitForTimeout(50);
+  for(let i = 0; i < 3; i++){ await p.waitForTimeout(i ? 120 : 200); await p.screenshot({ path: path.join(UT, PFX + String(++n).padStart(2, '0') + '-rivning-' + i + '.png') }); }
+  if(!(await p.evaluate(() => window.SPEL.T.lopp?.hinder.some((o) => o.los?.length)))) fel.push('rivningen släppte ingen bom');
+  await p.evaluate(() => window.SPEL.T.lopp && (window.SPEL.T.lopp.slut = 0.01)); await p.waitForTimeout(1800); await stang(); await p.evaluate(() => { window.SPEL.T.lopp = null; window.SPEL.C.scen = 'gard'; });
+
   // ---- nivåerna: hoppa upp nivå för nivå ----
   for(let i = 0; i < 9; i++){
     await p.evaluate(() => { const s = window.SPEL.S(); s.mynt += 2e6; window.SPEL.nastaNiva(true); window.SPEL.C.modal = null; });
