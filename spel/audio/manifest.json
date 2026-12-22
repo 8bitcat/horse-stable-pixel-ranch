@@ -1,0 +1,34 @@
+{
+  "music": {
+    "stall": "music/stall.m4a",
+    "bana": "music/bana.m4a",
+    "tavling": "music/tavling.m4a"
+  },
+  "sfx": {
+    "klick": "sfx/klick.m4a",
+    "oppna": "sfx/oppna.m4a",
+    "stang": "sfx/stang.m4a",
+    "nej": "sfx/nej.m4a",
+    "pling": "sfx/pling.m4a",
+    "hjarta": "sfx/hjarta.m4a",
+    "gnagg": "sfx/gnagg.m4a",
+    "frust": "sfx/frust.m4a",
+    "hovar": "sfx/hovar.m4a",
+    "galopp": "sfx/galopp.m4a",
+    "hopp": "sfx/hopp.m4a",
+    "landa": "sfx/landa.m4a",
+    "riv": "sfx/riv.m4a",
+    "ho": "sfx/ho.m4a",
+    "mums": "sfx/mums.m4a",
+    "borste": "sfx/borste.m4a",
+    "grep": "sfx/grep.m4a",
+    "vatten": "sfx/vatten.m4a",
+    "bygg": "sfx/bygg.m4a",
+    "mynt": "sfx/mynt.m4a",
+    "kop": "sfx/kop.m4a",
+    "gava": "sfx/gava.m4a",
+    "niva": "sfx/niva.m4a",
+    "fanfar": "sfx/fanfar.m4a",
+    "applad": "sfx/applad.m4a"
+  }
+}
