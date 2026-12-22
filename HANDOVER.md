@@ -5,12 +5,19 @@
   Bygge 1 (af78b37b) drogs tillbaka samma kväll. Det hade blandade pixelstorlekar, spökknappar bakom snabbraden och
   tryck som gick igenom knappraderna. Versionen stod därför en stund som DEVELOPER_REJECTED, men det var vårt eget
   val och inget avslag från Apple.
-- TestFlight: bygge 2 IN_BETA_TESTING, Carl INSTALLED.
+- TestFlight: **bygge 3 (omritningen) IN_BETA_TESTING, Carl INSTALLED** (kollat 22 dec 20:57). Bygge 3 är inte kopplat till inskicket.
 - Butiksidan: 15 språk, 5 bilder per språk (6,9"). Granskningsfilmen ligger som bilaga
   (`tools/granskningsfilm.cjs`).
 - Apprapporten: https://kingensdator.taildec823.ts.net/rapport/horse-stable-pixel-ranch/
 - Stiljämförelsen: https://kingensdator.taildec823.ts.net/rapport/horse-stable-pixel-ranch-stil/
 - Ljudet: 1.0 har syntljud. Den egna musiken (3 låtar) och 25 ljud ligger i `spel/audio` (e1e88a2) och kommer med i 1.0.1.
+
+## Omritningen (22 dec) – grenen `omritning`
+- Ligger i worktree `C:\GamesProjects\horse-stable-pixel-ranch-uppd`, pushad. Den innehåller **hela `uppd`** plus omritningen.
+- sv, de och en-stor ger «inga fel» (94 skärmar per språk). Nya grafiken är lika snabb som den gamla (median 2,1 ms per bild).
+- TestFlight: 1.0 bygge 3 (job-000439 klart). Klart-notisen är skickad och tornets omritning är avbockad. Kompismorötter och spökritt behöver servern, som inte är driftsatt än.
+- Nya butiksbilder för 15 språk ligger i `app/store/skarmbilder/` i worktreen (utanför git). De laddas upp i nästa version.
+- Före/efter: https://kingensdator.taildec823.ts.net/rapport/horse-stable-pixel-ranch-omritning/
 
 ## Carls 44 val ur rapporten (läge 22 dec)
 - **42 av 44 är byggda** i worktree `C:\GamesProjects\horse-stable-pixel-ranch-uppd` (branch `uppd`, senaste 31162e4),
@@ -25,13 +32,14 @@
   av sig själv 7 jan.
 
 ## Nästa steg
-1. **Publicera ingen självuppdatering och merga inte `uppd` medan 1.0 ligger hos App Review.**
+1. **Publicera ingen självuppdatering och merga inte `omritning` eller `uppd` medan 1.0 ligger hos App Review.**
 2. När 1.0 står som **READY_FOR_SALE**, i den här ordningen:
-   1. `git merge uppd` i master och kör `node spel/testa.cjs --lang sv --snabb` för att se «inga fel».
+   1. `git merge omritning` i master (den innehåller `uppd`) och kör `node spel/testa.cjs --lang sv --snabb` för att se «inga fel».
    2. Driftsätt servern: `cd server && npx wrangler deploy`. Kolla sedan att `/vanner` svarar.
    3. Kör `node tools/slapp.mjs 1.0.1 "<vad som är nytt>"` och skicka klart.mjs-notisen (`--typ slappt`).
-   4. Bocka av p7 och p8 i App Store Connect.
-3. **Avslag från Apple:** rätta på **master** (utan `uppd`), bygg nytt (BYGGKO, `ios-linux/bygg.sh ranch 1.0`) och
+   4. Skapa nästa appversion med den nya ikonen (nytt bygge ur master) och de nya butiksbilderna (`asc/asc-ny-version.mjs`, `asc-app.mjs bilder`), och skicka in den direkt.
+   5. Bocka av p7 och p8 i App Store Connect.
+3. **Avslag från Apple:** rätta på **master** (utan `omritning` och `uppd`), bygg nytt (BYGGKO, `ios-linux/bygg.sh ranch 1.0`) och
    skicka in igen med `node asc/asc-app.mjs bygge` och `skicka`. Annars hamnar 42 ogranskade ändringar i bygget.
 4. Kör ingen vänteloop. Tornet meddelar Apples beslut.
 
@@ -47,7 +55,7 @@
 - Ett val per del står i BESLUT.md i `uppd`. Framsteg syns i tornet på `/jobb` (42/44, p7/p8 väntar).
 - Servertest: `server/test.mjs` mot en lokal `wrangler dev --port 8841 --local` gav «SERVERTEST GODKÄNT».
 
-## Inget pågår
-Inga vakter, loopar eller köjobb körs från den här sessionen. Väck sessionen när 1.0 är READY_FOR_SALE (punkt 2 ovan)
-eller vid ett avslag från Apple (punkt 3).
-
+## Inget pågår (22 dec 21:00)
+Bygge 3 är klart och hanterat. Inga vakter, loopar eller köjobb körs. Koden för omritningen finns bara på grenen
+`omritning` (worktreen), inte på `master`. Radera inte worktreen: butiksbilderna i `app/store/` ligger utanför git.
+Väck sessionen när 1.0 är READY_FOR_SALE (punkt 2 ovan) eller vid ett avslag från Apple (punkt 3).
