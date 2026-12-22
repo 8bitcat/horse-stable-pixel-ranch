@@ -4,7 +4,7 @@ import * as G from './grafik.js';
 import { L } from './i18n.js';
 
 export const FARG = { text: '#3a2626', ljus: '#fff8ec', gron: '#4c8a36', gronLjus: '#a8d65a', rod: '#c23e3a', guld: '#f6d050', gra: '#8a7e78', mork: '#2a1c1e', bla: '#3d6cb8', tra: '#7c4a2a', papper: '#fff4dc' };
-export const C = { g: null, W: 390, H: 844, st: 0, sb: 0, dpr: 1, S: null, T: null, KN: [], t: 0, modal: null, tryck: null, ljud: () => {}, toast: [], scen: 'gard' };
+export const C = { g: null, W: 390, H: 844, st: 0, sb: 0, dpr: 1, S: null, T: null, KN: [], t: 0, modal: null, tryck: null, ljud: () => {}, toast: [], scen: 'gard', upptagna: [], toastRekt: [] };
 
 // ---------- tryckytor ----------
 // Varje bildruta registrerar det som går att trycka på, i ritordning. Ett tryck går till den översta som träffas.
@@ -83,14 +83,30 @@ export function matare(x, y, w, h, andel, farg = 'gron'){ G.matare(C.g, jamn(x),
 
 // ---------- små meddelanden som glider upp ----------
 export function toast(s, ikonNamn = null){ C.toast = C.toast.filter((t) => t.s !== s); C.toast.push({ s, ikon: ikonNamn, t: 0 }); if(C.toast.length > 3) C.toast.shift(); }
+// Ytor som en lapp aldrig får ligga över: öppen ruta eller ark ('modal'), tipsrutan och guidens textruta. Varje ritning
+// lägger till sin yta, och listan töms i början av varje bildruta.
+export function upptagen(typ, x, y, w, h){ C.upptagna.push({ typ, x, y, w, h }); }
 export function ritaToast(dt){
-  // K5: med en ruta öppen ligger lapparna längst ner, så att de inte skymmer rutans rubrik och ✕
-  const g = C.g; let y = C.modal || C.scen === 'bana' ? C.H - C.sb - 150 - (C.toast.length - 1) * 42 : C.scen === 'box' ? C.st + 146 : C.st + 252;   // på gården under snabbraden, i boxen över hästen
-  for(const t of C.toast){ t.t += dt; const a = t.t < 0.2 ? t.t / 0.2 : t.t > 2.6 ? Math.max(0, 1 - (t.t - 2.6) / 0.4) : 1;
+  // fix(notis): en lapp ligger aldrig över en ruta, ett tips eller guiden. Med en ruta öppen hamnar lapparna i en fri
+  // remsa under eller över rutan; finns ingen väntar de (tiden står still) tills rutan stängs. Utan ruta flyttas de bort
+  // från tipset eller guiden, närmast sitt vanliga läge (på gården under snabbraden, i boxen över hästen, i banan nertill).
+  const g = C.g; C.toastRekt = []; if(!C.toast.length) return;
+  const matt = C.toast.map((t) => { const dx = t.ikon ? 42 : 14, w = Math.min(C.W - 40, bredd(t.s, 14) + dx + 14), x = Math.round((C.W - w) / 4) * 2;
     // u4: en lapp som är bredare än skärmen bryts på två rader i stället för att klippas i kanten
-    g.globalAlpha = a; const dx = t.ikon ? 42 : 14, w = Math.min(C.W - 40, bredd(t.s, 14) + dx + 14), x = Math.round((C.W - w) / 4) * 2;
-    const r = bredd(t.s, 14) + dx + 14 > w ? radbryt(t.s, w - dx - 12, 14).slice(0, 2) : [t.s], ph = r.length > 1 ? 52 : 36;
-    panel(x, y, jamn(w), ph, 'mork'); if(t.ikon) ikon(t.ikon, x + 6, y + ph / 2 - 16); r.forEach((s, i) => text(s, x + dx, y + 23 + i * 17 - (r.length - 1) * 1, { storlek: 14, farg: FARG.ljus, max: w - dx - 10 })); y += ph + 6; g.globalAlpha = 1; }
+    const r = bredd(t.s, 14) + dx + 14 > w ? radbryt(t.s, w - dx - 12, 14).slice(0, 2) : [t.s]; return { t, dx, w, x, r, ph: r.length > 1 ? 52 : 36 }; });
+  const tot = matt.reduce((s, m) => s + m.ph + 6, 0) - 6, golv = C.H - C.sb - 4, tak = C.st + 4;
+  const y0 = C.scen === 'bana' && !C.modal ? C.H - C.sb - 150 - (C.toast.length - 1) * 42 : C.scen === 'box' ? C.st + 146 : C.st + 252;
+  const fri = (y) => y >= tak && y + tot <= golv && !C.upptagna.some((u) => y < u.y + u.h + 4 && y + tot > u.y - 4);
+  const modal = C.modal ? C.upptagna.filter((u) => u.typ === 'modal') : [];
+  let kand;
+  if(C.modal) kand = modal.length ? [...modal.map((u) => u.y + u.h + 8), tak] : [];
+  else kand = [y0, ...C.upptagna.flatMap((u) => [u.y + u.h + 8, u.y - tot - 8])].sort((a, b) => Math.abs(a - y0) - Math.abs(b - y0));
+  let y = kand.map((v) => Math.round(v / 2) * 2).find(fri);
+  if(y == null) return;   // ingen fri plats: lapparna väntar
+  for(const m of matt){ const t = m.t; t.t += dt; const a = t.t < 0.2 ? t.t / 0.2 : t.t > 2.6 ? Math.max(0, 1 - (t.t - 2.6) / 0.4) : 1;
+    g.globalAlpha = a; panel(m.x, y, jamn(m.w), m.ph, 'mork'); if(t.ikon) ikon(t.ikon, m.x + 6, y + m.ph / 2 - 16);
+    m.r.forEach((s, i) => text(s, m.x + m.dx, y + 23 + i * 17 - (m.r.length - 1) * 1, { storlek: 14, farg: FARG.ljus, max: m.w - m.dx - 10 }));
+    C.toastRekt.push({ x: m.x, y, w: jamn(m.w), h: m.ph }); y += m.ph + 6; g.globalAlpha = 1; }
   C.toast = C.toast.filter((t) => t.t < 3);
 }
 export { L };

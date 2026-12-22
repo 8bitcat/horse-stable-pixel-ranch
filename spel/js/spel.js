@@ -5,7 +5,7 @@
 import { L } from './i18n.js';
 import * as G from './grafik.js';
 import * as D from './data.js';
-import { C, FARG, kn, traff, text, bredd, radbryt, stycke, ikon, bild, bildFot, panel, rundKnapp, knapp, matare, toast, ritaToast, tal, tid } from './ui.js';
+import { C, FARG, kn, upptagen, traff, text, bredd, radbryt, stycke, ikon, bild, bildFot, panel, rundKnapp, knapp, matare, toast, ritaToast, tal, tid } from './ui.js';
 import * as M from './menyer.js';
 import { ljudStart, ljud, musik } from './ljud.js';
 import * as P from './plattform.js';
@@ -229,7 +229,7 @@ function ritaTips(){
   let y = k ? k.y - h - 22 : C.H / 2, x = k ? Math.max(16, Math.min(C.W - w - 16, k.x + k.w / 2 - w / 2)) : (C.W - w) / 2;
   if(k && y < C.st + 10) y = k.y + k.h + 18;
   const a = Math.min(1, (C.t - tp.t) / 0.2, (7 - (C.t - tp.t)) / 0.4); g.globalAlpha = Math.max(0, a);
-  panel(Math.round(x / 2) * 2, Math.round(y / 2) * 2, Math.round(w / 2) * 2, Math.round(h / 2) * 2, 'papper'); stycke(tp.txt, x + 12, y + 24, w - 24, { storlek: 14, rad: 18 });
+  panel(Math.round(x / 2) * 2, Math.round(y / 2) * 2, Math.round(w / 2) * 2, Math.round(h / 2) * 2, 'papper'); stycke(tp.txt, x + 12, y + 24, w - 24, { storlek: 14, rad: 18 }); upptagen('tips', x, y, w, h);
   if(k) bild(G.hand(Math.floor(C.t * 3) % 2), k.x + k.w / 2 - 16, (y < k.y ? k.y - 30 : k.y + k.h) + Math.round(Math.sin(C.t * 6) * 2) * 2);
   g.globalAlpha = 1;
 }
@@ -908,7 +908,7 @@ function ritaGuide(){
   let by = !mal ? C.H * 0.4 : (mal.y + mal.h / 2 > C.H / 2) ? Math.max(C.st + 8, mal.y - bh - 40) : Math.min(golv - bh, mal.y + mal.h + 44);
   if(C.scen === 'bana') by = C.st + 90;
   const bx = 16; by = Math.round(by / 2) * 2;
-  panel(bx, by, Math.round(tw / 2) * 2, Math.round(bh / 2) * 2, 'papper');
+  panel(bx, by, Math.round(tw / 2) * 2, Math.round(bh / 2) * 2, 'papper'); upptagen('guide', bx, by, tw, bh);
   bild(G.ryttarePortratt(D.FARGER[S.hjalm].hex), bx + 10, by + 12);
   stycke(m.text, bx + 70, by + 28, tw - 92, { storlek: st, rad: 20 });
   // K7: «Hoppa över» är en riktig knapp i bubblans hörn
@@ -1007,7 +1007,7 @@ function loop(nu){
   for(const f of T.fx) f.t += dt; T.fx = T.fx.filter((f) => f.t < (f.liv || 1.4));
   sparTid += dt; if(sparTid > 5){ sparTid = 0; spara(); }
   g.setTransform(C.dpr, 0, 0, C.dpr, 0, 0); g.imageSmoothingEnabled = false;
-  C.KN.length = 0; T.myntMal = null;
+  C.KN.length = 0; T.myntMal = null; C.upptagna.length = 0;
   if(T.forraScen && T.forraScen !== C.scen) overgang(T.forraScen, C.scen);
   if(C.scen === 'gard' && T.forraScen !== 'gard') T.gnagg = { t0: C.t + 0.35 };   // a7: man kommer ut på gården
   T.forraScen = C.scen;
@@ -1051,5 +1051,6 @@ requestAnimationFrame(loop);
 window.SPEL = { S: () => S, T, C, kn: () => C.KN.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })),
   guideMal: () => { const m = guideMal(); if(!m) return null; const k = m.id ? C.KN.filter((k) => m.id.test(k.id)).pop() : null; return { text: m.text, drag: !!m.drag, mal: k ? { id: k.id, x: k.x, y: k.y, w: k.w, h: k.h } : null }; },
   cam, nastaNiva, guideStart, oppna: (...a) => M.oppna(...a), oppnaBox, startLopp: (typ, id, k) => startLopp(typ, hast(id || S.hastar[0].id), k), hoppa, spara, mynt: (n) => mynt(n),
+  lappar: () => ({ toast: C.toastRekt, upptagna: C.upptagna.slice(), modal: C.modal?.typ || null }),
   stor: () => ({ pos: T.hastPos, smuts: G.STOR?.smuts }), natt: (v) => { T.natt = v; }, datum: (d) => { T.datum = d || null; return sasong()?.id || null; },
   nyttFol: (pals = 'palomino', ms = 300) => nyHast({ ras: 'ponny', pals, fol: true, vuxen: Date.now() + ms, foraldrar: [] }).id };

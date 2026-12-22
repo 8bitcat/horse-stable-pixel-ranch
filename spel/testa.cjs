@@ -22,7 +22,10 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await p.waitForFunction(() => window.SPEL, null, { timeout: 60000 });
   await p.evaluate(() => window.SPEL.natt(false));   // a7: samma bilder dag som natt (natten provas för sig)
   await p.evaluate(() => window.SPEL.datum('2026-12-20T12:00'));   // s2: samma bilder alla dagar (vinterveckan provas för sig)
-  let n = 0; const bild = async (namn) => { n++; await p.waitForTimeout(250); await p.screenshot({ path: path.join(UT, PFX + String(n).padStart(2, '0') + '-' + namn + '.png') }); };
+  // fix(notis): varje bild kollar att ingen lapp (toast) ligger över en ruta, ett tips eller guidens textruta
+  const lappKoll = async (namn) => { const l = await p.evaluate(() => window.SPEL.lappar?.()); if(!l) return;
+    for(const t of l.toast) for(const u of l.upptagna) if(t.x < u.x + u.w && t.x + t.w > u.x && t.y < u.y + u.h && t.y + t.h > u.y) fel.push(`${namn}: en lapp ligger över ${u.typ} (${JSON.stringify(t)} / ${JSON.stringify(u)})`); };
+  let n = 0; const bild = async (namn) => { n++; await p.waitForTimeout(250); await p.screenshot({ path: path.join(UT, PFX + String(n).padStart(2, '0') + '-' + namn + '.png') }); await lappKoll(namn); };
   const kn = () => p.evaluate(() => window.SPEL.kn());
   const tryck = async (re, vant = 300) => {
     const k = (await kn()).filter(k => re.test(k.id || '')).pop();

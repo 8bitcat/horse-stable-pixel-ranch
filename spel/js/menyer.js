@@ -4,7 +4,7 @@
 import * as G from './grafik.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import * as D from './data.js';
-import { C, FARG, kn, text, bredd, stycke, ikon, bild, bildFot, panel, rundKnapp, knapp, matare, toast, tal, tid, radbryt } from './ui.js';
+import { C, FARG, kn, upptagen, text, bredd, stycke, ikon, bild, bildFot, panel, rundKnapp, knapp, matare, toast, tal, tid, radbryt } from './ui.js';
 import * as P from './plattform.js';
 import { VERSION, APP_STORE_ID } from './config.js';
 import { installning, satt as sattLjud } from './ljud.js';
@@ -65,7 +65,7 @@ function ark(titel, ikonNamn, rader, o = {}){
   C.g.fillStyle = 'rgba(42,28,30,0.45)'; C.g.fillRect(0, 0, W, C.H);
   kn('bakgrund', 0, 0, W, top, () => stang());
   panel(6, top, Math.round((W - 12) / 2) * 2, Math.round(h / 2) * 2, 'papper');
-  kn('ark', 6, top, W - 12, h, () => {});
+  kn('ark', 6, top, W - 12, h, () => {}); upptagen('modal', 6, top, W - 12, h);
   ikon(ikonNamn, 18, top + 10); text(titel, 56, top + 34, { storlek: 20, max: W - 130 });
   rundKnapp('stang', W - 60, top + 6, 44, 'vit', 'stang', '', () => stang());   // K7: ✕ uppe till höger, 44 pt
   let y0 = top + 58;
@@ -94,7 +94,7 @@ function ruta(titel, ikonNamn, rita, h, o = {}){
   const W = Math.min(C.W - 28, 362), x = Math.round((C.W - W) / 4) * 2, y = Math.max(C.st + 8, Math.round((C.H - h) / 4) * 2);
   C.g.fillStyle = 'rgba(42,28,30,0.55)'; C.g.fillRect(0, 0, C.W, C.H);
   kn('bakgrund', 0, 0, C.W, C.H, () => { if(!o.las) stang(); });
-  panel(x, y, Math.round(W / 2) * 2, Math.round(h / 2) * 2, 'papper'); kn('ruta', x, y, W, h, () => {});
+  panel(x, y, Math.round(W / 2) * 2, Math.round(h / 2) * 2, 'papper'); kn('ruta', x, y, W, h, () => {}); upptagen('modal', x, y, W, h);
   if(ikonNamn) ikon(ikonNamn, x + 12, y + 10);
   text(titel, x + (ikonNamn ? 50 : 16), y + 34, { storlek: 20, max: W - (o.las ? 64 : 110) });
   if(!o.las) rundKnapp('stang', x + W - 54, y + 6, 44, 'vit', 'stang', '', () => stang());
