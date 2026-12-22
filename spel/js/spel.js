@@ -416,10 +416,16 @@ function ritaBoxScen(dt){
   for(let i = 0; i < Math.min(3, h.godsel || 0); i++){ const [gx, gy] = B.godsel[i]; bild(G.godsel(i), gx - 12, gy - 16);
     kn('godsel' + i, gx - 24, gy - 30, 48, 40, () => mocka(h, i, gx, gy)); }
   // hästen
-  const anim = a.typ === 'idle' ? 'idle' : a.typ, fi = Math.floor(C.t * (anim === 'idle' ? 3 : 6)) % 4;
+  let anim = a.typ === 'idle' ? 'idle' : a.typ, fi = Math.floor(C.t * (anim === 'idle' ? 3 : 6)) % 4, gaX = 0;
+  // a8: vid Vatten går hästen fram till hinken, dricker två klunkar och backar tillbaka
+  if(a.typ === 'drick'){ const md = G.munStor(h.ras, 'drick'), dx = Math.round((B.hink[0] + 14 - (B.hx + md[0] * 2)) / 2) * 2, ut = 0.9, dr = 1.8, e = (v) => v * v * (3 - 2 * v);
+    if(a.t < ut){ gaX = dx * e(a.t / ut); anim = 'walk'; fi = Math.floor(a.t * 7) % 4; }
+    else if(a.t < ut + dr){ gaX = dx; anim = 'drick'; fi = Math.floor((a.t - ut) / 0.45) % 4; if(!a.ljud){ a.ljud = true; ljud('vatten'); } }
+    else { const k = Math.min(1, (a.t - ut - dr) / ut); gaX = dx * (1 - e(k)); anim = 'walk'; fi = 3 - Math.floor(k * ut * 7) % 4; }
+    gaX = Math.round(gaX / 2) * 2; }
   const o = { ras: h.ras, pals: h.pals, anim, fi, smuts: h.smuts.map(Boolean), glans: T.glans > 0 ? 1 : (h.behov.ren > 95 ? 0.5 : 0),
     schabrak: null, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null, lindor: null, sadel: false };
-  const c = G.hastStor(o); const hp = { x: B.hx, y: B.hy - c.height * 2, w: c.width * 2, h: c.height * 2 }; T.hastPos = hp;
+  const c = G.hastStor(o); const hp = { x: B.hx + gaX, y: B.hy - c.height * 2, w: c.width * 2, h: c.height * 2 }; T.hastPos = hp;
   bild(c, hp.x, hp.y);
   if(T.glans > 0){ T.glans -= dt; for(let i = 0; i < 4; i++){ const k = G.STOR?.smuts?.[(i * 2 + Math.floor(C.t * 3)) % 8] || [40, 30]; bild(G.glans(Math.floor(C.t * 8 + i) % 4), hp.x + k[0] * 2 - 7, hp.y + k[1] * 2 - 7); } }
   kn('hastStor', hp.x + 20, hp.y + 10, hp.w - 40, hp.h - 20, (x, y) => tryckHast(h, x, y));
@@ -464,13 +470,14 @@ function belona(h, id, x, y){
   spara();
 }
 function verktyg(h, id, bx, by){
-  ljudStart(); const B = boxGeo(), hp = T.hastPos || hastStorPos(B), mun = G.STOR?.mun || [80, 20];
+  ljudStart(); if(T.boxAnim?.typ === 'drick'){ ljud('klick'); return; }   // a8: vänta tills hästen har druckit klart
+  const B = boxGeo(), hp = T.hastPos || hastStorPos(B), mun = G.STOR?.mun || [80, 20];
   const mx = hp.x + mun[0] * 2, my = hp.y + mun[1] * 2;
   if(id === 'ho'){ if(h.behov.mat >= 95){ ljud('frust'); toast(L(['{0} is full.', '{0} är mätt.'], h.namn), 'ho'); return; }
     T.fx.push({ box: true, verk: 'ho', x: bx, y: by, tx: B.krubba[0] + 28, ty: B.krubba[1] + 10, t: 0, liv: 0.6 }); ljud('ho');
     setTimeout(() => { T.krubba = 3; T.boxAnim = { typ: 'ater', t: 0, dur: 2.2 }; h.behov.mat = Math.min(100, h.behov.mat + D.SKOTSEL.ho.mat); h.behov.glad = Math.min(100, h.behov.glad + D.SKOTSEL.ho.glad); belona(h, 'ho', B.krubba[0] + 28, B.krubba[1]); guideHandling('ho'); }, 600); }
   else if(id === 'vatten'){ T.fx.push({ box: true, verk: 'vatten', x: bx, y: by, tx: B.hink[0] + 14, ty: B.hink[1], t: 0, liv: 0.5 }); ljud('vatten');
-    setTimeout(() => { T.hink = 3; h.behov.mat = Math.min(100, h.behov.mat + D.SKOTSEL.vatten.mat); h.behov.glad = Math.min(100, h.behov.glad + 4); belona(h, 'vatten', B.hink[0], B.hink[1]); }, 500); }
+    setTimeout(() => { T.hink = 4.2; T.boxAnim = { typ: 'drick', t: 0, dur: 3.6 }; h.behov.mat = Math.min(100, h.behov.mat + D.SKOTSEL.vatten.mat); h.behov.glad = Math.min(100, h.behov.glad + 4); belona(h, 'vatten', B.hink[0], B.hink[1]); }, 500); }
   else if(id === 'morot'){ const d = dagStr(); if(h.morot.dag !== d) h.morot = { dag: d, n: 0 };
     if(h.morot.n >= D.SKOTSEL.morot.perDag){ if(S.morotExtra > 0){ S.morotExtra--; h.morot.n--; } else { ljud('nej'); if(S.guide.klar && S.sessioner >= 2) M.oppna('morotSlut', { id: h.id }); else toast(L(['No more carrots today. New ones come tomorrow!', 'Inga fler morötter i dag. Nya kommer i morgon!']), 'morot'); return; } }
     h.morot.n++; T.fx.push({ box: true, verk: 'morot', x: bx, y: by, tx: mx, ty: my, t: 0, liv: 0.55 });
@@ -492,6 +499,7 @@ function borsta(h, x, y){
 }
 function tryckHast(h, x, y){
   if(T.verktyg === 'borste'){ borsta(h, x, y); return; }
+  if(T.boxAnim?.typ === 'drick') return;
   ljud('gnagg'); T.boxAnim = { typ: 'glad', t: 0, dur: 1.2 }; fx({ typ: 'hjartaUpp', x, y: y - 20, liv: 1.2 }); S.klappat = (S.klappat | 0) + 1;
 }
 

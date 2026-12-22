@@ -149,6 +149,8 @@ function pose(anim, fi, R){ const p = { legs: VILA.map(v => v.slice()), sw: 0 };
       p.na = R.na + [34, 22, 12, 16][f]; p.ha = [72, 62, 52, 50][f]; p.lean = [3.8, 2.6, -1.4, 2.2][f]; p.rb = [1, 0, 0, 1][f]; p.mun = f < 2 ? 1 : 0; break; }
     case 'glad': { const f = fi & 3; p.tilt = [-6, -16, -20, -12][f]; p.legs = [[4, 12], [[40, -50], [58, -70], [64, -40], [46, -30]][f], [12, 16], [[52, -30], [68, -44], [50, -72], [60, -50]][f]];
       p.svans = 'upp'; p.sw = f & 1 ? 1 : -1; p.hand = 1; p.lean = 1.2; p.ora = 'fram'; p.na = R.na + 4; p.mun = f === 2 ? 1 : 0; break; }
+    // a8: dricker ur hinken på golvet: huvudet långt ner, två klunkar (fi 1 och 3 munnen öppen, huvudet lyfts en aning)
+    case 'drick': { const f = fi & 3; p.na = 126 - (f & 1) * 4; p.nk = 1.2; p.ha = 80 - (f & 1) * 4; p.legs[1] = [12, 0]; p.legs[3] = [-6, 0]; p.mun = f & 1; p.sw = [0, 1, 0, -1][f]; p.ora = f === 2 ? 'bak' : 0; break; }
     case 'ater': { const f = fi & 3; p.na = 80; p.nk = 1.15; p.ha = 46 + [0, 4, 0, 4][f]; p.mun = f & 1; p.sw = [0, 1, 0, -1][f]; break; }
     case 'tugg': { const f = fi & 3; p.mun = f & 1; p.na = R.na - 2 + (f & 1); p.ora = f === 2 ? 'bak' : 0; p.morot = f < 2; p.sw = [0, 0, 1, 0][f]; break; }
     case 'nick': { const f = fi & 3; p.na = R.na + [0, 10, 18, 8][f]; p.ha = (R.ha || 54) + [0, 6, 10, 4][f]; p.ora = 'fram'; p.sw = f & 1 ? 1 : -1; p.glad = 1; break; }
@@ -333,9 +335,13 @@ export function skuggaHast(b){ return memo('sh' + b, () => { const P = Pix(b, 4)
 const STOR_S = 1.9, STOR_OX = 38, STOR_OY = 62;
 export const STOR = (() => { const R = RAS.arab, G = geo(R, pose('idle', 0, R));
   const A = geo(R, pose('ater', 0, R));   // u6/m2: munnen när hästen äter, där höhäcken står
+  const Dr = geo(R, pose('drick', 0, R));   // a8: munnen när hästen dricker ur hinken
   return { mun: [Math.round(STOR_OX + (G.muz[0] - 0.6) * STOR_S), Math.round(STOR_OY + (G.muz[1] + G.dy + 0.8) * STOR_S)],
+    munDrick: [Math.round(STOR_OX + Dr.muz[0] * STOR_S), Math.round(STOR_OY + (Dr.muz[1] + Dr.dy) * STOR_S)],
     munAter: [Math.round(STOR_OX + A.muz[0] * STOR_S), Math.round(STOR_OY + (A.muz[1] + A.dy) * STOR_S)],
     smuts: [[27, 35], [33, 40], [38, 34], [44, 39], [49, 35], [30, 30], [42, 30], [47, 41]], kropp: [22, 28, 55, 44] }; })();
+// a8: var mulen är i närbilden för en viss ras och pose (bp i hastStor-canvasen)
+export function munStor(ras, anim){ return memo('munS' + ras + anim, () => { const R = RAS[ras] || RAS.ponny, G = geo(R, pose(anim, 0, R)); return [Math.round(STOR_OX + G.muz[0] * STOR_S), Math.round(STOR_OY + (G.muz[1] + G.dy) * STOR_S)]; }); }
 export function hastStor(o){ return memo(nyckel('s', o), () => { const P = Pix(88, 64), R = rasFor(o), a = o.anim === 'glad' ? 'nick' : o.anim || 'idle';
   hastRit(P, STOR_OX + (o.fol ? 4 : 0), STOR_OY, Object.assign({}, o, { ryttare: false }), pose(a, o.fi, R), o.fol ? 1.7 : STOR_S);
   return ut(P, S => S.skugga(STOR_OX, STOR_OY, 24, 2, 0.16)); }); }

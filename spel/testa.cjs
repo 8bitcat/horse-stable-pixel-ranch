@@ -64,7 +64,9 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
       if(s.modal || s.scen !== 'gard'){ fel.push(`tryck mellan ${a} och ${b2} gick igenom: ${JSON.stringify(s)}`); await stang(); await p.evaluate(() => { window.SPEL.C.scen = 'gard'; }); } }
   }
   await tryck(/^box0$/, 700); await bild('box-kanel');
-  await tryck(/^verk_vatten$/, 500); await tryck(/^verk_grep$/, 400); await bild('box-grep');
+  await tryck(/^verk_vatten$/, 1300); await bild('box-dricker');   // a8: hästen har gått till hinken och dricker
+  if((await p.evaluate(() => window.SPEL.T.boxAnim?.typ)) !== 'drick') fel.push('hästen dricker inte vid Vatten');
+  await p.waitForTimeout(2600); await tryck(/^verk_grep$/, 400); await bild('box-grep');
   await tryck(/^kla$/, 500); await bild('ruta-garderob'); await stang();
   await tryck(/^tillbaka$/, 600);
   for(const [id, namn] of [['navHastar', 'hastar'], ['navTrana', 'trana'], ['navTavla', 'tavla'], ['navBygg', 'bygg'], ['navButik', 'butik']]){
