@@ -19,11 +19,13 @@ const srv = http.createServer((q, s) => { const u = decodeURIComponent(q.url.spl
   p.on('console', m => { if(m.type() === 'error' || m.type() === 'warning') fel.push('konsol: ' + m.text()); });
   p.on('pageerror', e => fel.push(String(e)));
   await p.goto(`http://127.0.0.1:${srv.address().port}/__ikon.html`); await p.waitForFunction(() => window.__ut, null, { timeout: 30000 }).catch(() => fel.push('sidan blev aldrig klar'));
-  if(fel.length){ console.error(fel.join('\n')); await b.close(); srv.close(); process.exit(1); }
+  if(fel.length){ console.error(fel.join('\n')); await Promise.race([b.close(), new Promise(r => setTimeout(r, 1500))]);   // Edge kan hänga i över en minut vid stängning
+  srv.close(); process.exit(1); }
   fs.mkdirSync(UT, { recursive: true });
   console.log('ritar');
   for(const n of ['appicon', 'splash']){ const d = await p.evaluate(n => window.__ut[n](), n); fs.writeFileSync(path.join(UT, n + '.png'), Buffer.from(d.split(',')[1], 'base64')); }
-  await b.close(); srv.close();
+  await Promise.race([b.close(), new Promise(r => setTimeout(r, 1500))]);   // Edge kan hänga i över en minut vid stängning
+  srv.close();
   console.log('stangd');
   const ut = execFileSync('python', ['-c', "from PIL import Image\nimport sys\nfor f in sys.argv[1:]:\n    Image.open(f).convert('RGB').save(f)\n    i = Image.open(f); print(f, i.mode, i.size)", path.join(UT, 'appicon.png'), path.join(UT, 'splash.png')]).toString();
   console.log(ut.trim()); console.log('✓ spel/assets/ui/appicon.png (1024, RGB) och splash.png (2732, RGB)'); process.exit(0);

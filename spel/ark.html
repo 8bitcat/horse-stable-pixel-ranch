@@ -124,6 +124,10 @@ vis(G.hand(0), 'hand 0'); vis(G.hand(1), 'hand 1'); for(let i = 0; i < 6; i++) v
 for(const h of [null, hx('rod'), hx('bla'), hx('rosa')]) vis(G.ryttarePortratt(h), 'ryttare');
 rad(); vis(G.appikon(), 'appikon 64×64 ×2'); vis(G.appikon(), '×4', 4);
 
+sek('15 · Närbilder ×4: ryttaren i hinderbanan, hästen i boxen, porträtten', 'sand');
+rad(); for(const [ras, pals, anim, fi] of [['ponny', 'fux', 'galopp', 3], ['varmblod', 'brun', 'hopp', 1], ['arab', 'skimmel', 'galopp', 1], ['fjord', 'black', 'galopp', 5], ['kallblod', 'svart', 'skritt', 1], ['varmblod', 'palomino', 'hopp', 0]]) vis(G.ryttareHastStor({ ras, pals, anim, fi, hjalm: hx('rod'), schabrak: hx('bla'), lindor: hx('vit'), ryttare: true, sadel: true }), ras + ' ' + anim + fi, 4);
+rad(); for(const [ras, pals] of [['ponny', 'fux'], ['arab', 'skack'], ['kallblod', 'skimmel'], ['varmblod', 'tigrerad']]) vis(G.hastStor({ ras, pals, anim: 'idle', fi: 0 }), pals, 4);
+
 window.__klar = true;
 </script>
 </body></html>

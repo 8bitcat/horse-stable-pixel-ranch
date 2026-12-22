@@ -112,7 +112,8 @@ const srv = http.createServer((q, s) => { const f = path.join(SPEL, decodeURICom
     await sleep(1000);
     if(fel.length) throw new Error('filmen: ' + fel.join(' | '));
   } finally {
-    await ctx.close(); await b.close(); srv.close();
+    await ctx.close(); await Promise.race([b.close(), new Promise(r => setTimeout(r, 1500))]);   // Edge kan hänga i över en minut vid stängning
+  srv.close();
     const webm = video ? await video.path() : null;
     if(webm && fs.existsSync(webm)){
       fs.mkdirSync(path.dirname(UT), { recursive: true });

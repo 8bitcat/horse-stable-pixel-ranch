@@ -351,5 +351,6 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
 
   console.log('slut:', await S());
   console.log(fel.length ? 'FEL:\n' + fel.join('\n') : 'inga fel');
-  await b.close(); srv.close(); process.exit(fel.length ? 1 : 0);
+  await Promise.race([b.close(), new Promise(r => setTimeout(r, 1500))]);   // Edge kan hänga i över en minut vid stängning
+  srv.close(); process.exit(fel.length ? 1 : 0);
 });
