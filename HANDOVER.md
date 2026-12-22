@@ -5,7 +5,7 @@
   Bygge 1 (af78b37b) drogs tillbaka samma kväll. Det hade blandade pixelstorlekar, spökknappar bakom snabbraden och
   tryck som gick igenom knappraderna. Versionen stod därför en stund som DEVELOPER_REJECTED, men det var vårt eget
   val och inget avslag från Apple.
-- TestFlight: bygge 2 IN_BETA_TESTING, Carl INSTALLED.
+- TestFlight: **bygge 3 (omritningen) IN_BETA_TESTING, Carl INSTALLED** (kollat 22 dec 20:57). Bygge 3 är inte kopplat till inskicket.
 - Butiksidan: 15 språk, 5 bilder per språk (6,9"). Granskningsfilmen ligger som bilaga
   (`tools/granskningsfilm.cjs`).
 - Apprapporten: https://kingensdator.taildec823.ts.net/rapport/horse-stable-pixel-ranch/
@@ -15,7 +15,7 @@
 ## Omritningen (22 dec) – grenen `omritning`
 - Ligger i worktree `C:\GamesProjects\horse-stable-pixel-ranch-uppd`, pushad. Den innehåller **hela `uppd`** plus omritningen.
 - sv, de och en-stor ger «inga fel» (94 skärmar per språk). Nya grafiken är lika snabb som den gamla (median 2,1 ms per bild).
-- TestFlight: 1.0 bygge 3 (se raden Läget i BESLUT.md). Kompismorötter och spökritt behöver servern, som inte är driftsatt än.
+- TestFlight: 1.0 bygge 3 (job-000439 klart). Klart-notisen är skickad och tornets omritning är avbockad. Kompismorötter och spökritt behöver servern, som inte är driftsatt än.
 - Nya butiksbilder för 15 språk ligger i `app/store/skarmbilder/` i worktreen (utanför git). De laddas upp i nästa version.
 - Före/efter: https://kingensdator.taildec823.ts.net/rapport/horse-stable-pixel-ranch-omritning/
 
@@ -55,7 +55,7 @@
 - Ett val per del står i BESLUT.md i `uppd`. Framsteg syns i tornet på `/jobb` (42/44, p7/p8 väntar).
 - Servertest: `server/test.mjs` mot en lokal `wrangler dev --port 8841 --local` gav «SERVERTEST GODKÄNT».
 
-## Inget pågår
-Inga vakter, loopar eller köjobb körs från den här sessionen. Väck sessionen när 1.0 är READY_FOR_SALE (punkt 2 ovan)
-eller vid ett avslag från Apple (punkt 3).
-
+## Inget pågår (22 dec 21:00)
+Bygge 3 är klart och hanterat. Inga vakter, loopar eller köjobb körs. Koden för omritningen finns bara på grenen
+`omritning` (worktreen), inte på `master`. Radera inte worktreen: butiksbilderna i `app/store/` ligger utanför git.
+Väck sessionen när 1.0 är READY_FOR_SALE (punkt 2 ovan) eller vid ett avslag från Apple (punkt 3).
