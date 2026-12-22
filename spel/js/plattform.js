@@ -174,13 +174,21 @@ async function schemalagg(){
 let serverInfo = () => ({});
 // «jag är här» till pixelranch.8bitcat.io: språk, pushkod (null = notiser av), nivå och svit. Servern skickar
 // kom tillbaka-push efter 3/7/14 dagar och «din kompis har anmält sig till helgtävlingen» till kompisarna. Kastar aldrig.
-let senastDag = '';
+// Sparsamt (kontots gratisgräns för servrarnas skrivningar tog slut 21 dec): /reg bara när något ändrats eller var 6:e
+// timme, /dag första gången en ny dag och sedan högst var 10:e minut. Spelet anropar ofta (efter varje lopp).
+let senastDag = '', senastReg = '', senastRegT = 0, senastDagT = 0;
 export function tillServern(){
   try {
-    const i = serverInfo() || {};
-    vanner.reg({ sprak: LANG, token: N.token && !N.av ? N.token : null, rang: i.stjarnor | 0, streak: i.svit | 0 }).then(() => {
-      if(i.idag > 0){ const d = new Date(), dag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const nyckel = dag + ':' + i.idag; if(nyckel !== senastDag){ senastDag = nyckel; vanner.rapportera({ dag, stjarnor: Math.min(99, i.idag), streak: i.svit | 0, rang: i.stjarnor | 0 }); } }
+    const i = serverInfo() || {}, nu = Date.now();
+    const reg = { sprak: LANG, token: N.token && !N.av ? N.token : null, rang: i.stjarnor | 0, streak: i.svit | 0 }, rs = JSON.stringify(reg);
+    const d = new Date(), dag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const nyDag = i.idag > 0 && !senastDag.startsWith(dag + ':');
+    const dagNu = i.idag > 0 && senastDag !== dag + ':' + i.idag && (nyDag || nu - senastDagT > 10 * 60e3);
+    const regNu = rs !== senastReg || nu - senastRegT > 6 * 3600e3 || !vanner.kod();
+    if(!regNu && !dagNu) return;
+    const forst = regNu ? vanner.reg(reg).then((r) => { if(r){ senastReg = rs; senastRegT = nu; } }) : Promise.resolve();
+    forst.then(() => {
+      if(dagNu){ senastDag = dag + ':' + i.idag; senastDagT = nu; vanner.rapportera({ dag, stjarnor: Math.min(99, i.idag), streak: i.svit | 0, rang: i.stjarnor | 0 }); }
     }).catch(() => {});
   } catch { /* inget nät */ }
 }

@@ -14,6 +14,8 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   const PFX = LANG + (STOR ? 'S' : '') + '-';
   for(const f of fs.readdirSync(UT)) if(f.startsWith(PFX)) fs.unlinkSync(path.join(UT, f));
   const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ viewport: STOR ? { width: 430, height: 932 } : { width: 390, height: 844 }, deviceScaleFactor: SNABB ? 1 : 3 }), fel = [];
+  // provkörningar går aldrig mot de riktiga servrarna (statistik, kompisar, Fler spel)
+  await p.route(/stats\.8bitcat\.io|appar\.8bitcat\.io|pixelranch\.8bitcat\.io|github\.io/, (r) => r.fulfill({ status: 503, body: '' }));
   p.on('pageerror', e => fel.push(String(e.stack || e))); p.on('console', m => { if(m.type() === 'error' && !/Failed to load resource|ERR_NAME|net::/.test(m.text())) fel.push(m.text()); });
   await p.goto(`http://127.0.0.1:${port}/index.html?lang=${LANG}&testkop=1&testnotis=1&notch=1`);
   await p.evaluate(() => localStorage.clear()); await p.reload();

@@ -20,6 +20,7 @@ export function oppna(typ, o = {}){
   if(typ === 'butik') P.h('butik_oppnad', { fran: o.fran || o.flik || 'meny' });
   if(typ === 'kompisar') P.vanner.lista().then((l) => { if(C.modal?.typ === 'kompisar') C.modal.lista = l; }).catch(() => {});
   if(typ === 'saga' && kopTillat()) P.h('erbjudande_visat', { kop: 'saga' });
+  if(typ === 'notis') P.h('notis_visad');   // p1
 }
 export function stang(){ ljud('stang'); C.modal = null; }
 // K23: inga köpknappar under första passet
@@ -146,7 +147,7 @@ const TYPER = {
           const H = 82 + Math.max(0, radExtra(W0(), p, rub, under, last ? null : tal(d.pris), { knappIkon: 'mynt' }) - 17);
           rader.push(R(H, (x, y, w) => {
           rad(x, y, w, H, p, rub, under,
-            last ? null : tal(d.pris), () => { if(ledig < 0){ ljud('nej'); oppna('nyBox'); return; } if(!F.betala(d.pris, 'hast', L(d.namn))) return; const h = F.nyHast({ ras: id, pals }); ljud('gnagg'); F.fest(); toast(L(['{0} moved in!', '{0} har flyttat in!'], h.namn), 'hastar'); F.spara(); C.modal = null; },
+            last ? null : tal(d.pris), () => { if(ledig < 0){ ljud('nej'); oppna('nyBox'); return; } if(!F.betala(d.pris, 'hast', L(d.namn))) return; const h = F.nyHast({ ras: id, pals }); P.h('hast_kopt', { ras: id, pals, mynt: d.pris }); ljud('gnagg'); F.fest(); toast(L(['{0} moved in!', '{0} har flyttat in!'], h.namn), 'hastar'); F.spara(); C.modal = null; },
             { id: 'kop_' + id + '_' + pals, knappIkon: 'mynt', knappAv: s.mynt < d.pris, av: last, farg: 'gul' }); if(last) ikon('las', x + w - 40, y + 24); })); }); }
       if(!s.hastar.some((h) => h.saga)) rader.push(R(82, (x, y, w) => rad(x, y, w, 82, G.portratt({ ras: 'fjord', pals: 'saga' }), L(['Saga the Fjord Horse', 'Fjordhästen Saga']), L(['Unique silver dun · only as a purchase', 'Unik silverblack · finns bara som köp']), kopTillat() ? P.prisText('saga') : null, () => kopa('saga', 'hastar'), { id: 'sagaRad', farg: 'gul' })));
     } else {
@@ -207,7 +208,8 @@ const TYPER = {
           () => { if(!helg || klar || !h){ ljud('nej'); return; } if(F.kanRida(h)){ oppna('trott', { id: h.id, text: F.kanRida(h) }); return; } C.modal = null; F.forsokLopp('helg', h.id); }, { farg: helg && !klar ? 'gul' : 'gra', ikon: 'helg' }); }));
     }
     // K22: förberedelserutan visar garderoben där hästen ska se fin ut
-    if(kopTillat() && !s.kop.garderob) rader.push(R(70, (x, y, w) => rad(x, y, w, 70, 'kop_garderob', L(D.KOP.garderob.namn), L(['12 colours for the show', '12 färger till tävlingen']), P.prisText('garderob'), () => { P.h('erbjudande_visat', { kop: 'garderob', fran: 'tavla' }); kopa('garderob', 'tavla'); }, { id: 'tavGarderob', farg: 'gul' })));
+    if(kopTillat() && !s.kop.garderob) rader.push(R(70, (x, y, w) => rad(x, y, w, 70, 'kop_garderob', L(D.KOP.garderob.namn), L(['12 colours for the show', '12 färger till tävlingen']), P.prisText('garderob'), () => kopa('garderob', 'tavla'), { id: 'tavGarderob', farg: 'gul' })));
+    if(kopTillat() && !s.kop.garderob && !m.garderobVisad){ m.garderobVisad = true; P.h('erbjudande_visat', { kop: 'garderob', fran: 'tavla' }); }
     ark(L(['Shows', 'Tävla']), 'tavla', rader, { flikar: [['klass', L(['Classes', 'Klasser'])], ['helg', L(D.HELGCUP.namn)]], huvud, hog: true });
   },
   // ---------- resultatet efter ett lopp ----------
@@ -414,8 +416,9 @@ const TYPER = {
       knapp('morotOk', x, y + 100, w, 40, L(['OK', 'Okej']), () => stang(), { farg: 'vit', storlek: 14 }); }, 214);
   },
   // ---------- startpaketet (K23) ----------
-  erbjudande(){
+  erbjudande(m){
     const s = S(), k = 'ryttarpaket', d = D.KOP[k], kvar = (s.startpaket.visad + 72 * 3600e3 - Date.now()) / 1000;
+    if(!m.visat){ m.visat = true; P.h('erbjudande_visat', { kop: k, fran: m.fran || 'ko' }); }   // p1: när rutan faktiskt syns
     ruta(L(d.namn), 'kop_ryttarpaket', (x, y, w) => { text(L(['Only for {0}', 'Bara i {0}'], tid(kvar)), x, y + 12, { storlek: 14, farg: FARG.rod });
       stycke(L(['Congratulations on your rosette! A thank-you pack for new riders:', 'Grattis till rosetten! Ett tackpaket för nya ryttare:']), x, y + 36, w, { storlek: 14 });
       stycke(L(d.text), x, y + 80, w, { storlek: 15, farg: FARG.gron });
@@ -472,7 +475,7 @@ const TYPER = {
         if(tagen) ikon('ok', cx + kw - 30, cy + 2); });
       // K17: gåvan skakas och öppnas innan belöningen flyger
       knapp('gavaTa', x, y + 226, w, 48, klar ? L(['Collect', 'Hämta']) : L(['Come back tomorrow', 'Kom tillbaka i morgon']), () => { if(!klar){ ljud('nej'); return; }
-        const gv = D.GAVOR[steg]; F.mynt(gv.mynt, 'gava'); if(gv.morot) s.morotExtra += 3; if(gv.farg){ const f = D.FARGORDNING.find((q) => !s.farger[q] && D.FARGER[q].las === 'rosett'); if(f) s.farger[f] = true; }
+        const gv = D.GAVOR[steg]; F.mynt(gv.mynt, 'gava'); P.h('gava_hamtad', { dag: steg + 1, mynt: gv.mynt }); if(gv.morot) s.morotExtra += 3; if(gv.farg){ const f = D.FARGORDNING.find((q) => !s.farger[q] && D.FARGER[q].las === 'rosett'); if(f) s.farger[f] = true; }
         s.gava = { senast: F.dagStr(), svit: steg }; F.spara(); ljud('gava'); F.fest(C.W / 2, y + 120);
         F.flyg(x + w / 2, y + 200, 'mynt', 0.1, 8); toast(L(['Gift collected!', 'Gåvan är hämtad!']), 'gava'); C.modal = null; }, { farg: klar ? 'gul' : 'gra', ikon: 'gava' }); }, 350);
   },

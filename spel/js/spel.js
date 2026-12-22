@@ -453,7 +453,7 @@ export const morotKvar = (h) => { const n = h.morot.dag !== dagStr() ? 0 : h.mor
 function belona(h, id, x, y){
   const d = D.SKOTSEL[id]; mynt(d.mynt); flyg(x, y, 'mynt', 0.2, 1); h.hjartan = Math.min(100, h.hjartan + 1);
   S.tot.skota++; S.dag.st.skota++; for(let i = 0; i < 2; i++) fx({ typ: 'hjartaUpp', x: (T.hastPos?.x || 100) + 120 + i * 18, y: (T.hastPos?.y || 300) + 20, liv: 1.2 });
-  if(snittBehov(h) >= 85 && !h.klarIdag){ h.klarIdag = dagStr(); ljud('gnagg'); toast(L(['{0} is happy and ready to train!', '{0} är nöjd och redo att träna!'], h.namn), 'hjarta'); }
+  if(snittBehov(h) >= 85 && !h.klarIdag){ h.klarIdag = dagStr(); P.h('skotsel_klar', { vad: id, hast: h.ras || '' });   /* p1: en gång per häst och dag */ ljud('gnagg'); toast(L(['{0} is happy and ready to train!', '{0} är nöjd och redo att träna!'], h.namn), 'hjarta'); }
   spara();
 }
 function verktyg(h, id, bx, by){
@@ -570,7 +570,7 @@ function loppKlart(){
   const res = { loppTyp: Lp.typ, hast: h.id, stjarnor: st, okning, riv: Lp.res.riv, perfekt: Lp.res.perfekt, n, tid: Lp.tid, klass: Lp.klass };
   if(Lp.typ === 'tran'){
     const antal = st.filter(Boolean).length, m = D.TRANING.mynt[antal]; res.mynt = m; mynt(m);
-    S.tot.trana++; S.nivaStat.trana++; S.dag.st.trana++;
+    S.tot.trana++; S.nivaStat.trana++; S.dag.st.trana++; P.h('traning_klar', { stjarnor: antal, riv: Lp.res.riv, guide: Lp.guide ? 1 : 0 });   // p1
     if(antal === 3) P.gladtOgonblick('tre_stjarnor', S.speldagar.length);
   } else {
     S.tot.tavla++; S.dag.st.tavla++;
@@ -596,7 +596,8 @@ function loppKlart(){
   T.senastRes = res; spara(); P.tillServern();
   M.oppna('resultat', res);
 }
-export function avbrytLopp(){ T.lopp = null; C.scen = T.box ? 'box' : 'gard'; C.modal = null; musik('stall'); }
+export function avbrytLopp(){ if(T.lopp) P.h('lopp_avbrutet', { typ: T.lopp.typ, klass: T.lopp.klass || '', hinder: T.lopp.hinder.filter((o) => o.res).length });   // p1
+  T.lopp = null; C.scen = T.box ? 'box' : 'gard'; C.modal = null; musik('stall'); }
 export function tillbakaFranLopp(){ T.lopp = null; C.modal = null; musik('stall'); if(T.box && hast(T.box)) C.scen = 'box'; else C.scen = 'gard';
   if(!S.guide.klar && S.guide.steg === GS.HOPP) guideSteg(GS.GAVA);
   // K23: startpaketet en gång efter första vunna rosetten, från pass 3, aldrig efter en förlust
@@ -696,7 +697,7 @@ function ritaHud(){
     ['sidPals', 'pals', L(['Coat book', 'Pälsbok']), D.PALSBOK.every((p) => S.pals[p]) && !S.palsbokTagen, () => M.oppna('palsbok')],
     ['sidVanner', 'kompisar', L(['Friends', 'Kompisar']), false, () => M.oppna('kompisar')],
   ];
-  if(startpaketAktivt()) lista.push(['sidErbjudande', 'kop_ryttarpaket', tidKort((S.startpaket.visad + 72 * 3600e3 - Date.now()) / 1000), true, () => { P.h('erbjudande_visat', { kop: 'ryttarpaket', fran: 'knapp' }); M.oppna('erbjudande'); }]);
+  if(startpaketAktivt()) lista.push(['sidErbjudande', 'kop_ryttarpaket', tidKort((S.startpaket.visad + 72 * 3600e3 - Date.now()) / 1000), true, () => M.oppna('erbjudande', { fran: 'knapp' })]);
   else if(arHelg() && S.guide.klar) lista.push(['sidHelg', 'helg', L(['Weekend Cup', 'Helgcupen']), !helgKlar(), () => M.oppna('tavla', { flik: 'helg' })]);
   else if(lektionNiva()){ const n = lektionKassa(); lista.push(['sidLektion', 'lektion', n > 0 ? tal(n) : L(['Lessons', 'Lektioner']), n >= 50, (xx, yy) => hamtaLektion(xx, yy)]); }
   const gap = (C.W - lista.length * d) / (lista.length + 1);
