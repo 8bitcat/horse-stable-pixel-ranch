@@ -356,4 +356,11 @@ export default {
   "Rare colours need the right parents: see the coat book.": "Cores raras precisam dos pais certos: veja o álbum.",
   "Unique": "Única",
   "Coat colour: {0}": "Pelagem: {0}",
+  "Name your new horse": "Dá nome ao teu cavalo",
+  "Name your foal": "Dá nome ao teu potro",
+  "New name for {0}": "Novo nome para {0}",
+  "Type a name, at most 12 letters.": "Escreve um nome, no máximo 12 letras.",
+  "Save": "Guardar",
+  "Keep {0}": "Manter {0}",
+  "Tap the pencil to give {0} a new name.": "Toca no lápis para mudar o nome de {0}.",
 };

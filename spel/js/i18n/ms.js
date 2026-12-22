@@ -356,4 +356,11 @@ export default {
   "Rare colours need the right parents: see the coat book.": "Warna jarang perlukan induk yang betul: lihat buku bulu.",
   "Unique": "Unik",
   "Coat colour: {0}": "Warna bulu: {0}",
+  "Name your new horse": "Namakan kuda baharu",
+  "Name your foal": "Namakan anak kuda",
+  "New name for {0}": "Nama baharu untuk {0}",
+  "Type a name, at most 12 letters.": "Taip nama, maksimum 12 huruf.",
+  "Save": "Simpan",
+  "Keep {0}": "Kekalkan {0}",
+  "Tap the pencil to give {0} a new name.": "Ketik pensel untuk menukar nama {0}.",
 };

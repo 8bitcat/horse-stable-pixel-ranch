@@ -874,6 +874,9 @@ const IK = {
   dela: P => karta(P, 0, 0, ['................', '.......BB.......', '......BBBB......', '.....BBBBBB.....', '....BB.BB.BB....', '.......BB.......', '.......BB.......', '..BB...BB...BB..', '..BB...BB...BB..', '..BB........BB..', '..BB........BB..', '..BB........BB..', '..BBBBBBBBBBBB..', '..bbbbbbbbbbbb..']),
   betyg: P => { rnd(P, 8, 8, 6, 6, BLAR); P.rect(7, 4, 2, 9, GUL[1]); P.rect(4, 7, 8, 2, GUL[1]); P.rect(6, 6, 4, 4, GUL[0]); P.px(5, 11, GUL[1]); P.px(10, 11, GUL[2]); P.px(6, 10, GUL[1]); P.px(9, 10, GUL[1]); },
   aterstall: P => karta(P, 0, 0, ['................', '......BBBB......', '....BBBBBBBB.B..', '...BBB....BBBB..', '..BBB......BBB..', '..BB.....BBBBB..', '..BB............', '..BB............', '..BB........BB..', '..BBB......BBB..', '...BBB....BBB...', '....BBBBBBBB....', '......BBBB......']),
+  // s1: pennan (döp om): gul kropp, rosa sudd, trä och grafit i spetsen, snett uppifrån höger
+  penna: P => { for(let i = 0; i < 9; i++){ P.rect(4 + i, 10 - i, 2, 2, GUL[1]); P.px(4 + i, 10 - i, GUL[0]); P.px(5 + i, 12 - i, GUL[2]); }
+    P.rect(13, 1, 2, 2, ROSA); P.px(14, 2, 0xd0648e); P.rect(12, 3, 2, 1, STAL[2]); P.rect(3, 11, 2, 2, TRA[0]); P.px(2, 13, MORK); P.px(3, 13, TRA[1]); P.px(2, 12, TRA[1]); },
   info: P => { rnd(P, 8, 8, 6, 6, [PAPPER[0], PAPPER[1], PAPPER[3]]); P.rect(7, 4, 2, 2, TRA[3]); P.rect(7, 7, 2, 5, TRA[3]); P.px(6, 7, TRA[3]); P.rect(6, 12, 4, 1, TRA[3]); },
   plus: P => kors(P, 2, 2, 12, R3(GRON)),
   pil: P => { P.rect(2, 6, 8, 4, GRON[1]); P.rect(2, 6, 8, 1, GRON[0]); for(let i = 0; i < 6; i++) P.rect(9 + i, 2 + i, 1, 12 - 2 * i, i ? GRON[1] : GRON[0]); P.rect(2, 9, 8, 1, GRON[2]); },

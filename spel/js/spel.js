@@ -446,7 +446,11 @@ function ritaBoxScen(dt){
     T.myntMal = { x: mx + 20, y: my + 18 }; }
   // överst: tillbaka, namnet, behoven
   knapp('tillbaka', 8, C.st + 6, 116, 44, L(['‹ Farm', '‹ Gården']), () => stangBox(), { farg: 'brun', storlek: 15 });
-  text(h.namn, C.W / 2 + 30, C.st + 26, { just: 'center', storlek: 20, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 170 });
+  const nw = text(h.namn, C.W / 2 + 30, C.st + 26, { just: 'center', storlek: 20, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 170 });
+  // s1: pennan bredvid namnet döper om hästen
+  { const px = Math.min(C.W - 96, Math.round((C.W / 2 + 30 + nw / 2 + 4) / 2) * 2); ikon('penna', px, C.st + 2);
+    kn('dop', px - 6, C.st, 44, 40, () => { ljud('oppna'); if(T.tipsNu?.knId === 'dop') T.tipsNu = null; M.oppna('namn', { id: h.id }); });
+    if(S.guide.klar && !T.tipsNu && !C.modal) tips('dop', L(['Tap the pencil to give {0} a new name.', 'Tryck på pennan för att ge {0} ett nytt namn.'], h.namn), 'dop'); }
   text(`${L(D.RASER[h.ras].namn)} · ${L(D.PALS[h.pals].namn)}`, C.W / 2 + 30, C.st + 44, { just: 'center', storlek: 12, farg: '#f0e4cc', max: C.W - 170 });
   rundKnapp('kla', C.W - 54, C.st + 4, 44, 'vit', 'garderob', '', () => { ljud('oppna'); M.oppna('garderob', { id: h.id }); });
   const bars = [['ho', L(['Food', 'Mat']), h.behov.mat, 'gul'], ['borste', L(['Clean', 'Ren']), h.behov.ren, 'bla'], ['hjarta', L(['Happy', 'Glad']), h.behov.glad, 'rod']];
@@ -964,6 +968,7 @@ function loop(nu){
     if(f.typ === 'glitter'){ bild(G.glans(Math.min(3, Math.floor(f.t * 7))), f.x - 7, f.y - 7 - f.t * 20); }
     if(f.typ === 'mynt' && f.skarm){ g.globalAlpha = Math.max(0, 1 - f.t / 1.4); text('+' + tal(f.v), f.x, f.y - f.t * 40, { just: 'center', storlek: 18, farg: FARG.guld, skugga: FARG.mork }); g.globalAlpha = 1; } }
   if(C.modal) M.rita(dt);
+  M.faltKoll();   // s1: namnfältet göms när namnrutan inte syns
   ritaFlyg(dt);
   ritaTips();
   ritaGuide();

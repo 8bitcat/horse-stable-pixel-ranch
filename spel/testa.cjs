@@ -116,6 +116,18 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   for(const [ms, namn] of [[300, 'fol-glitter'], [650, 'fol-blixt'], [900, 'fol-vuxen']]){ await p.waitForTimeout(ms); await p.screenshot({ path: path.join(UT, PFX + String(++n).padStart(2, '0') + '-' + namn + '.png') }); }
   await stang();
 
+  // ---- s1: döp en ny häst när den köps, och döp om Kanel med pennan i boxen ----
+  await p.evaluate(() => { const s = window.SPEL.S(); s.mynt += 20000; s.boxar = Math.max(4, s.boxar); window.SPEL.C.scen = 'gard'; window.SPEL.oppna('hastar', { flik: 'kop' }); });
+  await p.waitForTimeout(400); await tryck(/^kop_ponny_.*_k$/, 500); await bild('namn-ny-hast');
+  if((await S()).modal !== 'namn') fel.push('ingen namnruta när en häst köps');
+  await tryck(/^namnFalt$/, 200); await p.keyboard.type('Blixtrande'); await p.waitForTimeout(300); await bild('namn-skrivet');
+  await tryck(/^namnOk$/, 400);
+  if(!(await p.evaluate(() => window.SPEL.S().hastar.some((h) => h.namn === 'Blixtrande')))) fel.push('det nya namnet sparades inte');
+  await p.evaluate(() => window.SPEL.oppnaBox(window.SPEL.S().hastar[0].id)); await p.waitForTimeout(700);
+  await tryck(/^dop$/, 400); await tryck(/^namnFalt$/, 200); await p.keyboard.type('Kanelbullen12345'); await p.keyboard.press('Enter'); await p.waitForTimeout(500); await bild('namn-omdopt');
+  if((await p.evaluate(() => window.SPEL.S().hastar[0].namn)) !== 'Kanelbullen1') fel.push('omdöpet (högst 12 tecken) blev fel: ' + await p.evaluate(() => window.SPEL.S().hastar[0].namn));
+  await tryck(/^tillbaka$/, 600);
+
   // ---- nivåerna: hoppa upp nivå för nivå ----
   for(let i = 0; i < 9; i++){
     await p.evaluate(() => { const s = window.SPEL.S(); s.mynt += 2e6; window.SPEL.nastaNiva(true); window.SPEL.C.modal = null; });

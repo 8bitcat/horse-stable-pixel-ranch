@@ -356,4 +356,11 @@ export default {
   "Rare colours need the right parents: see the coat book.": "Harvinaiset värit vaativat oikeat vanhemmat: katso värikirja.",
   "Unique": "Ainutlaatuinen",
   "Coat colour: {0}": "Turkin väri: {0}",
+  "Name your new horse": "Nimeä uusi hevosesi",
+  "Name your foal": "Nimeä varsasi",
+  "New name for {0}": "Uusi nimi: {0}",
+  "Type a name, at most 12 letters.": "Kirjoita nimi, enintään 12 merkkiä.",
+  "Save": "Tallenna",
+  "Keep {0}": "Pidä {0}",
+  "Tap the pencil to give {0} a new name.": "Napauta kynää ja anna hevoselle {0} uusi nimi.",
 };

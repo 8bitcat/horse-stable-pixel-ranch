@@ -356,4 +356,11 @@ export default {
   "Rare colours need the right parents: see the coat book.": "Sjeldne farger krever riktige foreldre: se pelsboka.",
   "Unique": "Unik",
   "Coat colour: {0}": "Pelsfarge: {0}",
+  "Name your new horse": "Gi den nye hesten et navn",
+  "Name your foal": "Gi føllet ditt et navn",
+  "New name for {0}": "Nytt navn på {0}",
+  "Type a name, at most 12 letters.": "Skriv et navn, høyst 12 tegn.",
+  "Save": "Lagre",
+  "Keep {0}": "Behold {0}",
+  "Tap the pencil to give {0} a new name.": "Trykk på blyanten for å gi {0} et nytt navn.",
 };

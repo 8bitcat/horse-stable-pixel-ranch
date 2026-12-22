@@ -21,8 +21,26 @@ export function oppna(typ, o = {}){
   if(typ === 'kompisar') P.vanner.lista().then((l) => { if(C.modal?.typ === 'kompisar') C.modal.lista = l; }).catch(() => {});
   if(typ === 'saga' && kopTillat()) P.h('erbjudande_visat', { kop: 'saga' });
   if(typ === 'notis') P.h('notis_visad');   // p1
+  // s1: tangentbordet öppnas direkt när rutan öppnas av ett tryck (fokus inom samma tryck, annars vägrar iOS)
+  if(typ === 'namn'){ const f = namnFalt(); f.value = ''; f.style.display = 'block'; f.style.left = '20px'; f.style.top = Math.round(C.H * 0.4) + 'px'; f.style.width = (C.W - 40) + 'px'; f.style.height = '44px'; faltSedd = true; try { f.focus({ preventScroll: true }); } catch { /* ok */ } }
 }
 export function stang(){ ljud('stang'); C.modal = null; }
+
+// ---------- s1: namnfältet ----------
+// Ett riktigt <input> ligger osynligt (genomskinlig text och markör) precis över fältet som ritas i rutan. Ett tryck på
+// fältet träffar alltså ett äkta textfält, som i WKWebView alltid öppnar tangentbordet. Spelet ritar texten själv i
+// pixeltypsnittet. Fältet göms så fort namnrutan inte ritas.
+let falt = null, faltSedd = false;
+function namnFalt(){
+  if(falt) return falt;
+  falt = document.createElement('input'); falt.type = 'text'; falt.maxLength = 12; falt.autocomplete = 'off'; falt.spellcheck = false;
+  falt.setAttribute('autocapitalize', 'words'); falt.setAttribute('autocorrect', 'off'); falt.setAttribute('enterkeyhint', 'done'); falt.setAttribute('aria-label', 'name');
+  falt.style.cssText = 'position:fixed;z-index:5;display:none;border:0;outline:0;background:transparent;color:transparent;caret-color:transparent;font-size:16px;padding:0;margin:0;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;';
+  falt.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); C.modal?.spara?.(); } });
+  document.body.appendChild(falt); return falt;
+}
+export function faltKoll(){ if(falt && !faltSedd && falt.style.display !== 'none'){ falt.blur(); falt.style.display = 'none'; } faltSedd = false; }
+const rensaNamn = (s) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
 // K23: inga köpknappar under första passet
 const kopTillat = () => S().guide.klar && S().sessioner >= 2;
 async function kopa(k, plats){
@@ -147,7 +165,7 @@ const TYPER = {
           const H = 82 + Math.max(0, radExtra(W0(), p, rub, under, last ? null : tal(d.pris), { knappIkon: 'mynt' }) - 17);
           rader.push(R(H, (x, y, w) => {
           rad(x, y, w, H, p, rub, under,
-            last ? null : tal(d.pris), () => { if(ledig < 0){ ljud('nej'); oppna('nyBox'); return; } if(!F.betala(d.pris, 'hast', L(d.namn))) return; const h = F.nyHast({ ras: id, pals }); P.h('hast_kopt', { ras: id, pals, mynt: d.pris }); ljud('gnagg'); F.fest(); toast(L(['{0} moved in!', '{0} har flyttat in!'], h.namn), 'hastar'); F.spara(); C.modal = null; },
+            last ? null : tal(d.pris), () => { if(ledig < 0){ ljud('nej'); oppna('nyBox'); return; } if(!F.betala(d.pris, 'hast', L(d.namn))) return; const h = F.nyHast({ ras: id, pals }); P.h('hast_kopt', { ras: id, pals, mynt: d.pris }); ljud('gnagg'); F.fest(); F.spara(); oppna('namn', { id: h.id, ny: true }); },
             { id: 'kop_' + id + '_' + pals, knappIkon: 'mynt', knappAv: s.mynt < d.pris, av: last, farg: 'gul' }); if(last) ikon('las', x + w - 40, y + 24); })); }); }
       if(!s.hastar.some((h) => h.saga)) rader.push(R(82, (x, y, w) => rad(x, y, w, 82, G.portratt({ ras: 'fjord', pals: 'saga' }), L(['Saga the Fjord Horse', 'Fjordhästen Saga']), L(['Unique silver dun · only as a purchase', 'Unik silverblack · finns bara som köp']), kopTillat() ? P.prisText('saga') : null, () => kopa('saga', 'hastar'), { id: 'sagaRad', farg: 'gul' })));
     } else {
@@ -343,8 +361,29 @@ const TYPER = {
         if(pagar || val.length < 2){ ljud('nej'); toast(pagar ? L(['Wait until the foal has grown.', 'Vänta tills fölet har vuxit upp.']) : L(['Pick two horses.', 'Välj två hästar.']), 'fol'); return; }
         if(!F.betala(D.FOL.pris, 'fol', L(['A foal', 'Ett föl']))) return; const [a, b] = val.map(F.hast), pals = F.folPals(a, b), ras = Math.random() < 0.5 ? a.ras : b.ras;
         const ny = !s.pals[pals], h = F.nyHast({ ras, pals, fol: true, vuxen: Date.now() + (s.tot.fol ? D.FOL.tim : D.FOL.forstaTim) * 3600e3, foraldrar: [a.id, b.id], stats: [0, 1, 2].map((i) => Math.round((a.stats[i] + b.stats[i]) / 2 + 4)) });
-        s.tot.fol++; F.spara(); ljud('gnagg'); F.fest(); P.h('fol', { pals }); C.modal = null; oppna('folFodd', { id: h.id, ny }); }, { farg: pagar || val.length < 2 ? 'gra' : 'gul', ikon: 'fol' }) });
+        s.tot.fol++; F.spara(); ljud('gnagg'); F.fest(); P.h('fol', { pals }); C.modal = null; oppna('namn', { id: h.id, ny: true, sedan: ['folFodd', { id: h.id, ny }] }); }, { farg: pagar || val.length < 2 ? 'gra' : 'gul', ikon: 'fol' }) });
   },
+  // s1: döp hästen. ny = en ny häst eller ett nytt föl (rutan kan inte stängas utanför, «Behåll Sol» tar förslaget),
+  // annars döps en häst om. sedan = [typ, o] för rutan som ska öppnas efteråt (fölrutan). Högst 12 tecken.
+  namn(m){ const h = F.hast(m.id); if(!h){ C.modal = null; return; }
+    const f = namnFalt(); if(m.forslag == null) m.forslag = h.namn; faltSedd = true;
+    const klar = (v) => { v = rensaNamn(v); f.blur(); if(v) h.namn = v; F.spara(); P.h('hast_dopt', { byt: v && v !== m.forslag ? 1 : 0, fol: h.fol ? 1 : 0, ny: m.ny ? 1 : 0 });
+      ljud(v ? 'gnagg' : 'klick'); C.modal = null; if(m.ny && !h.fol) toast(L(['{0} moved in!', '{0} har flyttat in!'], h.namn), 'hastar'); if(m.sedan) oppna(m.sedan[0], m.sedan[1]); };
+    m.spara = () => klar(f.value);
+    const titel = m.ny ? (h.fol ? L(['Name your foal', 'Döp ditt föl']) : L(['Name your new horse', 'Döp din nya häst'])) : L(['New name for {0}', 'Nytt namn på {0}'], m.forslag);
+    ruta(titel, 'penna', (x, y, w) => { const g = C.g;
+      bild(G.portratt({ ras: h.ras, pals: h.pals, fol: !!h.fol }), x, y + 2);
+      stycke(L(['Type a name, at most 12 letters.', 'Skriv ett namn, högst 12 tecken.']), x + 60, y + 20, w - 60, { storlek: 13, farg: FARG.gra });
+      // fältet: gräddvitt med brun kant, texten i pixeltypsnittet och en blinkande markör
+      const fx = x, fy = y + 62, fw = Math.round(w / 2) * 2, fh = 48, v = f.value, fokus = document.activeElement === f;
+      g.fillStyle = '#9c7a48'; g.fillRect(fx, fy, fw, fh); g.fillStyle = fokus ? '#fff8ec' : '#f2e0b8'; g.fillRect(fx + 2, fy + 2, fw - 4, fh - 4); g.fillStyle = '#c8a468'; g.fillRect(fx + 2, fy + 2, fw - 4, 2);
+      const tw = text(v || m.forslag, fx + 14, fy + 31, { storlek: 20, farg: v ? FARG.text : '#c8a468', max: fw - 60 });
+      if(fokus && Math.floor(C.t * 2) % 2 === 0){ g.fillStyle = FARG.text; g.fillRect(Math.round((fx + 16 + (v ? tw : 0)) / 2) * 2, fy + 12, 2, 24); }
+      ikon('penna', fx + fw - 42, fy + 8);
+      f.style.display = 'block'; f.style.left = fx + 'px'; f.style.top = fy + 'px'; f.style.width = fw + 'px'; f.style.height = fh + 'px';
+      kn('namnFalt', fx, fy, fw, fh, () => { try { f.focus({ preventScroll: true }); } catch { /* ok */ } });
+      knapp('namnOk', x, y + 124, w, 46, L(['Save', 'Spara']), () => m.spara(), { farg: 'gul', ikon: 'ok' });
+      knapp('namnHoppa', x, y + 178, w, 40, L(['Keep {0}', 'Behåll {0}'], m.forslag), () => klar(''), { farg: 'vit', storlek: 14 }); }, 296, { las: !!m.ny }); },
   folFodd(m){ const h = F.hast(m.id); if(!h){ C.modal = null; return; }
     ruta(L(['A foal is born!', 'Ett föl är fött!']), 'fol', (x, y, w) => { bildFot(G.hast({ ras: h.ras, pals: h.pals, fol: true, anim: 'trot', fi: Math.floor(C.t * 6) % 4 }), x + w / 2, y + 90);
       text(`${h.namn} · ${L(D.PALS[h.pals].namn)}`, x + w / 2, y + 120, { just: 'center', storlek: 17 });

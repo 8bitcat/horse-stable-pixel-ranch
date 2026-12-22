@@ -356,4 +356,11 @@ export default {
   "Rare colours need the right parents: see the coat book.": "Rzadkie maści wymagają właściwych rodziców: zajrzyj do księgi maści.",
   "Unique": "Jedyna",
   "Coat colour: {0}": "Maść: {0}",
+  "Name your new horse": "Nazwij nowego konia",
+  "Name your foal": "Nazwij źrebaka",
+  "New name for {0}": "Nowe imię dla {0}",
+  "Type a name, at most 12 letters.": "Wpisz imię, najwyżej 12 liter.",
+  "Save": "Zapisz",
+  "Keep {0}": "Zostaw {0}",
+  "Tap the pencil to give {0} a new name.": "Stuknij ołówek, aby zmienić imię {0}.",
 };

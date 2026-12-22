@@ -356,4 +356,11 @@ export default {
   "Rare colours need the right parents: see the coat book.": "Zeldzame kleuren vragen de juiste ouders: kijk in het vachtboek.",
   "Unique": "Uniek",
   "Coat colour: {0}": "Vachtkleur: {0}",
+  "Name your new horse": "Naam voor je paard",
+  "Name your foal": "Naam voor je veulen",
+  "New name for {0}": "Nieuwe naam voor {0}",
+  "Type a name, at most 12 letters.": "Typ een naam, hoogstens 12 tekens.",
+  "Save": "Opslaan",
+  "Keep {0}": "{0} houden",
+  "Tap the pencil to give {0} a new name.": "Tik op het potlood om {0} een nieuwe naam te geven.",
 };

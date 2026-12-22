@@ -356,4 +356,11 @@ export default {
   "Rare colours need the right parents: see the coat book.": "Nadir renkler doğru ebeveynleri ister: don kitabına bak.",
   "Unique": "Eşsiz",
   "Coat colour: {0}": "Don rengi: {0}",
+  "Name your new horse": "Yeni atına ad ver",
+  "Name your foal": "Tayına ad ver",
+  "New name for {0}": "{0} için yeni ad",
+  "Type a name, at most 12 letters.": "Bir ad yaz, en fazla 12 harf.",
+  "Save": "Kaydet",
+  "Keep {0}": "{0} kalsın",
+  "Tap the pencil to give {0} a new name.": "{0} adını değiştirmek için kaleme dokun.",
 };
