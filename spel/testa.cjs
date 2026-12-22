@@ -150,6 +150,31 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   if((await kn()).some((k) => k.id === 'sid_nyar')) fel.push('Nyårscupen syns efter 6 jan');
   await p.evaluate(() => window.SPEL.datum('2026-12-20T12:00'));
 
+  // ---- s3: bandet till hästen: fem hjärtan i boxen, hälsningen, tricken, rutan och ett större hoppfönster på nivå 5 ----
+  await p.evaluate(() => { const s = window.SPEL.S(), h = s.hastar[0]; h.hjartan = 9; h.behov = { mat: 50, ren: 60, glad: 60 }; s.tips.dop = true; s.tips.band = true; s.tips.trick = true; window.SPEL.T.tipsNu = null; window.SPEL.oppnaBox(h.id); });
+  await p.waitForTimeout(700); await tryck(/^verk_ho$/, 900); await bild('band-niva-upp');
+  if((await p.evaluate(() => window.SPEL.S().hastar[0].hjartan)) !== 10) fel.push('hjärtat räknades inte vid hö');
+  await p.evaluate(() => { const s = window.SPEL.S(); s.hastar[0].hjartan = 60; window.SPEL.oppnaBox(s.hastar[0].id); });
+  if((await p.evaluate(() => window.SPEL.T.boxAnim.typ)) !== 'halsa') fel.push('hästen hälsade inte på band nivå 4');
+  await p.waitForTimeout(1000); await bild('band-halsar');
+  await tryck(/^band$/, 400); await bild('band-ruta');
+  if((await S()).modal !== 'band') fel.push('bandrutan öppnades inte');
+  await stang(); await p.waitForTimeout(800);
+  await tryck(/^trick$/, 600); await bild('band-trick-stegra');
+  if((await p.evaluate(() => window.SPEL.T.boxAnim.vad)) !== 'stegra') fel.push('tricket stegra startade inte');
+  await p.waitForTimeout(1600); await tryck(/^trick$/, 800); await bild('band-trick-buga');
+  if((await p.evaluate(() => window.SPEL.T.boxAnim.vad)) !== 'buga') fel.push('tricket buga startade inte på nivå 4');
+  await p.waitForTimeout(1500);
+  const bra = await p.evaluate(() => { const s = window.SPEL.S(), h = s.hastar[0], T = window.SPEL.T; h.behov = { mat: 100, ren: 100, glad: 100 }; const r = [];
+    for(const n of [60, 100]){ h.hjartan = n; window.SPEL.startLopp('tran'); r.push(T.lopp.bra); T.lopp = null; } window.SPEL.C.scen = 'gard'; return r; });
+  if(!(Math.abs(bra[1] / bra[0] - 1.08) < 0.001)) fel.push('nivå 5 gav inte +8 % hoppfönster: ' + bra.join(' → '));
+  await p.evaluate(() => { window.SPEL.C.scen = 'box'; }); await p.waitForTimeout(100);
+  await p.evaluate(() => { window.SPEL.T.box = null; window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; });
+  const kanel = () => p.evaluate(() => { const v = window.SPEL.T.vandrare.get(window.SPEL.S().hastar[0].id); return v ? { x: Math.round(v.x), y: Math.round(v.y), halsa: !!v.halsa, nyss: !!v.hjarta && window.SPEL.C.t - v.hjarta < 1.5 } : null; });
+  let grind = null; for(let i = 0; i < 40 && !grind?.nyss; i++){ await p.waitForTimeout(150); grind = await kanel(); }
+  await bild('band-grinden');
+  if(!grind?.nyss || grind.y < 130 || grind.x < 120 || grind.x > 250) fel.push('hästen kom inte fram till grinden: ' + JSON.stringify(grind));
+
   // ---- nivåerna: hoppa upp nivå för nivå ----
   for(let i = 0; i < 9; i++){
     await p.evaluate(() => { const s = window.SPEL.S(); s.mynt += 2e6; window.SPEL.nastaNiva(true); window.SPEL.C.modal = null; });

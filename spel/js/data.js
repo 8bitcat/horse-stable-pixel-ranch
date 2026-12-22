@@ -83,6 +83,9 @@ export const SASONGER = [
       text: ['Only from {0} to {1}: a snowy course and a snowflake rosette for the top three. Once a day.', 'Bara {0}–{1}: en snöig bana och en snöflingerosett till de tre bästa. En gång per dag.'],
       rid: ['Ride the New Year Cup', 'Rid Nyårscupen'] } },
 ];
+// s3: bandet till hästen. Hjärtana (0–100, sköta +1, morot +3, lopp +2) blir fem nivåer: grans = hjärtan som behövs för
+// nivå 1–5. Nivå 2 hälsar, 3 stegrar, 4 bugar och 5 ger hoppa-fönstret gånger `hopp`. Inget blir svårare.
+export const BAND = { grans: [0, 10, 30, 55, 85], hopp: 1.08 };
 export const ROSETTER = { 1: 'bla', 2: 'rod', 3: 'gul', helg: 'regnbage' };
 export const MOTSTANDARE = ['Maja', 'Elsa', 'Theo', 'Noor', 'Leo', 'Ines', 'Wilma', 'Sam', 'Alva', 'Juno', 'Ella', 'Omar', 'Liv', 'Nils', 'Aisha', 'Hugo'];
 export const TRANING = { hinder: 6, mynt: [12, 20, 30, 40], ork: 18 };   // mynt efter antal stjärnor 0–3; ork = hur mycket mat/glädje ett pass kostar

@@ -150,7 +150,8 @@ const TYPER = {
     if(flik === 'mina'){
       for(const h of s.hastar){
         const p = G.portratt({ ras: h.ras, pals: h.pals, fol: !!h.fol, flator: hex(h.ut.flator) });
-        const under = h.fol ? L(['Foal · grown in {0}', 'Föl · vuxen om {0}'], tid((h.vuxen - Date.now()) / 1000)) : `${L(D.RASER[h.ras].namn)} · ${L(D.PALS[h.pals].namn)}` + (h.rosetter ? ' · ' + (h.rosetter === 1 ? L(['1 rosette', '1 rosett']) : L(['{0} rosettes', '{0} rosetter'], h.rosetter)) : '');
+        const under = h.fol ? L(['Foal · grown in {0}', 'Föl · vuxen om {0}'], tid((h.vuxen - Date.now()) / 1000)) : `${L(D.RASER[h.ras].namn)} · ${L(D.PALS[h.pals].namn)}` + (h.rosetter ? ' · ' + (h.rosetter === 1 ? L(['1 rosette', '1 rosett']) : L(['{0} rosettes', '{0} rosetter'], h.rosetter)) : '')
+          + ' · ' + L(['bond {0}/5', 'band {0}/5'], F.bandNiva(h));   // s3
         const kt = h.fol ? null : L(['Care', 'Sköt om']), o = { id: 'hast_' + h.id, farg: 'brun' }, { ext, H } = hastRadMatt(h, p, under, kt, o);
         rader.push(R(H, (x, y, w) => {
           rad(x, y, w, H, p, h.namn, under, kt, () => { C.modal = null; F.oppnaBox(h.id); }, { ...o, mitt: 46 + ext / 2 });
@@ -199,7 +200,7 @@ const TYPER = {
       // u4: statusen och bonusen bryts på två rader i stället för att klippas, och kortet växer
       const tw = w - 220, fel = F.kanRida(h), fin = h.ut.schabrak && h.ut.flator && h.ut.lindor;
       const r1 = radbryt(fel ? L(['Needs care first', 'Behöver skötas först']) : F.snittBehov(h) >= 70 ? L(['Happy horse: easier jumps', 'Glad häst: lättare hopp']) : L(['Ready', 'Redo']), tw, 13);
-      const r2 = radbryt(fin ? L(['Dressed up: +6 % jump window', 'Fin: +6 % hoppfönster']) : L(['Dress up for a bonus', 'Klä upp för en bonus']), tw, 12);
+      const r2 = radbryt((fin ? L(['Dressed up: +6 % jump window', 'Fin: +6 % hoppfönster']) : L(['Dress up for a bonus', 'Klä upp för en bonus'])) + (F.bandNiva(h) >= 5 ? ' · ' + L(['Bond 5: +8 % jump window', 'Band 5: +8 % hoppfönster']) : ''), tw, 12);
       const kh = Math.max(84, 46 + r1.length * 16 + r2.length * 15);
       C.g.fillStyle = 'rgba(127,174,78,0.35)'; C.g.fillRect(x, y + 4, w, kh); bildFot(c, x + 48, y + kh - 4);
       text(h.namn, x + 100, y + 28, { storlek: 17, max: tw });
@@ -393,6 +394,28 @@ const TYPER = {
       kn('namnFalt', fx, fy, fw, fh, () => { try { f.focus({ preventScroll: true }); } catch { /* ok */ } });
       knapp('namnOk', x, y + 124, w, 46, L(['Save', 'Spara']), () => m.spara(), { farg: 'gul', ikon: 'ok' });
       knapp('namnHoppa', x, y + 178, w, 40, L(['Keep {0}', 'Behåll {0}'], m.forslag), () => klar(''), { farg: 'vit', storlek: 14 }); }, 296, { las: !!m.ny }); },
+  // s3: bandet till hästen: vad de fem nivåerna ger, var hästen är och hur många hjärtan som fattas till nästa
+  band(m){ const h = F.hast(m.id); if(!h){ C.modal = null; return; }
+    const n = F.bandNiva(h), W = Math.min(C.W - 28, 362) - 32, g = D.BAND.grans;
+    const nivaer = [L(['You are getting to know each other.', 'Ni lär känna varandra.']), L(['{0} comes up and greets you.', '{0} kommer fram och hälsar på dig.'], h.namn),
+      L(['{0} learns to rear on command.', '{0} lär sig att stegra på kommando.'], h.namn), L(['{0} learns to bow.', '{0} lär sig att buga.'], h.namn),
+      L(['A bigger jump window in every jump (+8 %).', 'Större hoppfönster i varje hopp (+8 %).'])];
+    const intro = radbryt(L(['Care for {0}, give carrots and ride to fill the hearts.', 'Sköt om {0}, ge morötter och rid för att fylla hjärtana.'], h.namn), W, 14);
+    const rad = nivaer.map((t) => radbryt(t, W - 44, 13)), hRad = rad.map((r) => 22 + r.length * 16);
+    const H = 58 + intro.length * 18 + 10 + hRad.reduce((a, b) => a + b, 0) + 64 + 60;
+    ruta(L(['Bond with {0}', 'Bandet till {0}'], h.namn), 'hjarta', (x, y, w) => {
+      intro.forEach((t, i) => text(t, x, y + 16 + i * 18, { storlek: 14 }));
+      let yy = y + intro.length * 18 + 14;
+      rad.forEach((r, i) => { const nu = i + 1 === n, har = i < n;
+        if(nu){ C.g.fillStyle = 'rgba(127,174,78,0.3)'; C.g.fillRect(x - 4, yy - 2, w + 8, hRad[i]); }
+        for(let k = 0; k <= i; k++) bild(G.hjartaLiten(!har), x + (k % 3) * 12, yy + 2 + Math.floor(k / 3) * 12);
+        text(L(['Level {0}', 'Nivå {0}'], i + 1), x + 44, yy + 14, { storlek: 13, farg: har ? FARG.gron : FARG.gra });
+        r.forEach((t, j) => text(t, x + 44, yy + 30 + j * 16, { storlek: 13, farg: har ? FARG.text : FARG.gra }));
+        yy += hRad[i]; });
+      const nasta = g[n], kvar = nasta != null ? nasta - (h.hjartan | 0) : 0;
+      text(nasta != null ? L(['{0} more hearts to level {1}', '{0} hjärtan till nivå {1}'], kvar, n + 1) : L(['The highest level!', 'Högsta nivån!']), x, yy + 20, { storlek: 13, farg: FARG.gra, max: w });
+      matare(x, yy + 30, w, 10, nasta != null ? ((h.hjartan | 0) - g[n - 1]) / (nasta - g[n - 1]) : 1, 'rod');
+      knapp('bandOk', x, yy + 54, w, 44, L(['OK', 'Okej']), () => stang(), { farg: 'gron' }); }, H); },
   folFodd(m){ const h = F.hast(m.id); if(!h){ C.modal = null; return; }
     ruta(L(['A foal is born!', 'Ett föl är fött!']), 'fol', (x, y, w) => { bildFot(G.hast({ ras: h.ras, pals: h.pals, fol: true, anim: 'trot', fi: Math.floor(C.t * 6) % 4 }), x + w / 2, y + 90);
       text(`${h.namn} · ${L(D.PALS[h.pals].namn)}`, x + w / 2, y + 120, { just: 'center', storlek: 17 });

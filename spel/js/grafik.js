@@ -154,6 +154,10 @@ function pose(anim, fi, R){ const p = { legs: VILA.map(v => v.slice()), sw: 0 };
       p.svans = 'upp'; p.sw = f & 1 ? 1 : -1; p.hand = 1; p.lean = 1.2; p.ora = 'fram'; p.na = R.na + 4; p.mun = f === 2 ? 1 : 0; break; }
     // a8: dricker ur hinken på golvet: huvudet långt ner, två klunkar (fi 1 och 3 munnen öppen, huvudet lyfts en aning)
     case 'drick': { const f = fi & 3; p.na = 126 - (f & 1) * 4; p.nk = 1.2; p.ha = 80 - (f & 1) * 4; p.legs[1] = [12, 0]; p.legs[3] = [-6, 0]; p.mun = f & 1; p.sw = [0, 1, 0, -1][f]; p.ora = f === 2 ? 'bak' : 0; break; }
+    // s3: tricket buga: fi 0–3 sänker bröstet, sträcker ena frambenet framåt längs marken och viker det andra, nosen mot marken
+    case 'buga': { const f = fi & 3; p.tilt = [3, 7, 11, 13][f]; p.ora = 'fram'; p.svans = 'upp'; p.sw = f & 1 ? 1 : -1;
+      p.legs = [[-4, 2], [[10, 14], [30, 50], [52, 76], [62, 86]][f], [-8, 4], [[4, 6], [2, -40], [4, -78], [6, -92]][f]];
+      p.na = R.na + [8, 16, 24, 28][f]; p.ha = (R.ha || 54) + [4, 8, 12, 14][f]; break; }
     case 'ater': { const f = fi & 3; p.na = 80; p.nk = 1.15; p.ha = 46 + [0, 4, 0, 4][f]; p.mun = f & 1; p.sw = [0, 1, 0, -1][f]; break; }
     case 'tugg': { const f = fi & 3; p.mun = f & 1; p.na = R.na - 2 + (f & 1); p.ora = f === 2 ? 'bak' : 0; p.morot = f < 2; p.sw = [0, 0, 1, 0][f]; break; }
     case 'nick': { const f = fi & 3; p.na = R.na + [0, 10, 18, 8][f]; p.ha = (R.ha || 54) + [0, 6, 10, 4][f]; p.ora = 'fram'; p.sw = f & 1 ? 1 : -1; p.glad = 1; break; }
@@ -312,7 +316,7 @@ function hastRit(P, ox, oy, o, p, s){
     kap(P, [Sh[0] + 0.2 * s, Sh[1] + 1.2 * s], 1.15 * s, hand, 0.95 * s, ton => JACKA[Math.min(3, ton + 1)]); P.rect(Math.floor(hand[0]), Math.floor(hand[1]), q, q, HUD[1]); }
   // lera och glans i närbilden
   if(o.smuts) o.smuts.forEach((pa, i) => { if(!pa) return; const c = STOR.smuts[i], F = [0x8a6442, 0x6c4a30, 0x523624];
-    for(const [dx, dy, t] of [[0, 0, 1], [1, 0, 1], [-1, 0, 0], [0, 1, 2], [1, 1, 2], [2, 0, 1], [-1, 1, 1], [0, -1, 0], [1, -1, 0], [2, 1, 2], [-2, 0, 1], [3, 2, 1], [-2, -2, 1], [0, 2, 2]]){ const x = c[0] + dx, y = c[1] + dy; if(P.get(x, y) >= 0) P.px(x, y, F[(t + (i & 1)) % 3]); } });
+    for(const [dx, dy, t] of [[0, 0, 1], [1, 0, 1], [-1, 0, 0], [0, 1, 2], [1, 1, 2], [2, 0, 1], [-1, 1, 1], [0, -1, 0], [1, -1, 0], [2, 1, 2], [-2, 0, 1], [3, 2, 1], [-2, -2, 1], [0, 2, 2]]){ const x = c[0] + dx, y = c[1] + dy + (o.smutsDy | 0); if(P.get(x, y) >= 0) P.px(x, y, F[(t + (i & 1)) % 3]); } });
   if(o.glans > 0){ const n = Math.round(kl(o.glans, 0, 1) * 9), L = [[0.16, 0.6], [0.8, 0.55], [0.5, 0.72], [0.3, 0.3], [0.68, 0.2], [0.1, 0.1], [0.9, 0.05], [0.42, 0.45], [0.6, 0.6]];
     for(let i = 0; i < n; i++){ const c = B(L[i][0], rB(L[i][0]) * L[i][1]), x = Math.floor(c[0]), y = Math.floor(c[1]); if(P.get(x, y) < 0) continue; P.rect(x, y, 2, 1, 0xffffff); if(i < 3 && o.glans > 0.6){ P.px(x, y - 1, 0xffffff); P.px(x + 2, y, mix(K.R[0], 0xffffff, 0.6)); } } }
   return G;
@@ -347,9 +351,12 @@ export const STOR = (() => { const R = RAS.arab, G = geo(R, pose('idle', 0, R));
     smuts: [[27, 35], [33, 40], [38, 34], [44, 39], [49, 35], [30, 30], [42, 30], [47, 41]], kropp: [22, 28, 55, 44] }; })();
 // a8: var mulen är i närbilden för en viss ras och pose (bp i hastStor-canvasen)
 export function munStor(ras, anim){ return memo('munS' + ras + anim, () => { const R = RAS[ras] || RAS.ponny, G = geo(R, pose(anim, 0, R)); return [Math.round(STOR_OX + G.muz[0] * STOR_S), Math.round(STOR_OY + (G.muz[1] + G.dy) * STOR_S)]; }); }
-export function hastStor(o){ return memo(nyckel('s', o), () => { const P = Pix(88, 64), R = rasFor(o), a = o.anim === 'glad' ? 'nick' : o.anim || 'idle';
-  hastRit(P, STOR_OX + (o.fol ? 4 : 0), STOR_OY, Object.assign({}, o, { ryttare: false }), pose(a, o.fi, R), o.fol ? 1.7 : STOR_S);
-  return ut(P, S => S.skugga(STOR_OX, STOR_OY, 24, 2, 0.16)); }); }
+// s3: tricken (stegra och buga) ritas på en högre och bredare duk, så att huvudet och frambenen får plats. Fotlinjen och
+// vänsterkanten är desamma, så hästen står kvar på samma ställe.
+export function hastStor(o){ return memo(nyckel('s', o), () => { const trick = o.anim === 'stegra' || o.anim === 'buga', dy = trick ? 24 : 0, P = Pix(trick ? 104 : 88, 64 + dy), R = rasFor(o);
+  const a = o.anim === 'glad' ? 'nick' : o.anim === 'stegra' ? 'glad' : o.anim || 'idle';
+  hastRit(P, STOR_OX + (o.fol ? 4 : 0), STOR_OY + dy, Object.assign({}, o, { ryttare: false, smutsDy: dy }), pose(a, o.fi, R), o.fol ? 1.7 : STOR_S);
+  return ut(P, S => S.skugga(STOR_OX, STOR_OY + dy, 24, 2, 0.16)); }); }
 
 // huvud och hals snett framifrån. s = skalan, (ox, oy) = halsens fot
 function huvud34(P, ox, oy, o, p, s){ const fol = !!o.fol, R = rasFor(o), K = PALS[o.pals] || PALS.fux, k = s / 1.5;
@@ -995,7 +1002,7 @@ export function hand(fi){ const f = (fi | 0) & 1; return memo('hand' + f, () => 
 export function konfetti(i){ const k = ((i | 0) % 6 + 6) % 6; return memo('konf' + k, () => { const P = Pix(3, 3), c = [ROD[1], GUL[1], GRON[1], BLA[1], LILA[1], ROSA][k];
   if(k % 3 === 0) P.rect(0, 0, 3, 2, c); else if(k % 3 === 1){ P.rect(0, 0, 2, 3, c); } else { P.px(0, 0, c); P.px(1, 1, c); P.px(2, 2, c); P.px(1, 0, c); } P.px(0, 0, mix(c, 0xffffff, 0.5)); return P.canvas(); }); }
 export function smaMynt(fi){ const f = (fi | 0) & 3; return memo('sm' + f, () => { const P = Pix(7, 7), w = [3, 2, 1, 2][f]; P.ellips(3, 3, w, 3, GUL[3]); if(w > 1){ P.ellips(3, 3, w - 1, 2, GUL[1]); P.px(3 - w + 1, 2, GUL[0]); P.px(3, 4, GUL[2]); } else P.rect(3, 1, 1, 5, GUL[1]); return P.canvas(); }); }
-export function hjartaLiten(){ return memo('hjl', () => { const P = Pix(7, 7); karta(P, 0, 0, ['.RR.RR.', 'RPRRRRR', 'RPRRRRr', 'RRRRRRr', '.RRRRr.', '..RRr..', '...r...']); return P.canvas(); }); }
+export function hjartaLiten(tom){ return memo('hjl' + (tom ? 't' : ''), () => { const P = Pix(7, 7); karta(P, 0, 0, tom ? ['.uu.uu.', 'uTuuuuu', 'uuuuuuk', 'uuuuuuk', '.uuuuk.', '..uuk..', '...k...'] : ['.RR.RR.', 'RPRRRRR', 'RPRRRRr', 'RRRRRRr', '.RRRRr.', '..RRr..', '...r...']); return P.canvas(); }); }
 export function puff(fi){ const f = (fi | 0) & 3; return memo('puff' + f, () => { const P = Pix(24, 16), R = [0xfff8ec, VITT[1], VITT[2]];
   const s = [2, 4, 6, 8][f], r = [3, 4, 3, 2][f];
   for(const [dx, dy] of [[-1, 0.3], [1, 0.2], [0, -0.6], [-0.5, -0.4], [0.6, -0.35]]) rnd(P, Math.round(12 + dx * s), Math.round(9 + dy * s * 0.7), Math.max(1, r - (dy < -0.3 ? 1 : 0)), Math.max(1, r - 1), R);
