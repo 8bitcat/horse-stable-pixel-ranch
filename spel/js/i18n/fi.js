@@ -395,4 +395,12 @@ export default {
   "Teacher": "Opettaja",
   "Choose": "Valitse",
   "Riding school": "Ratsastuskoulu",
+  "Trail ride": "Maastoon",
+  "New: trail rides! Ride calmly through the forest and along the beach and pick apples and horseshoes.": "Uutta: maastoretket! Ratsasta rauhassa metsän läpi ja rantaa pitkin ja kerää omenoita ja hevosenkenkiä.",
+  "Tap to jump for what hangs high up": "Napauta ja hyppää korkealla olevien perään",
+  "Trail ride done!": "Retki tehty!",
+  "+{0} coins for the horseshoes": "+{0} kolikkoa hevosenkengistä",
+  "The apples made {0} happy.": "Omenat ilahduttivat hevosta {0}.",
+  "Next time: pick apples for {0}.": "Ensi kerralla: kerää omenoita hevoselle {0}.",
+  "Ride out again": "Ratsasta uudestaan",
 };

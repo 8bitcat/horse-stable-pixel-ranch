@@ -395,4 +395,12 @@ export default {
   "Teacher": "Pengajar",
   "Choose": "Pilih",
   "Riding school": "Sekolah menunggang",
+  "Trail ride": "Tunggang",
+  "New: trail rides! Ride calmly through the forest and along the beach and pick apples and horseshoes.": "Baharu: tunggang santai! Tunggang dengan tenang melalui hutan dan pantai serta kutip epal dan ladam.",
+  "Tap to jump for what hangs high up": "Ketik untuk lompat ke arah yang tinggi",
+  "Trail ride done!": "Tunggang selesai!",
+  "+{0} coins for the horseshoes": "+{0} syiling untuk ladam",
+  "The apples made {0} happy.": "Epal membuat {0} gembira.",
+  "Next time: pick apples for {0}.": "Lain kali: kutip epal untuk {0}.",
+  "Ride out again": "Tunggang lagi",
 };

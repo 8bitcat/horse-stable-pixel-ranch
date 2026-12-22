@@ -395,4 +395,12 @@ export default {
   "Teacher": "Lærer",
   "Choose": "Velg",
   "Riding school": "Rideskolen",
+  "Trail ride": "Turritt",
+  "New: trail rides! Ride calmly through the forest and along the beach and pick apples and horseshoes.": "Nytt: turritt! Ri rolig gjennom skogen og langs stranden og plukk epler og hestesko.",
+  "Tap to jump for what hangs high up": "Trykk for å hoppe etter det som henger høyt",
+  "Trail ride done!": "Turritten er ferdig!",
+  "+{0} coins for the horseshoes": "+{0} mynter for hesteskoene",
+  "The apples made {0} happy.": "Eplene gjorde {0} glad.",
+  "Next time: pick apples for {0}.": "Neste gang: plukk epler til {0}.",
+  "Ride out again": "Ri ut igjen",
 };

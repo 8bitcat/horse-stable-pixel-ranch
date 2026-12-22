@@ -491,6 +491,9 @@ function ritaBoxScen(dt){
         if(a.typ === 'drick' || a.typ === 'trick'){ ljud('klick'); return; } T.trickN = (T.trickN | 0) + 1;
         T.boxAnim = { typ: 'trick', vad: n >= 4 && T.trickN % 2 === 0 ? 'buga' : 'stegra', t: 0, dur: 1.8 }; S.klappat = Math.max(3, S.klappat | 0); }, { etikettFarg: FARG.ljus });
       if(S.guide.klar && !T.tipsNu && !C.modal) tips('trick', L(['{0} has learned a trick! Tap Trick.', '{0} har lärt sig ett trick! Tryck på Trick.'], h.namn), 'trick'); } }
+  // s5: utritten startas från boxen, med en rund knapp under myntens räknare
+  if(S.guide.klar){ rundKnapp('utritt', C.W - 56, B.top + 150, 44, 'vit', 'utritt', L(['Trail ride', 'Utritt']), () => { ljud('klick'); forsokLopp('utritt', h.id); }, { etikettFarg: FARG.ljus });
+    if(!T.tipsNu && !C.modal && S.tips.dop) tips('utritt', L(['New: trail rides! Ride calmly through the forest and along the beach and pick apples and horseshoes.', 'Nytt: utritt! Rid lugnt genom skogen och längs stranden och plocka äpplen och hästskor.']), 'utritt'); }
   // u6: en hand på halsen visar att man kan klappa hästen, tills man har klappat tre gånger
   if(S.guide.klar && !T.verktyg && (S.klappat | 0) < 3 && a.typ === 'idle' && !C.modal){ const hand = G.hand(Math.floor(C.t * 2) % 2); bild(hand, hp.x + Math.round((hp.w * 0.5 - 12) / 2) * 2, hp.y + Math.round(hp.h * 0.42 / 2) * 2 + (Math.floor(C.t * 2) % 2) * 4); }
   // borsten följer fingret
@@ -588,26 +591,28 @@ const HFARG = ['#c23e3a', '#3d6cb8', '#4c8a36', '#d8a030', '#7a4ca8', '#e07a30']
 function startLopp(typ, h, klassId){
   const k = typ === 'tav' ? D.KLASSER.find((q) => q.id === klassId) : null;
   const guide = typ === 'tran' && !S.guide.klar;
-  const cup = cupFor(typ);
-  const n = guide ? 3 : typ === 'tran' ? D.TRANING.hinder : cup ? cup.hinder : k.hinder;
+  const cup = cupFor(typ), ut = typ === 'utritt';
+  const n = guide ? 3 : ut ? 0 : typ === 'tran' ? D.TRANING.hinder : cup ? cup.hinder : k.hinder;
   const hojd = typ === 'tav' ? k.hojd : cup ? Math.min(5, Math.floor(S.niva / 2)) : Math.min(2, Math.floor(S.niva / 3));
   const ids = guide ? ['kryss', 'stang', 'blom'] : null, pool = ['kryss', 'stang', 'blom', ...(hojd >= 1 ? ['oxer', 'mur'] : []), ...(hojd >= 2 ? ['vatten'] : [])];
   const hinder = []; let x = 560;
   for(let i = 0; i < n; i++){ const id = ids ? ids[i] : slump(pool); hinder.push({ x, id, farg: HFARG[(i + S.tot.trana) % HFARG.length], res: null, rivT: 0 }); x += 360 + Math.random() * 100 + (D.HINDER[id].lang ? 50 : 0); }
   const ridhus = typ === 'tran' && byggKlar('ridhus') ? 1.1 : 1;
-  const fart = 190 * (0.86 + h.stats[0] / 100 * 0.5) * (k?.fart || (cup ? 1.15 : 1)) * ridhus;
+  const fart = 190 * (0.86 + h.stats[0] / 100 * 0.5) * (k?.fart || (cup ? 1.15 : ut ? D.UTRITT.fart : 1)) * ridhus;
   const vard = snittBehov(h) >= 70 ? 1.15 : snittBehov(h) >= 40 ? 1 : 0.85;
   const fin = h.ut.schabrak && h.ut.flator && h.ut.lindor ? 1 + D.FIN_BONUS : 1, saga = h.saga ? D.SAGA.hoppstart : 1, sadel = byggKlar('sadel') ? 1.1 : 1;
   const band = bandNiva(h) >= 5 ? D.BAND.hopp : 1;   // s3: band nivå 5
   const bra = 52 * (0.8 + h.stats[1] / 100 * 0.6) * vard * fin * saga * band * (guide ? 1.6 : 1);
   const perf = 17 * (0.8 + h.stats[2] / 100 * 0.6) * vard * sadel * (guide ? 2 : 1);
   const L0 = { typ, guide, hast: h.id, klass: klassId || null, hinder, mal: x + 120, x: 0, fart, v: fart, hopp: null, tid: 0, res: { perfekt: 0, bra: 0, riv: 0 }, slut: 0, start: 1.1, bra, perf, J: 0.7, hojd, txt: [], slowmo: 1, fi: 0 };
+  if(ut){ L0.mal = D.UTRITT.langd; L0.byte = Math.round(L0.mal * 0.5); L0.saker = []; L0.plock = { apple: 0, sko: 0 };   // s5: äpplen och hästskor längs vägen, en del högt upp
+    for(let sx = 480; sx < L0.mal - 260; sx += 150 + Math.random() * 90){ L0.saker.push({ x: sx, typ: Math.random() < 0.62 ? 'apple' : 'sko', hog: Math.random() < 0.4 }); } }
   L0.par = L0.mal / fart;
   L0.malFore = (D.NIVAER[S.niva].mal || []).map((m) => { const [a, b] = malVarde(m); return a >= b; });   // u3: vilka nivåmål loppet klarade
-  if(typ !== 'tran'){ const mot = cup ? Math.min(0.8, 0.25 + S.niva * 0.06) : k.mot; L0.mot = D.MOTSTANDARE.slice().sort(() => Math.random() - 0.5).slice(0, 5).map((namn) => {
+  if(typ !== 'tran' && !ut){ const mot = cup ? Math.min(0.8, 0.25 + S.niva * 0.06) : k.mot; L0.mot = D.MOTSTANDARE.slice().sort(() => Math.random() - 0.5).slice(0, 5).map((namn) => {
       let fel = 0; for(let i = 0; i < n; i++) if(Math.random() < Math.max(0.03, 0.34 - mot * 0.32)) fel += 4; return { namn, fel, tid: L0.par * (1.1 - mot * 0.1 + Math.random() * 0.08) }; }); }
   if(L0.mot) L0.folk = folkTill(L0);
-  T.lopp = L0; C.scen = 'bana'; C.modal = null; musik(typ === 'tran' ? 'bana' : 'tavling'); P.h('lopp_start', { typ, klass: klassId || '' });
+  T.lopp = L0; C.scen = 'bana'; C.modal = null; musik(ut ? 'stall' : typ === 'tran' ? 'bana' : 'tavling'); P.h('lopp_start', { typ, klass: klassId || '' });
   if(guide) guideSteg(GS.HOPP);
 }
 const markY = () => Math.round(C.H * 0.66 / 2) * 2;
@@ -630,6 +635,7 @@ const BZ = 1.6;   // u2: hur mycket fortare banan rullar på skärmen när kamer
 function nastaHinder(Lp){ return Lp.hinder.find((o) => !o.res); }
 function hoppa(){
   const Lp = T.lopp; if(!Lp || Lp.slut || Lp.start > 0 || Lp.hopp) return;
+  if(Lp.typ === 'utritt'){ Lp.hopp = { t: 0, o: null }; ljud('hopp'); return; }   // s5: ett fritt hopp efter det som hänger högt
   const o = nastaHinder(Lp); if(!o) return;
   const dStar = Lp.v * Lp.J / 2 + (D.HINDER[o.id].lang ? 14 : 0), d = o.x - Lp.x, e = d - dStar;
   if(d > dStar + Lp.bra * 2.5) return;   // för tidigt: inget hopp alls (förlåtande)
@@ -652,9 +658,9 @@ function loppTick(dt){
   Lp.v += (Lp.fart - Lp.v) * Math.min(1, sdt * 1.2); Lp.x += Lp.v * sdt;
   if(Lp.hopp){ Lp.hopp.t += sdt;
     // a1: mitt över hindret slår hästen i bommen, som flyger loss mot kameran (vattengraven stänker i stället)
-    const ho = Lp.hopp.o; if(ho.res === 'riv' && !ho.los && Lp.hopp.t >= Lp.J * 0.5){ ho.los = bomSlapp(ho, Lp); ljud('riv'); Lp.skak = 0.32; }
+    const ho = Lp.hopp.o; if(ho && ho.res === 'riv' && !ho.los && Lp.hopp.t >= Lp.J * 0.5){ ho.los = bomSlapp(ho, Lp); ljud('riv'); Lp.skak = 0.32; }
     if(Lp.hopp.t >= Lp.J){ const ob = Lp.hopp.o, snubbel = !!Lp.hopp.snubbel; Lp.hopp = null; ljud('landa');
-      if(ob.res === 'riv'){ ob.rivT = 0.01; Lp.res.riv++; Lp.v *= snubbel ? 0.55 : 0.7; Lp.txt.push({ s: L(['Knocked a pole', 'Rivning']), f: '#ff9a84', t: 0 }); T.skak = C.t; T.missar = (T.missar | 0) + 1;
+      if(ob?.res === 'riv'){ ob.rivT = 0.01; Lp.res.riv++; Lp.v *= snubbel ? 0.55 : 0.7; Lp.txt.push({ s: L(['Knocked a pole', 'Rivning']), f: '#ff9a84', t: 0 }); T.skak = C.t; T.missar = (T.missar | 0) + 1;
         Lp.vingel = { t: 0, seq: snubbel ? [0, 0, 1, 1, 2, 3, 2, 3] : [2, 3, 2, 3] }; if(snubbel) Lp.skak = 0.3; }
       else T.missar = 0; } }
   // missat hinder (inget hopp): hästen snubblar igenom i en låg, klumpig båge och river
@@ -664,8 +670,13 @@ function loppTick(dt){
   if(Lp.skak > 0) Lp.skak -= dt;
   for(const ob of Lp.hinder) for(const b of ob.los || []) bomTick(b, sdt);
   folkTick(Lp, sdt);
+  // s5: plocka det hästen rider förbi. Det som ligger lågt tas alltid; det som hänger högt bara mitt i ett hopp. Inget är fel.
+  if(Lp.saker){ const p = Lp.hopp ? Lp.hopp.t / Lp.J : -1;
+    for(const s of Lp.saker){ if(s.tagen || s.miss) continue; const d = s.x - (Lp.x + 14);
+      if(Math.abs(d) < 26 && (!s.hog || (p > 0.2 && p < 0.8))){ s.tagen = C.t; Lp.plock[s.typ]++; ljud(s.typ === 'apple' ? 'mums' : 'pling'); }
+      else if(d < -26) s.miss = true; } }
   for(const t of Lp.txt) t.t += dt; Lp.txt = Lp.txt.filter((t) => t.t < 1.1);
-  if(Lp.x >= Lp.mal - 60 && !Lp.slut){ Lp.slut = 0.01; ljud(Lp.typ === 'tran' ? 'gnagg' : 'applad'); }
+  if(Lp.x >= Lp.mal - 60 && !Lp.slut){ Lp.slut = 0.01; ljud(Lp.typ === 'tran' || Lp.typ === 'utritt' ? 'gnagg' : 'applad'); }
 }
 // a1: de lösa bommarna. x i världens enheter, y i skärmpunkter under marklinjen (minus = ovanför), studsar en gång framför banan.
 function bomSlapp(o, Lp){
@@ -682,6 +693,7 @@ function bomTick(b, dt){
 }
 function loppKlart(){
   const Lp = T.lopp, h = hast(Lp.hast); const n = Lp.hinder.length;
+  if(Lp.typ === 'utritt') return utrittKlar(Lp, h);
   const ork = D.TRANING.ork * (byggKlar('bassang') ? 0.5 : 1);
   h.behov.mat = Math.max(0, h.behov.mat - ork); h.behov.glad = Math.max(0, h.behov.glad - ork * 0.6); h.behov.ren = Math.max(0, h.behov.ren - 10); smutsFolj(h);
   geHjartan(h, 2);
@@ -716,6 +728,14 @@ function loppKlart(){
   T.senastRes = res; spara(); P.tillServern();
   M.oppna('resultat', res);
 }
+// s5: utrittens belöning: hästskorna blir mynt, äpplena gör hästen glad och lite mätt. Turen tröttar mindre än en träning
+// och höjer inga stjärnor, så den är ett lugnt komplement och ingen genväg (en träning ger 12–40 mynt).
+function utrittKlar(Lp, h){ const U = D.UTRITT, a = Lp.plock.apple, s = Lp.plock.sko;
+  h.behov.mat = Math.max(0, Math.min(100, h.behov.mat - U.ork + a * U.appleMat)); h.behov.glad = Math.max(0, Math.min(100, h.behov.glad - U.ork * 0.6 + a * U.appleGlad)); h.behov.ren = Math.max(0, h.behov.ren - 8); smutsFolj(h);
+  geHjartan(h, 2); const m = s * U.skoMynt; mynt(m); S.tot.utritt = (S.tot.utritt | 0) + 1; S.dag.st.trana++;
+  T.senastRes = { loppTyp: 'utritt', hast: h.id, apple: a, sko: s, mynt: m, glad: Math.round(a * U.appleGlad - U.ork * 0.6), av: Lp.saker.length };
+  P.h('utritt_klar', { apple: a, sko: s }); spara(); M.oppna('utrittKlar', T.senastRes); }
+export function forsokUtritt(id){ return forsokLopp('utritt', id); }
 export function avbrytLopp(){ if(T.lopp) P.h('lopp_avbrutet', { typ: T.lopp.typ, klass: T.lopp.klass || '', hinder: T.lopp.hinder.filter((o) => o.res).length });   // p1
   T.lopp = null; C.scen = T.box ? 'box' : 'gard'; C.modal = null; musik('stall'); }
 export function tillbakaFranLopp(){ T.lopp = null; C.modal = null; musik('stall'); if(T.box && hast(T.box)) C.scen = 'box'; else C.scen = 'gard';
@@ -725,7 +745,7 @@ export function tillbakaFranLopp(){ T.lopp = null; C.modal = null; musik('stall'
 function ritaBana(dt){
   const Lp = T.lopp; if(!Lp){ C.scen = 'gard'; return; }
   loppTick(dt);
-  const h = hast(Lp.hast), my = markY(), cup = cupFor(Lp.typ), tema = Lp.typ === 'tran' ? 'tran' : cup ? cup.tema || 'helg' : 'tav', vinter = tema === 'vinter';
+  const h = hast(Lp.hast), my = markY(), cup = cupFor(Lp.typ), ut = Lp.typ === 'utritt', tema = Lp.typ === 'tran' || ut ? 'tran' : cup ? cup.tema || 'helg' : 'tav', vinter = tema === 'vinter';
   // u2: kameran närmare. Hästen och hindren är ritade på nytt i dubbel storlek (fortfarande 1 bp = 2×2 punkter), och
   // banan rullar BZ gånger fortare på skärmen. Spelets avstånd och tider är desamma som förut.
   const hx = Math.round(C.W * 0.27 / 2) * 2, camX = Lp.x * BZ - hx, wx = (x) => Math.round(x * BZ - camX);
@@ -738,16 +758,28 @@ function ritaBana(dt){
   if(ytop > 0) g.drawImage(him, 0, 0, 1, 1, 0, 0, C.W, ytop + 2);
   g.drawImage(him, 0, 0, 1, him.height, 0, ytop, C.W, hh);
   const lager = [[0, 0.15, my - 40 - 128 - 70], [1, 0.4, my - 40 - 112 + 10], [2, 0.75, my - 40 - 80 + 40]];
-  for(const [i, f, y] of lager){ const c = G.bakgrund(i, tema); const w = c.width * 2; let x0 = -((camX * f) % w); if(x0 > 0) x0 -= w; for(let x = x0; x < C.W; x += w) bild(c, x, y); }
+  // s5: på utritten är första halvan skog och andra halvan strand. Gränsen följer varje lagers egen fart, så att det som
+  // ligger längre bort byter först.
+  const lagerRit = (i, f, y, tm) => { const c = G.bakgrund(i, tm); const w = c.width * 2; let x0 = -((camX * f) % w); if(x0 > 0) x0 -= w; for(let x = x0; x < C.W; x += w) bild(c, x, y); };
+  const grans = (f) => Math.round(f * (Lp.byte * BZ - camX + C.W * (1 / f - 1) * 0.5) / 2) * 2;
+  for(const [i, f, y] of lager){
+    if(!ut){ lagerRit(i, f, y, tema); continue; }
+    const bx = Math.max(0, Math.min(C.W, grans(f)));
+    // kanten är en trappa i 2-punktssteg (ingen utjämning) som lutar som en sluttning ner mot stranden
+    const hh2 = G.bakgrund(i, 'skog').height * 2, kant = (r) => bx + Math.round((r - hh2 * 0.5) * 0.7 / 2) * 2;
+    const trapp = (v) => { g.beginPath(); for(let r = 0; r < hh2; r += 4){ const e = Math.max(0, Math.min(C.W, kant(r))); if(v){ if(e > 0) g.rect(0, y + r, e, 4); } else if(e < C.W) g.rect(e, y + r, C.W - e, 4); } g.clip(); };
+    if(kant(hh2) > 0){ g.save(); trapp(true); lagerRit(i, f, y, 'skog'); g.restore(); }
+    if(kant(0) < C.W){ g.save(); trapp(false); lagerRit(i, f, y, 'strand'); g.restore(); } }
+  const ytaVid = (sx) => !ut ? vinter : (sx + camX) / BZ < Lp.byte ? 'skog' : 'strand';
   // marken
   const mx0 = Math.floor(camX / 32);
-  for(let i = 0; i <= Math.ceil(C.W / 32) + 1; i++){ const c = G.banmark(mx0 + i, vinter); bild(c, (mx0 + i) * 32 - camX, my - 16); }
+  for(let i = 0; i <= Math.ceil(C.W / 32) + 1; i++){ const sx = (mx0 + i) * 32 - camX, c = G.banmark(mx0 + i, ytaVid(sx)); bild(c, sx, my - 16); }
   // förgrunden under banan: gräs med buskar och blommor som rullar med kameran (inga tomma ytor)
   const fy = my - 16 + 56, gx0 = Math.floor(camX / 32);
-  for(let j = 0; fy + j * 32 < C.H; j++) for(let i = 0; i <= Math.ceil(C.W / 32) + 1; i++) bild(G.gras(gx0 + i, j, vinter), (gx0 + i) * 32 - camX, fy + j * 32);
-  if(!vinter) for(let i = gx0 - 2; i <= gx0 + Math.ceil(C.W / 32) + 2; i++){ const r = ((i * 2654435761) >>> 0) % 7, sx = i * 32 - camX;
+  for(let j = 0; fy + j * 32 < C.H; j++) for(let i = 0; i <= Math.ceil(C.W / 32) + 1; i++){ const sx = (gx0 + i) * 32 - camX; bild(ytaVid(sx) === 'strand' ? G.strandYta(gx0 + i, j) : G.gras(gx0 + i, j, vinter), sx, fy + j * 32); }
+  if(!vinter) for(let i = gx0 - 2; i <= gx0 + Math.ceil(C.W / 32) + 2; i++){ const r = ((i * 2654435761) >>> 0) % 7, sx = i * 32 - camX; if(ytaVid(sx) === 'strand') continue;
     if(r === 0) bild(G.buske(i), sx, fy + 18); else if(r === 3) bild(G.blommor(i), sx + 6, fy + 30); else if(r === 5) bild(G.blommor(i + 1), sx + 10, fy + 92); }
-  if(Lp.typ !== 'tran'){ const pc = G.publik(Math.floor(C.t * 4) % 2); for(let x = -((camX * 0.75) % 128) - 128; x < C.W; x += 128) bild(pc, x, my - 70); }
+  if(Lp.typ !== 'tran' && !ut){ const pc = G.publik(Math.floor(C.t * 4) % 2); for(let x = -((camX * 0.75) % 128) - 128; x < C.W; x += 128) bild(pc, x, my - 70); }
   // a11: motståndarna bakom banan (fötterna på gräskanten bortom sanden), med namnet ovanför
   if(Lp.folk){ const fot = my - 6, sk = G.skuggaHast(30);
     Lp.folk.forEach((f, i) => { if(!f.falla && (!f.aktiv || f.borta)) return; const sx = wx(f.x); if(sx < -120 || sx > C.W + 120) return;
@@ -764,6 +796,12 @@ function ritaBana(dt){
     const c = o.los?.length ? G.hinderRivenStor(o.id, o.farg, Lp.hojd, 4) : o.rivT > 0 ? G.hinderRivenStor(o.id, o.farg, Lp.hojd, Math.min(3, Math.floor(o.rivT * 8))) : G.hinderStor(o.id, o.farg, Lp.hojd);
     bildFot(c, sx, my + 4); }
   const mf = G.malflaggaStor(Math.floor(C.t * 6) % 4); bildFot(mf, wx(Lp.mal), my + 4);
+  // s5: äpplena och hästskorna. De låga hänger i bröstets höjd, de höga i hopphöjd; det plockade lyfter och tonar bort
+  if(Lp.saker) for(const s of Lp.saker){ const sx = wx(s.x); if(sx < -40 || sx > C.W + 40 || s.miss) continue; const c = s.typ === 'apple' ? G.apple() : G.sko();
+    let y = my - (s.hog ? 150 : 76) + Math.round(Math.sin(C.t * 3 + s.x) * 1.5) * 2;
+    if(s.tagen){ const k = (C.t - s.tagen) / 0.5; if(k >= 1) continue; g.globalAlpha = 1 - k; y -= Math.round(k * 20) * 2; }
+    if(s.hog && !s.tagen) bild(G.glans(Math.floor(C.t * 6 + s.x) % 4), sx - 7, y - 10);
+    bild(c, sx - c.width, y - c.height); g.globalAlpha = 1; }
   // hästen
   let hy = 0, anim = 'galopp', fi = Math.floor(Lp.fi) % 6;
   if(Lp.start > 0){ anim = 'skritt'; fi = Math.floor(C.t * 6) % 4; }
@@ -771,6 +809,7 @@ function ritaBana(dt){
     if(Lp.hopp.snubbel){ hy *= 0.24; fi = 0; if(p > 0.62){ anim = 'snubbla'; fi = 0; } } }   // a1: en låg, klumpig båge rakt genom hindret
   else if(Lp.vingel && !Lp.slut){ anim = 'snubbla'; fi = Lp.vingel.seq[Math.min(Lp.vingel.seq.length - 1, Math.floor(Lp.vingel.t / 0.09))]; }
   if(Lp.slut){ anim = Lp.slut > 0.5 ? 'glad' : 'galopp'; fi = Math.floor(C.t * 6) % (anim === 'glad' ? 4 : 6); }
+  if(ut && Lp.hopp) hy *= 0.85;   // s5: ett lagom hopp, högt nog för det som hänger högt
   const sk = G.skuggaHast(62 - Math.round(hy / 8) * 2); bild(sk, hx - sk.width, my + 2);
   const rc = G.ryttareHastStor({ ras: h.ras, pals: h.pals, anim, fi, schabrak: h.ut.schabrak ? D.FARGER[h.ut.schabrak].hex : null, flator: h.ut.flator ? D.FARGER[h.ut.flator].hex : null, lindor: h.ut.lindor ? D.FARGER[h.ut.lindor].hex : null, hjalm: D.FARGER[S.hjalm].hex, ryttare: true, sadel: true });
   const R0 = G.STOR_RYTTARE; bild(rc, hx - R0.ox * 2, my + 4 - R0.oy * 2 - Math.round(hy / 2) * 2);
@@ -788,15 +827,17 @@ function ritaBana(dt){
   rundKnapp('paus', 10, C.st + 6, 44, 'vit', 'meny', L(['Pause', 'Paus']), () => { ljud('oppna'); M.oppna('paus'); });
   const klar = Lp.hinder.filter((o) => o.res).length;
   panel(66, C.st + 8, C.W - 76, 48, 'tra');
-  text(Lp.typ === 'tran' ? L(['Training', 'Träning']) : cup ? L(cup.namn) : L(D.KLASSER.find((k) => k.id === Lp.klass).namn), 80, C.st + 28, { storlek: 14, farg: FARG.ljus, max: C.W - 200 });
-  text(L(['Jumps {0}/{1}', 'Hinder {0}/{1}'], klar, Lp.hinder.length), 80, C.st + 46, { storlek: 13, farg: '#f0e4cc' });
-  text(L(['Faults {0}', 'Fel {0}'], Lp.res.riv * 4), C.W - 20, C.st + 28, { just: 'right', storlek: 14, farg: Lp.res.riv ? '#ff9a84' : FARG.ljus });
+  text(ut ? L(['Trail ride', 'Utritt']) : Lp.typ === 'tran' ? L(['Training', 'Träning']) : cup ? L(cup.namn) : L(D.KLASSER.find((k) => k.id === Lp.klass).namn), 80, C.st + 28, { storlek: 14, farg: FARG.ljus, max: C.W - 200 });
+  if(ut){ bild(G.apple(), 80, C.st + 33); text(String(Lp.plock.apple), 104, C.st + 49, { storlek: 13, farg: '#f0e4cc' }); bild(G.sko(), 140, C.st + 34); text(String(Lp.plock.sko), 164, C.st + 49, { storlek: 13, farg: '#f0e4cc' }); }
+  else { text(L(['Jumps {0}/{1}', 'Hinder {0}/{1}'], klar, Lp.hinder.length), 80, C.st + 46, { storlek: 13, farg: '#f0e4cc' });
+    text(L(['Faults {0}', 'Fel {0}'], Lp.res.riv * 4), C.W - 20, C.st + 28, { just: 'right', storlek: 14, farg: Lp.res.riv ? '#ff9a84' : FARG.ljus }); }
   text(`${Lp.tid.toFixed(1)} s`, C.W - 20, C.st + 46, { just: 'right', storlek: 13, farg: '#f0e4cc' });
   matare(80, C.st + 62, C.W - 100, 8, Math.min(1, Lp.x / Lp.mal), 'gul');
   // starten och handen
   if(Lp.start > 0) text(Lp.start > 0.5 ? L(['Ready…', 'Redo…']) : L(['Gallop!', 'Galopp!']), C.W / 2, C.H * 0.32, { just: 'center', storlek: 30, farg: FARG.ljus, skugga: FARG.mork });
   // m5: hopptexten står kvar de fem första loppen och kommer tillbaka efter två missar i rad
-  if(!Lp.slut && Lp.start <= 0 && (S.tot.trana + S.tot.tavla < 5 || (T.missar | 0) >= 2 || Lp.guide)){ text(L(['Tap when the horse reaches the green arrow', 'Tryck när hästen når den gröna pilen']), C.W / 2, C.H - C.sb - 40, { just: 'center', storlek: 15, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 20 }); }
+  if(ut){ if(!Lp.slut && Lp.start <= 0 && (S.tot.utritt | 0) < 3) text(L(['Tap to jump for what hangs high up', 'Tryck för att hoppa efter det som hänger högt']), C.W / 2, C.H - C.sb - 40, { just: 'center', storlek: 15, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 20 }); }
+  else if(!Lp.slut && Lp.start <= 0 && (S.tot.trana + S.tot.tavla < 5 || (T.missar | 0) >= 2 || Lp.guide)){ text(L(['Tap when the horse reaches the green arrow', 'Tryck när hästen når den gröna pilen']), C.W / 2, C.H - C.sb - 40, { just: 'center', storlek: 15, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 20 }); }
   if(Lp.handNu){ bild(G.hand(Math.floor(C.t * 4) % 2), C.W / 2 - 16, my + 70); text(L(['Tap now!', 'Tryck nu!']), C.W / 2, my + 130, { just: 'center', storlek: 22, farg: FARG.guld, skugga: FARG.mork }); }
   kn('hoppa', 0, C.st + 80, C.W, C.H - C.st - 80, () => hoppa());
 }
@@ -1049,7 +1090,7 @@ S.sessioner++; dagen();
 P.startaStats(befintlig);
 M.init({ spara, flyg, fest, mynt, betala, byggStart, boxStart, nyHast, ledigBox, folPals, oppnaBox, forsokLopp, tillbakaFranLopp, avbrytLopp, valjTrana,
   malVarde, malText, malKlara, nivaKlar, nastaNiva, gardNamn, uppdragVarde, guideStart, guideHoppa, startpaketAktivt, kanRida, byggKlar, boxTak, stjarnor,
-  snittBehov, vuxna, hast, larare, lektionTimmar, arHelg, helgKlar, dagStr, bandNiva, idag, sasong, sasongCup, cupFor, cupKlar, rosettTyper, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart });
+  snittBehov, vuxna, hast, larare, forsokUtritt, lektionTimmar, arHelg, helgKlar, dagStr, bandNiva, idag, sasong, sasongCup, cupFor, cupKlar, rosettTyper, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart });
 P.startaButik(() => {});
 P.startaNotiser({ lage: () => { const f = S.hastar.filter((h) => h.fol).sort((a, b) => a.vuxen - b.vuxen)[0];
   return { hast: S.hastar[0]?.namn, fol: f ? { namn: f.namn, t: f.vuxen } : null, kassaFull: lektionNiva() ? S.lektion.t + D.LEKTION.maxTim * 3600e3 : null }; },

@@ -394,6 +394,19 @@ const TYPER = {
       kn('namnFalt', fx, fy, fw, fh, () => { try { f.focus({ preventScroll: true }); } catch { /* ok */ } });
       knapp('namnOk', x, y + 124, w, 46, L(['Save', 'Spara']), () => m.spara(), { farg: 'gul', ikon: 'ok' });
       knapp('namnHoppa', x, y + 178, w, 40, L(['Keep {0}', 'Behåll {0}'], m.forslag), () => klar(''), { farg: 'vit', storlek: 14 }); }, 296, { las: !!m.ny }); },
+  // s5: utritten är klar: äpplen och hästskor, vad de gav, och rid igen eller hem
+  utrittKlar(m){ const h = F.hast(m.hast); if(!h){ C.modal = null; return; }
+    ruta(L(['Trail ride done!', 'Utritten klar!']), 'utritt', (x, y, w) => { const dt = C.t - (m.t0 || C.t);
+      bildFot(G.hast({ ras: h.ras, pals: h.pals, anim: 'happy', fi: Math.floor(C.t * 5) % 4, flator: hex(h.ut.flator) }), x + w / 2, y + 74);
+      const c1 = x + w / 2 - 80, c2 = x + w / 2 + 40;
+      bild(G.apple(), c1, y + 92); text(`× ${dt > 0.3 ? m.apple : 0}`, c1 + 26, y + 112, { storlek: 18 });
+      bild(G.sko(), c2, y + 94); text(`× ${dt > 0.6 ? m.sko : 0}`, c2 + 26, y + 112, { storlek: 18 });
+      if(dt > 0.3 && !m.lj1){ m.lj1 = true; ljud('mums'); } if(dt > 0.6 && !m.lj2){ m.lj2 = true; ljud('pling'); }
+      ikon('mynt', x + 4, y + 130); text(L(['+{0} coins for the horseshoes', '+{0} mynt för hästskorna'], m.mynt), x + 42, y + 152, { storlek: 14, max: w - 46 });
+      ikon('hjarta', x + 4, y + 168); text(m.apple ? L(['The apples made {0} happy.', 'Äpplena gjorde {0} glad.'], h.namn) : L(['Next time: pick apples for {0}.', 'Nästa gång: plocka äpplen åt {0}.'], h.namn), x + 42, y + 190, { storlek: 14, max: w - 46 });
+      const igen = !F.kanRida(h);
+      knapp('utrittIgen', x, y + 214, w, 48, igen ? L(['Ride out again', 'Rid ut igen']) : L(['Back to {0}', 'Tillbaka till {0}'], h.namn), () => { if(igen){ C.modal = null; F.forsokLopp('utritt', h.id); } else { F.tillbakaFranLopp(); F.oppnaBox(h.id); } }, { farg: 'gron', ikon: igen ? 'utritt' : 'ho' });
+      knapp('utrittHem', x, y + 270, w, 40, L(['Back to the farm', 'Tillbaka till gården']), () => F.tillbakaFranLopp(), { farg: 'vit', storlek: 14 }); }, 384, { las: true }); },
   // s4: ridskolan: kassan (hämta), hur lektionerna tjänar, och vilken häst som är lärarhäst
   ridskola(m){ const s = S(), rader = [], lh = F.larare(), l = F.vuxna().filter((h) => h.box >= 0), W = W0();
     rader.push(R(150, (x, y, w) => { const n = F.lektionKassa(), tim = F.lektionTimmar(), full = tim >= D.LEKTION.maxTim;

@@ -395,4 +395,12 @@ export default {
   "Teacher": "Insegnante",
   "Choose": "Scegli",
   "Riding school": "Scuola di equitazione",
+  "Trail ride": "Passeggiata",
+  "New: trail rides! Ride calmly through the forest and along the beach and pick apples and horseshoes.": "Novità: le passeggiate! Cavalca tranquillo nel bosco e lungo la spiaggia e raccogli mele e ferri di cavallo.",
+  "Tap to jump for what hangs high up": "Tocca per saltare verso ciò che sta in alto",
+  "Trail ride done!": "Passeggiata finita!",
+  "+{0} coins for the horseshoes": "+{0} monete per i ferri",
+  "The apples made {0} happy.": "Le mele hanno reso felice {0}.",
+  "Next time: pick apples for {0}.": "La prossima volta: raccogli mele per {0}.",
+  "Ride out again": "Esci di nuovo",
 };

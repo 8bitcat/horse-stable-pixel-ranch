@@ -395,4 +395,12 @@ export default {
   "Teacher": "Lespaard",
   "Choose": "Kiezen",
   "Riding school": "Manege",
+  "Trail ride": "Buitenrit",
+  "New: trail rides! Ride calmly through the forest and along the beach and pick apples and horseshoes.": "Nieuw: buitenritten! Rijd rustig door het bos en langs het strand en verzamel appels en hoefijzers.",
+  "Tap to jump for what hangs high up": "Tik om te springen naar wat hoog hangt",
+  "Trail ride done!": "Buitenrit klaar!",
+  "+{0} coins for the horseshoes": "+{0} munten voor de hoefijzers",
+  "The apples made {0} happy.": "De appels maakten {0} blij.",
+  "Next time: pick apples for {0}.": "Volgende keer: verzamel appels voor {0}.",
+  "Ride out again": "Nog een rit",
 };

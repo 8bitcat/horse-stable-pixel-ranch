@@ -88,6 +88,9 @@ export const SASONGER = [
 export const BAND = { grans: [0, 10, 30, 55, 85], hopp: 1.08 };
 export const ROSETTER = { 1: 'bla', 2: 'rod', 3: 'gul', helg: 'regnbage' };
 export const MOTSTANDARE = ['Maja', 'Elsa', 'Theo', 'Noor', 'Leo', 'Ines', 'Wilma', 'Sam', 'Alva', 'Juno', 'Ella', 'Omar', 'Liv', 'Nils', 'Aisha', 'Hugo'];
+// s5: utritten: lugnt tempo, ingen rivning. Hästskorna ger mynt (ca 8 st → 24, som en träning med två stjärnor), äpplena
+// glädje och lite mat. Den tröttar mindre än en träning (ork) men höjer inga stjärnor.
+export const UTRITT = { fart: 0.82, langd: 4600, ork: 10, appleGlad: 2, appleMat: 1, skoMynt: 3 };
 export const TRANING = { hinder: 6, mynt: [12, 20, 30, 40], ork: 18 };   // mynt efter antal stjärnor 0–3; ork = hur mycket mat/glädje ett pass kostar
 
 // ---------- byggnader ----------

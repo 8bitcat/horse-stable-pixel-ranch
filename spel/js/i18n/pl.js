@@ -395,4 +395,12 @@ export default {
   "Teacher": "Nauczyciel",
   "Choose": "Wybierz",
   "Riding school": "Szkółka jeździecka",
+  "Trail ride": "Przejażdżka",
+  "New: trail rides! Ride calmly through the forest and along the beach and pick apples and horseshoes.": "Nowość: przejażdżki! Jedź spokojnie przez las i wzdłuż plaży, zbierając jabłka i podkowy.",
+  "Tap to jump for what hangs high up": "Stuknij, by skoczyć po to, co wisi wysoko",
+  "Trail ride done!": "Przejażdżka skończona!",
+  "+{0} coins for the horseshoes": "+{0} monet za podkowy",
+  "The apples made {0} happy.": "Jabłka ucieszyły konia {0}.",
+  "Next time: pick apples for {0}.": "Następnym razem: zbierz jabłka dla konia {0}.",
+  "Ride out again": "Jedź jeszcze raz",
 };

@@ -395,4 +395,12 @@ export default {
   "Teacher": "Öğretmen",
   "Choose": "Seç",
   "Riding school": "Binicilik okulu",
+  "Trail ride": "Gezinti",
+  "New: trail rides! Ride calmly through the forest and along the beach and pick apples and horseshoes.": "Yeni: gezintiler! Ormanda ve sahil boyunca sakince binip elma ve nal topla.",
+  "Tap to jump for what hangs high up": "Yüksekteki şeyler için zıplamaya dokun",
+  "Trail ride done!": "Gezinti bitti!",
+  "+{0} coins for the horseshoes": "Nallar için +{0} altın",
+  "The apples made {0} happy.": "Elmalar {0} adlı atı mutlu etti.",
+  "Next time: pick apples for {0}.": "Bir dahaki sefere: {0} için elma topla.",
+  "Ride out again": "Yine gezintiye çık",
 };

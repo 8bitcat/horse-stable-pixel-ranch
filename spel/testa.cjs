@@ -196,6 +196,32 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   if(!(plus >= 3 * 8 * 3)) fel.push('kassan gav för lite: ' + plus);
   await stang();
 
+  // ---- s5: utritten: lugn ritt genom skogen och längs stranden, äpplen och hästskor, inga fel ----
+  await p.evaluate(() => { const s = window.SPEL.S(), h = s.hastar[0]; h.behov = { mat: 100, ren: 100, glad: 100 }; s.tips.utritt = false; window.SPEL.T.tipsNu = null; window.SPEL.oppnaBox(h.id); });
+  await p.waitForTimeout(900); await bild('utritt-tips');
+  if(!(await kn()).some((k) => k.id === 'utritt')) fel.push('knappen Utritt saknas i boxen');
+  await p.evaluate(() => { window.SPEL.T.tipsNu = null; });
+  const fore5 = await p.evaluate(() => window.SPEL.S().mynt);
+  await tryck(/^utritt$/, 300);
+  if((await p.evaluate(() => window.SPEL.T.lopp?.typ)) !== 'utritt') fel.push('utritten startade inte');
+  const hogNara = () => p.evaluate(() => { const L = window.SPEL.T.lopp; return !!L?.saker?.some((s) => s.hog && !s.tagen && !s.miss && s.x - L.x < 115 && s.x - L.x > 60); });
+  let skogBild = false;
+  for(let i = 0; i < 60; i++){ await p.waitForTimeout(100); if(await hogNara()) await p.evaluate(() => window.SPEL.hoppa()); if(!skogBild && i === 25){ skogBild = true; await bild('utritt-skogen'); } }
+  if(await p.evaluate(() => window.SPEL.T.lopp?.hinder?.length)) fel.push('utritten har hinder');
+  await p.evaluate(() => { const L = window.SPEL.T.lopp; L.x = Math.max(L.x, L.byte + 250); });
+  for(let i = 0; i < 30; i++){ await p.waitForTimeout(100); if(await hogNara()) await p.evaluate(() => window.SPEL.hoppa()); }
+  await bild('utritt-stranden');
+  const plock = await p.evaluate(() => ({ ...window.SPEL.T.lopp.plock }));
+  if(!(plock.apple + plock.sko >= 2)) fel.push('utritten plockade nästan inget: ' + JSON.stringify(plock));
+  await p.evaluate(() => { const L = window.SPEL.T.lopp; L.x = Math.max(L.x, L.mal - 120); });
+  for(let i = 0; i < 60 && (await S()).modal !== 'utrittKlar'; i++) await p.waitForTimeout(100);
+  await p.waitForTimeout(1500); await bild('utritt-klar');
+  if((await S()).modal !== 'utrittKlar') fel.push('utrittens resultat visades inte');
+  const res5 = await p.evaluate(() => window.SPEL.T.senastRes);
+  if(res5?.loppTyp !== 'utritt' || res5.mynt !== res5.sko * 3) fel.push('utrittens belöning stämmer inte: ' + JSON.stringify(res5));
+  if(Math.round((await p.evaluate(() => window.SPEL.S().mynt)) - fore5) < (res5?.mynt | 0)) fel.push('mynten för hästskorna kom inte in');
+  await stang(); await p.evaluate(() => { window.SPEL.T.lopp = null; window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; });
+
   // ---- nivåerna: hoppa upp nivå för nivå ----
   for(let i = 0; i < 9; i++){
     await p.evaluate(() => { const s = window.SPEL.S(); s.mynt += 2e6; window.SPEL.nastaNiva(true); window.SPEL.C.modal = null; });
