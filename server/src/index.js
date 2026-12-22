@@ -38,7 +38,7 @@ const KOD_RE = /^[0-9]{6}$/;
 const TOKEN_RE = /^[0-9a-f]{64,200}$/i;
 const DAG_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MIN = 60e3, H = 3600e3, DAG = 24 * H;
-const MAX_VANNER = 30, INNE = 5 * MIN;
+const MAX_VANNER = 30, SEDD = 10 * MIN, INNE = 15 * MIN;   // `sedd` skrivs högst var 10:e minut, så «rider nu» = hörd inom 15 min
 const TB = [3 * DAG, 7 * DAG, 14 * DAG], GLOM = 180 * DAG; // kom tillbaka efter 3, 7 och 14 dagar, sedan tyst
 const PER_VARV = 40;          // gratisnivån: högst 50 utgående anrop per körning
 const TACK_MAX = 500, TACK_PER_DYGN = 10, TACK_PAR = H; // tackguld: kläm, högst 10/långivare/dygn, 1/par/timme
@@ -374,9 +374,11 @@ export class Hub extends DurableObject {
     }
   }
   // den som anropar: slår upp raden och noterar besöket (nollställer kom tillbaka-räknaren)
+  // Skrivningar kostar (kontots gratisgräns för Durable Objects gäller alla 8bitcat-servrar, slut 21 dec):
+  // `sedd` skrivs högst var 10:e minut, och ingen väg skriver ett värde som redan står där.
   jag(id, nu) {
     const r = this.rad('SELECT * FROM spelare WHERE id = ?', id);
-    if (r && (nu - r.sedd > MIN || r.tb)) this.sql.exec('UPDATE spelare SET sedd = ?, tb = 0, tb_t = NULL WHERE id = ?', nu, id);
+    if (r && (nu - r.sedd > SEDD || r.tb)) this.sql.exec('UPDATE spelare SET sedd = ?, tb = 0, tb_t = NULL WHERE id = ?', nu, id);
     return r;
   }
   nyKod() {
@@ -389,19 +391,23 @@ export class Hub extends DurableObject {
     throw new Error('inga lediga koder');
   }
   async reg(id, p, nu) {
-    let r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
+    const r = this.rad('SELECT kod, namn, sprak, tz, rang, streak, sedd, tb, token FROM spelare WHERE id = ?', id);
+    const tok = p.token === undefined ? undefined : p.token || null;
+    if (tok) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ? AND id <> ?', tok, id); // en telefon = en spelare (skriver bara vid träff)
     if (!r) {
-      r = { kod: this.nyKod() };
-      this.sql.exec('INSERT INTO spelare (id, kod, namn, sprak, tz, rang, streak, sedd) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        id, r.kod, p.namn || 'Curator', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
-    } else {
-      this.sql.exec(`UPDATE spelare SET namn = COALESCE(?, namn), sprak = COALESCE(?, sprak), tz = COALESCE(?, tz), rang = COALESCE(?, rang),
-        streak = COALESCE(?, streak), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, nu, id);
+      const kod = this.nyKod();
+      this.sql.exec('INSERT INTO spelare (id, kod, namn, sprak, tz, rang, streak, sedd, token) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        id, kod, p.namn || 'Rider', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu, tok || null);
+      await this.vacka();
+      return { kod };
     }
-    if (p.token !== undefined) {
-      if (p.token) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ? AND id <> ?', p.token, id); // en telefon = en spelare
-      this.sql.exec('UPDATE spelare SET token = ? WHERE id = ?', p.token || null, id);
-    }
+    // bara det som ändrats skrivs; ett «jag är här» utan nyheter inom 10 minuter skriver ingenting
+    const nytt = {};
+    for (const k of ['namn', 'sprak', 'tz', 'rang', 'streak']) if (p[k] != null && String(p[k]) !== String(r[k])) nytt[k] = p[k];
+    if (tok !== undefined && tok !== (r.token || null)) nytt.token = tok;
+    if (nu - r.sedd > SEDD || r.tb) { nytt.sedd = nu; if (r.tb) { nytt.tb = 0; nytt.tb_t = null; } }
+    const k = Object.keys(nytt);
+    if (k.length) this.sql.exec(`UPDATE spelare SET ${k.map((x) => x + ' = ?').join(', ')} WHERE id = ?`, ...k.map((x) => nytt[x]), id);
     await this.vacka();
     return { kod: r.kod };
   }
@@ -442,7 +448,8 @@ export class Hub extends DurableObject {
   dag(id, p, nu) {
     const jag = this.jag(id, nu);
     if (!jag) return { ok: false, fel: 'id' };
-    this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang) WHERE id = ?', p.streak, p.rang, id);
+    if ((p.streak != null && p.streak !== jag.streak) || (p.rang != null && String(p.rang) !== String(jag.rang)))
+      this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang) WHERE id = ?', p.streak, p.rang, id);
     const inget = (s) => ({ ok: true, namn: jag.namn, stjarnor: s, push: [] });
     if (jag.dag && p.dag < jag.dag) return inget(p.stjarnor);           // gammal dag: bara streak och rang
     const sammaDag = jag.dag === p.dag, fore = sammaDag ? jag.stjarnor || 0 : 0;
