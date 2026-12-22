@@ -12,6 +12,13 @@
 - Stiljämförelsen: https://kingensdator.taildec823.ts.net/rapport/horse-stable-pixel-ranch-stil/
 - Ljudet: 1.0 har syntljud. Den egna musiken (3 låtar) och 25 ljud ligger i `spel/audio` (e1e88a2) och kommer med i 1.0.1.
 
+## Omritningen (22 dec) – grenen `omritning`
+- Ligger i worktree `C:\GamesProjects\horse-stable-pixel-ranch-uppd`, pushad. Den innehåller **hela `uppd`** plus omritningen.
+- sv, de och en-stor ger «inga fel» (94 skärmar per språk). Nya grafiken är lika snabb som den gamla (median 2,1 ms per bild).
+- TestFlight: 1.0 bygge 3 (se raden Läget i BESLUT.md). Kompismorötter och spökritt behöver servern, som inte är driftsatt än.
+- Nya butiksbilder för 15 språk ligger i `app/store/skarmbilder/` i worktreen (utanför git). De laddas upp i nästa version.
+- Före/efter: https://kingensdator.taildec823.ts.net/rapport/horse-stable-pixel-ranch-omritning/
+
 ## Carls 44 val ur rapporten (läge 22 dec)
 - **42 av 44 är byggda** i worktree `C:\GamesProjects\horse-stable-pixel-ranch-uppd` (branch `uppd`, senaste 31162e4),
   med en commit per del och en rad per del i BESLUT.md. sv, de och en-stor ger «inga fel», och i18n-koll ger 0 fel i 13 språk.
@@ -25,13 +32,14 @@
   av sig själv 7 jan.
 
 ## Nästa steg
-1. **Publicera ingen självuppdatering och merga inte `uppd` medan 1.0 ligger hos App Review.**
+1. **Publicera ingen självuppdatering och merga inte `omritning` eller `uppd` medan 1.0 ligger hos App Review.**
 2. När 1.0 står som **READY_FOR_SALE**, i den här ordningen:
-   1. `git merge uppd` i master och kör `node spel/testa.cjs --lang sv --snabb` för att se «inga fel».
+   1. `git merge omritning` i master (den innehåller `uppd`) och kör `node spel/testa.cjs --lang sv --snabb` för att se «inga fel».
    2. Driftsätt servern: `cd server && npx wrangler deploy`. Kolla sedan att `/vanner` svarar.
    3. Kör `node tools/slapp.mjs 1.0.1 "<vad som är nytt>"` och skicka klart.mjs-notisen (`--typ slappt`).
-   4. Bocka av p7 och p8 i App Store Connect.
-3. **Avslag från Apple:** rätta på **master** (utan `uppd`), bygg nytt (BYGGKO, `ios-linux/bygg.sh ranch 1.0`) och
+   4. Skapa nästa appversion med den nya ikonen (nytt bygge ur master) och de nya butiksbilderna (`asc/asc-ny-version.mjs`, `asc-app.mjs bilder`), och skicka in den direkt.
+   5. Bocka av p7 och p8 i App Store Connect.
+3. **Avslag från Apple:** rätta på **master** (utan `omritning` och `uppd`), bygg nytt (BYGGKO, `ios-linux/bygg.sh ranch 1.0`) och
    skicka in igen med `node asc/asc-app.mjs bygge` och `skicka`. Annars hamnar 42 ogranskade ändringar i bygget.
 4. Kör ingen vänteloop. Tornet meddelar Apples beslut.
 
