@@ -275,6 +275,10 @@ function ritaGard(dt){
   // stallen och boxarna
   for(const st of GL.stall) bild(G.stall(4, S.niva, sno), st.x, wy(st.y));
   for(const b of GL.box) ritaBox(b, nu);
+  // småsaker längs stigarna: blommor, buskar, mjölkkannor, lådor och stenar
+  const deko = (c, x, y) => bildFot(c, GL.ox + x, wy(y)), hy0 = GL.hage.y, g2 = GL.grus2;
+  if(!sno){ deko(G.blommor(1), 24, GL.grus1 + 2); deko(G.blommor(0), 366, GL.grus1 + 2); }
+  deko(G.smasak('mjolk'), 10, GL.grus1 - 6); deko(G.smasak('lador'), 378, GL.grus1 - 4);
   // hagen
   const hg = GL.hage, hx = hg.x, hy = wy(hg.y);
   bild(G.vattenkar(), hx + 300, hy + 30); bild(G.hobal(0), hx + (sas?.gran ? 76 : 24), hy + 26);   // s2: höbalen flyttar åt julgranen
@@ -313,6 +317,8 @@ function ritaGard(dt){
       kn('hage' + h.id, sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, valjHage); }
   }
   bild(G.hageFram(hg.b), hx, hy + (hg.h - 12) * 2);
+  if(!sno) for(const [i, x] of [[0, 34], [2, 96], [1, 284], [0, 352]]) deko(G.blommor(i), x, hy0 + 160);
+  for(let r = 1; r < 4; r++){ const y = g2 + 34 + r * 150 - 4; if(!sno){ deko(G.blommor(r), 196, y - 40); } deko(r === 2 ? G.smasak('stubbe') : G.smasak('sten'), 196, y); }
   // platserna: banan, byggnaderna och rosettväggen
   for(const p of GL.platser) ritaPlats(p, nu);
   // effekter i världen
@@ -345,7 +351,7 @@ function ritaBox(b, nu){
       bild(G.boxDorr('oppen'), x, y + 32);
       const bub = sover ? 'zzz' : behovBubbla(h); if(bub) bild(G.skumBubbla(bub), x + 38, y - 18 + Math.round(Math.sin(C.t * (sover ? 1.6 : 4) + h.id) * 2) * 2);
     } else bild(G.boxDorr('tom'), x, y + 32);
-    if(h){ bild(G.namnskylt('#e8b878'), x + 12, y - 14); text(h.namn, x + 30, y - 2, { just: 'center', storlek: 11, farg: FARG.ljus, skugga: FARG.mork, max: 70 });
+    if(h){ bild(G.namnskylt('#e8b878'), x - 4, y - 16); text(h.namn, x + 30, y - 3, { just: 'center', storlek: 12, farg: FARG.ljus, skugga: FARG.mork, max: 60 });
       for(let i = 0; i < Math.min(3, h.godsel || 0); i++) bild(G.godselHog(i), x + 4 + i * 18, y + 62); }
     kn('box' + b.i, x - 6, y - 16, 72, 84, () => { if(h){ ljud('oppna'); oppnaBox(h.id); } else { ljud('oppna'); M.oppna('hastar', { flik: 'kop' }); } });
   } else if(b.i === S.boxar && b.i < boxTak()){
@@ -969,6 +975,8 @@ function drLage(Dr, t){
   if(sist?.res === 'miss' && t - sist.t < 0.45 && nasta){ anim = 'idle'; fi = 1; }
   return { x: Math.round(x / 2) * 2, y: Math.round(y / 2) * 2, anim, fi, mv: nasta ? nasta.mv : sist?.mv || 'halt', nasta, sist };
 }
+// molnen glider sakta och rör sig lite när kameran rullar
+function ritaMoln(my, tema, camX = 0){ for(let i = 0; i < 6; i++){ const c = G.moln(i, tema), bana = C.W + 160, x = (((i * 137 + 40 - camX * 0.05 + C.t * (3 + i % 3)) % bana) + bana) % bana - 120, y = my - 250 - [0, 96, 40, 150, 210, 270][i]; if(y > C.st + 70 || y + c.height * 2 < 0) bild(c, x, y); else if(y > C.st - 40) bild(c, x, y); } }
 function ritaDressyr(dt){
   const Dr = T.dressyr; if(!Dr){ C.scen = 'gard'; return; }
   const h = hast(Dr.hast); if(!h){ T.dressyr = null; C.scen = 'gard'; return; }
@@ -977,7 +985,7 @@ function ritaDressyr(dt){
   // himlen, läktarna och publiken (stilla), sanden, staketet, bokstäverna och domarbåset
   const him = G.himmel('tav'), hh = him.height * 2, ytop = my - 40 - hh;
   if(ytop > 0) g.drawImage(him, 0, 0, 1, 1, 0, 0, C.W, ytop + 2);
-  g.drawImage(him, 0, 0, 1, him.height, 0, ytop, C.W, hh);
+  g.drawImage(him, 0, 0, 1, him.height, 0, ytop, C.W, hh); ritaMoln(my, 'tav');
   for(const [i, y] of [[0, my - 40 - 128 - 70], [1, my - 40 - 112 + 10], [2, my - 40 - 80 + 40]]){ const c = G.bakgrund(i, 'tav'), w = c.width * 2; for(let x = 0; x < C.W; x += w) bild(c, x, y); }
   const pc = G.publik(Math.floor(C.t * 4) % 2); for(let x = -64; x < C.W; x += 128) bild(pc, x, my - 70);
   for(let y = my - 24; y < C.H; y += 32) for(let x = 0; x < C.W; x += 32) bild(G.arenaYta(x >> 5, (y - my) >> 5), x, y);
@@ -1032,7 +1040,7 @@ function ritaBana(dt){
   // himlen är 1 bp bred och ritas 2× lodrätt, förankrad mot horisonten; ovanför fylls den översta tonen ut
   const him = G.himmel(tema), hh = him.height * 2, ytop = my - 40 - hh; g.imageSmoothingEnabled = false;
   if(ytop > 0) g.drawImage(him, 0, 0, 1, 1, 0, 0, C.W, ytop + 2);
-  g.drawImage(him, 0, 0, 1, him.height, 0, ytop, C.W, hh);
+  g.drawImage(him, 0, 0, 1, him.height, 0, ytop, C.W, hh); ritaMoln(my, tema, camX);
   const lager = [[0, 0.15, my - 40 - 128 - 70], [1, 0.4, my - 40 - 112 + 10], [2, 0.75, my - 40 - 80 + 40]];
   // s5: på utritten är första halvan skog och andra halvan strand. Gränsen följer varje lagers egen fart, så att det som
   // ligger längre bort byter först.
@@ -1128,13 +1136,13 @@ function ritaHud(){
   const x = 6, y = C.st + 4, w = C.W - 12, h = 80;
   // bandet bakom skylten och snabbraden målas om varje bild (annars ligger gamla bildrutor kvar där gården inte ritar),
   // och det tar emot tryck i glappen mellan knapparna så att de inte går igenom till gården under
-  g.fillStyle = '#2a1c1e'; g.fillRect(0, 0, C.W, topY() - 6);
+  { const tv = G.takvagg(Math.ceil(C.W / 2), Math.ceil((topY() - 6) / 2)); bild(tv, 0, topY() - 6 - tv.height * 2); }
   kn('hudBand', 0, 0, C.W, topY() - 6, () => {});
   bild(G.skylt(Math.round(w / 2), h / 2), x, y);
-  text(L(['Level {0}/10', 'Nivå {0}/10'], S.niva + 1), x + 16, y + 30, { storlek: 13, farg: '#f2e0b8' });
-  text(gardNamn(), x + 16, y + 52, { storlek: 17, farg: FARG.ljus, skugga: FARG.mork, max: w * 0.46 });
-  ikon('rosett', x + 14, y + 52); text(String(S.rosetter.tot), x + 50, y + 74, { storlek: 15, farg: FARG.ljus, skugga: FARG.mork });
-  T.hudRosett = { x: x + 30, y: y + 66 };
+  text(L(['Level {0}/10', 'Nivå {0}/10'], S.niva + 1), x + 16, y + 32, { storlek: 13, farg: '#fff0d0', skugga: '#7c4a2a' });
+  text(gardNamn(), x + 16, y + 60, { storlek: 17, farg: FARG.ljus, skugga: FARG.mork, max: w * 0.6 });
+  const nb = bredd(L(['Level {0}/10', 'Nivå {0}/10'], S.niva + 1), 13); ikon('rosett', x + 30 + nb, y + 10); text(String(S.rosetter.tot), x + 66 + nb, y + 33, { storlek: 15, farg: FARG.ljus, skugga: FARG.mork });
+  T.hudRosett = { x: x + 46 + nb, y: y + 26 };
   const studs = T.studs && C.t - T.studs < 0.25 ? -2 : 0, mtxt = tal(S.mynt), mw = bredd(mtxt, 17);
   const mx = x + w - 112 - mw;
   ikon('mynt', mx, y + 10 + studs); text(mtxt, mx + 36, y + 34 + studs, { storlek: 17, farg: FARG.ljus, skugga: FARG.mork });
