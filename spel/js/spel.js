@@ -164,10 +164,15 @@ export const cupKlar = (c) => S.cup[c.id] === dagStr();
 // rosettväggen: de fyra vanliga och säsongernas rosetter som spelaren har vunnit
 export const rosettTyper = () => ['bla', 'rod', 'gul', 'regnbage', ...D.SASONGER.map((s) => s.cup?.rosett).filter((r) => r && S.rosetter[r] > 0)];
 export const lektionNiva = () => S.niva >= D.LEKTION.niva;
-export function lektionKassa(){ if(!lektionNiva()) return 0; const glada = vuxna().filter((h) => h.box >= 0 && h.behov.glad >= 50).length;
-  const tim = Math.min(D.LEKTION.maxTim, (Date.now() - S.lektion.t) / 3600e3); return Math.floor(tim * glada * D.LEKTION.perTim); }
+// s4: ridskolan med elever. Spelaren väljer en lärarhäst (S.lektion.larare); den tjänar dubbelt och får hjärtan när kassan
+// hämtas. Alla andra glada hästar tjänar som förut, så ingen tjänar mindre än innan.
+export function larare(){ const l = vuxna().filter((h) => h.box >= 0); return l.find((h) => h.id === S.lektion.larare) || l[0] || null; }
+export const lektionTimmar = () => Math.min(D.LEKTION.maxTim, (Date.now() - S.lektion.t) / 3600e3);
+export function lektionKassa(){ if(!lektionNiva()) return 0; const glada = vuxna().filter((h) => h.box >= 0 && h.behov.glad >= 50).length, lh = larare();
+  return Math.floor(lektionTimmar() * (glada + (lh && lh.behov.glad >= 50 ? D.LEKTION.larare : 0)) * D.LEKTION.perTim); }
 export function hamtaLektion(x, y){ const n = lektionKassa(); if(n <= 0){ toast(L(['The riding school till is empty. Happy horses earn lesson money.', 'Ridskolans kassa är tom. Glada hästar tjänar pengar på lektioner.']), 'lektion'); return; }
-  mynt(n); S.lektion.t = Date.now(); flyg(x, y, 'mynt', 0, 6); fx({ typ: 'mynt', skarm: true, x, y, v: n }); spara(); }
+  mynt(n); S.lektion.t = Date.now(); flyg(x, y, 'mynt', 0, 6); fx({ typ: 'mynt', skarm: true, x, y, v: n }); const lh = larare(); if(lh) geHjartan(lh, 2); spara(); }
+const lektionPagar = () => lektionNiva() && S.guide.klar && !natt();
 
 // ---------- nivåmålen ----------
 export function malVarde(m){
@@ -279,6 +284,10 @@ function ritaGard(dt){
   const figurer = iHage.map((h) => ({ h, v: vandra(h, dt, hg, false, sas?.gran ? 84 : 40) }));
   if(sagaLast) figurer.push({ h: { id: -1, ras: 'fjord', pals: 'saga', saga: true, ut: {} }, v: vandra({ id: -1 }, dt, hg, true) });
   hallAvstand(figurer, dt);
+  // s4: ridlektion i hagen: lärarhästen och en häst till går runt en oval med ett barn på ryggen
+  const lh = larare(), elever = lektionPagar() ? figurer.filter(({ h }) => !h.fol && !h.saga && h.box >= 0 && h.behov.glad >= 50).sort((a, b) => (b.h.id === lh?.id) - (a.h.id === lh?.id)).slice(0, 2) : [];
+  T.lekA = (T.lekA || 0) + dt * 0.4;
+  elever.forEach((f, i) => { const v = f.v, a = T.lekA + i * Math.PI; v.x = 168 + Math.cos(a) * 72; v.y = 100 + Math.sin(a) * 30; v.dir = Math.sin(a) > 0 ? -1 : 1; v.anim = 'walk'; v.mx = v.x; v.my = v.y; v.paus = 0.5; v.halsa = false; f.elev = i + 1; });
   if(sas?.gran) figurer.push({ gran: true, v: { x: 34, y: 136 } });   // s2: julgranen i hagens vänstra hörn, i djupordningen
   figurer.sort((a, b) => a.v.y - b.v.y);
   // u1/m11: ett tryck i hagen går till den häst vars mitt är närmast fingret, inte till den som ritades sist
@@ -286,8 +295,12 @@ function ritaGard(dt){
   const valjHage = (x, y) => { let b = null, bd = 1e9; for(const f of val){ const d = Math.hypot((x - f.cx) / 1.4, y - f.cy); if(d < bd){ bd = d; b = f; } } if(b) b.fn(); };
   if(T.gnagg) figurer.forEach(({ h, v, gran }, i) => { if(gran || !h || h.saga || h.fol || v.halsaT === T.gnagg.t0 || bandNiva(h) < 2) return;
     v.halsaT = T.gnagg.t0; v.halsa = true; v.paus = 0; v.mx = 150 + (i % 3) * 34; v.my = 144; });
-  for(const { h, v, gran } of figurer){
+  for(const { h, v, gran, elev } of figurer){
     if(gran){ bildFot(G.julgran(Math.floor(C.t * 2) & 1), hx + v.x, hy + v.y); continue; }
+    if(elev){ const c = G.ryttareHast({ ras: h.ras, pals: h.pals, anim: 'walk', fi: Math.floor(v.fi) % 4, schabrak: (D.FARGER[h.ut?.schabrak] || D.FARGER.rod).hex, hjalm: HFARG[(h.id * 3 + elev) % HFARG.length], tacke: null });
+      const sx = hx + v.x, sy = hy + v.y; bildFot(c, sx, sy, v.dir < 0); const cy = sy - c.height;
+      if(h.id === lh?.id) bild(G.bubbla('not'), sx - 18, sy - c.height * 2 - 30 + Math.round(Math.sin(C.t * 3) * 2) * 2);
+      val.push({ cx: sx, cy, fn: () => { ljud('oppna'); M.oppna('ridskola'); } }); kn('elev' + elev, sx - 34, sy - c.height * 2 - 10, 68, c.height * 2 + 14, valjHage); continue; }
     const tacke = sas?.tacke && !h.fol && !h.saga ? (D.FARGER[h.ut?.schabrak] || D.FARGER.rod).hex : null;   // s2: vintertäcke i schabrakets färg
     const c = G.hast({ ras: h.ras, pals: h.pals, fol: !!h.fol, anim: v.anim, fi: Math.floor(v.fi) % 4, flator: h.ut?.flator ? D.FARGER[h.ut.flator].hex : null, tacke });
     const sx = hx + v.x, sy = hy + v.y; bildFot(c, sx, sy, v.dir < 0);
@@ -826,7 +839,8 @@ function ritaHud(){
   if(startpaketAktivt()) lista.push(['sidErbjudande', 'kop_ryttarpaket', tidKort((S.startpaket.visad + 72 * 3600e3 - Date.now()) / 1000), true, () => M.oppna('erbjudande', { fran: 'knapp' })]);
   else if(sasongCup() && S.guide.klar){ const c = sasongCup(); lista.push(['sid_' + c.id, c.ikon, L(c.kort || c.namn), !cupKlar(c), () => M.oppna('tavla', { flik: c.id })]); }
   else if(arHelg() && S.guide.klar) lista.push(['sidHelg', 'helg', L(['Weekend Cup', 'Helgcupen']), !helgKlar(), () => M.oppna('tavla', { flik: 'helg' })]);
-  else if(lektionNiva()){ const n = lektionKassa(); lista.push(['sidLektion', 'lektion', n > 0 ? tal(n) : L(['Lessons', 'Lektioner']), n >= 50, (xx, yy) => hamtaLektion(xx, yy)]); }
+  else if(lektionNiva()){ const n = lektionKassa(); lista.push(['sidLektion', 'lektion', n > 0 ? tal(n) : L(['Lessons', 'Lektioner']), n >= 50, () => M.oppna('ridskola')]);
+    if(!C.modal && !T.tipsNu) tips('ridskola', L(['The riding school is open! Choose a teacher horse and collect the lesson money here.', 'Ridskolan har öppnat! Välj en lärarhäst och hämta lektionspengarna här.']), 'sidLektion'); }
   const gap = (C.W - lista.length * d) / (lista.length + 1);
   lista.forEach(([id, ik, et, prick, fn], i) => rundKnapp(id, Math.round(gap + i * (d + gap)), ry, d, 'vit', ik, et, (xx, yy) => { ljud('oppna'); fn(xx, yy); }, { prick }));
 }
@@ -1035,7 +1049,7 @@ S.sessioner++; dagen();
 P.startaStats(befintlig);
 M.init({ spara, flyg, fest, mynt, betala, byggStart, boxStart, nyHast, ledigBox, folPals, oppnaBox, forsokLopp, tillbakaFranLopp, avbrytLopp, valjTrana,
   malVarde, malText, malKlara, nivaKlar, nastaNiva, gardNamn, uppdragVarde, guideStart, guideHoppa, startpaketAktivt, kanRida, byggKlar, boxTak, stjarnor,
-  snittBehov, vuxna, hast, arHelg, helgKlar, dagStr, bandNiva, idag, sasong, sasongCup, cupFor, cupKlar, rosettTyper, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart });
+  snittBehov, vuxna, hast, larare, lektionTimmar, arHelg, helgKlar, dagStr, bandNiva, idag, sasong, sasongCup, cupFor, cupKlar, rosettTyper, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart });
 P.startaButik(() => {});
 P.startaNotiser({ lage: () => { const f = S.hastar.filter((h) => h.fol).sort((a, b) => a.vuxen - b.vuxen)[0];
   return { hast: S.hastar[0]?.namn, fol: f ? { namn: f.namn, t: f.vuxen } : null, kassaFull: lektionNiva() ? S.lektion.t + D.LEKTION.maxTim * 3600e3 : null }; },

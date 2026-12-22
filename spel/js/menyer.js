@@ -394,6 +394,21 @@ const TYPER = {
       kn('namnFalt', fx, fy, fw, fh, () => { try { f.focus({ preventScroll: true }); } catch { /* ok */ } });
       knapp('namnOk', x, y + 124, w, 46, L(['Save', 'Spara']), () => m.spara(), { farg: 'gul', ikon: 'ok' });
       knapp('namnHoppa', x, y + 178, w, 40, L(['Keep {0}', 'Behåll {0}'], m.forslag), () => klar(''), { farg: 'vit', storlek: 14 }); }, 296, { las: !!m.ny }); },
+  // s4: ridskolan: kassan (hämta), hur lektionerna tjänar, och vilken häst som är lärarhäst
+  ridskola(m){ const s = S(), rader = [], lh = F.larare(), l = F.vuxna().filter((h) => h.box >= 0), W = W0();
+    rader.push(R(150, (x, y, w) => { const n = F.lektionKassa(), tim = F.lektionTimmar(), full = tim >= D.LEKTION.maxTim;
+      ikon('mynt', x + 2, y + 10); text(tal(n), x + 42, y + 34, { storlek: 24 });
+      text(full ? L(['The till is full!', 'Kassan är full!']) : L(['Full in {0}', 'Full om {0}'], tid((D.LEKTION.maxTim - tim) * 3600)), x + w, y + 32, { just: 'right', storlek: 13, farg: full ? FARG.rod : FARG.gra, max: w - 130 });
+      matare(x, y + 52, w, 10, tim / D.LEKTION.maxTim, 'gul');
+      knapp('lektionHamta', x, y + 76, w, 48, n > 0 ? L(['Collect {0}', 'Hämta {0}'], tal(n)) : L(['The till is empty', 'Kassan är tom']), (xx, yy) => { F.hamtaLektion(xx ?? x + w / 2, yy ?? y + 100); }, { farg: n > 0 ? 'gul' : 'gra', ikon: 'mynt' }); }));
+    const info = L(['Every happy horse earns {0} coins an hour on lessons. The teacher horse earns double and gets hearts when you collect.', 'Varje glad häst tjänar {0} mynt i timmen på lektioner. Lärarhästen tjänar dubbelt och får hjärtan när du hämtar.'], D.LEKTION.perTim);
+    const ir = radbryt(info, W - 8, 13);
+    rader.push(R(ir.length * 17 + 44, (x, y, w) => { ir.forEach((t, i) => text(t, x + 4, y + 16 + i * 17, { storlek: 13, farg: FARG.gra })); text(L(['Teacher horse', 'Lärarhäst']), x + 4, y + ir.length * 17 + 36, { storlek: 16, farg: FARG.gron }); }));
+    for(const h of l){ const p = G.portratt({ ras: h.ras, pals: h.pals, flator: hex(h.ut.flator) }), vald = h === lh, glad = h.behov.glad >= 50;
+      const under = glad ? L(['Happy – ready to teach', 'Glad – redo att undervisa']) : L(['Needs care to teach', 'Behöver skötas för att undervisa']);
+      const kt = vald ? L(['Teacher', 'Lärare']) : L(['Choose', 'Välj']), H = 66 + radExtra(W, p, h.namn, under, kt, {});
+      rader.push(R(H, (x, y, w) => rad(x, y, w, H, p, h.namn, under, kt, () => { if(vald) return; s.lektion.larare = h.id; ljud('klick'); F.spara(); }, { id: 'larare_' + h.id, markerad: vald, farg: vald ? 'gron' : 'brun', underFarg: glad ? FARG.gron : FARG.rod }))); }
+    ark(L(['Riding school', 'Ridskolan']), 'lektion', rader); },
   // s3: bandet till hästen: vad de fem nivåerna ger, var hästen är och hur många hjärtan som fattas till nästa
   band(m){ const h = F.hast(m.id); if(!h){ C.modal = null; return; }
     const n = F.bandNiva(h), W = Math.min(C.W - 28, 362) - 32, g = D.BAND.grans;

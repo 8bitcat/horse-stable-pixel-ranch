@@ -106,7 +106,7 @@ export const BOXAR_MAX = 8;
 export const boxPris = (n) => [0, 0, 400, 900, 1800, 3200, 5200, 8000][n] ?? 9999;   // n = antal boxar man har nu
 export const boxTid = (n) => [0, 0, 10, 60, 180, 420, 900, 1800][n] ?? 1800;
 export const FOL = { pris: 800, tim: 24, forstaTim: 2 };   // första fölet växer upp på 2 timmar, sedan ett dygn
-export const LEKTION = { perTim: 8, maxTim: 8, niva: 2 };   // ridskolan: varje glad häst tjänar 8 mynt i timmen, kassan rymmer 8 h
+export const LEKTION = { perTim: 8, maxTim: 8, niva: 2, larare: 1 };   // ridskolan: varje glad häst tjänar 8 mynt i timmen, kassan rymmer 8 h; s4: lärarhästen tjänar en gång till
 
 // ---------- gårdsnivåerna (TIO, från Två boxar till Mästargården) ----------
 // mal: typ rosetter (totalt antal vunna), bygg (en byggnad), boxar (antal), hastar (antal), trana (pass på nivån),

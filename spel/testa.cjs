@@ -178,6 +178,24 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await bild('band-grinden');
   if(!grind?.nyss || grind.y < 130 || grind.x < 120 || grind.x > 250) fel.push('hästen kom inte fram till grinden: ' + JSON.stringify(grind));
 
+  // ---- s4: ridskolan med elever: barn rider i hagen, lärarhästen väljs och kassan hämtas ----
+  await p.evaluate(() => { const s = window.SPEL.S(); s.niva = Math.max(2, s.niva); s.lektion.t = Date.now() - 3 * 3600e3; for(const h of s.hastar) h.behov = { mat: 100, ren: 100, glad: 100 };
+    window.SPEL.T.tipsNu = null; window.SPEL.T.box = null; window.SPEL.C.modal = null; window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; });
+  await p.waitForTimeout(1500); await bild('ridskola-hagen');
+  if(!(await kn()).some((k) => k.id === 'elev1') || !(await kn()).some((k) => k.id === 'elev2')) fel.push('inga elever rider i hagen');
+  await p.evaluate(() => { window.SPEL.T.tipsNu = null; });
+  if((await kn()).some((k) => k.id === 'sidLektion')) await tryck(/^sidLektion$/, 500); else { await p.evaluate(() => window.SPEL.oppna('ridskola')); await p.waitForTimeout(500); }
+  await bild('ridskola-ruta');
+  if((await S()).modal !== 'ridskola') fel.push('ridskolans ruta öppnades inte');
+  const ny = await p.evaluate(() => window.SPEL.S().hastar.filter((h) => !h.fol && h.box >= 0)[1].id);
+  await tryck(new RegExp('^larare_' + ny + '_k$'), 300);
+  if((await p.evaluate(() => window.SPEL.S().lektion.larare)) !== ny) fel.push('lärarhästen gick inte att välja');
+  const fore = await p.evaluate(() => window.SPEL.S().mynt);
+  await tryck(/^lektionHamta$/, 700); await bild('ridskola-hamtat');
+  const plus = await p.evaluate((f) => Math.round(window.SPEL.S().mynt - f), fore);
+  if(!(plus >= 3 * 8 * 3)) fel.push('kassan gav för lite: ' + plus);
+  await stang();
+
   // ---- nivåerna: hoppa upp nivå för nivå ----
   for(let i = 0; i < 9; i++){
     await p.evaluate(() => { const s = window.SPEL.S(); s.mynt += 2e6; window.SPEL.nastaNiva(true); window.SPEL.C.modal = null; });
