@@ -355,4 +355,5 @@ export default {
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Varsamerkityt värit saa vain syntymällä. Napauta väriä nähdäksesi tarvittavat vanhemmat.",
   "Rare colours need the right parents: see the coat book.": "Harvinaiset värit vaativat oikeat vanhemmat: katso värikirja.",
   "Unique": "Ainutlaatuinen",
+  "Coat colour: {0}": "Turkin väri: {0}",
 };

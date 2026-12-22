@@ -355,4 +355,5 @@ export default {
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Farger med et føll kan bare fødes. Trykk på en for å se hvilke foreldre som trengs.",
   "Rare colours need the right parents: see the coat book.": "Sjeldne farger krever riktige foreldre: se pelsboka.",
   "Unique": "Unik",
+  "Coat colour: {0}": "Pelsfarge: {0}",
 };

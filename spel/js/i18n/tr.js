@@ -355,4 +355,5 @@ export default {
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Tay işaretli renkler sadece doğumla gelir. Hangi ebeveynlerin gerektiğini görmek için birine dokun.",
   "Rare colours need the right parents: see the coat book.": "Nadir renkler doğru ebeveynleri ister: don kitabına bak.",
   "Unique": "Eşsiz",
+  "Coat colour: {0}": "Don rengi: {0}",
 };

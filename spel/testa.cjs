@@ -104,6 +104,13 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   if(!(await p.evaluate(() => !!window.SPEL.T.gnagg))) fel.push('gnägget startade inte');
   await p.evaluate(() => window.SPEL.natt(true)); await bild('gard-natt'); await p.evaluate(() => window.SPEL.natt(false));
 
+  // ---- a10: fölet växer upp: glitter, blixt, den vuxna hästen och rutan med färgen ----
+  await p.evaluate(() => { window.SPEL.S().boxar = Math.max(3, window.SPEL.S().boxar); window.SPEL.nyttFol('isabell', 200); });
+  for(let i = 0; i < 40 && (await S()).modal !== 'folVuxen'; i++) await p.waitForTimeout(100);
+  if((await S()).modal !== 'folVuxen') fel.push('rutan när fölet växer upp öppnades inte');
+  for(const [ms, namn] of [[300, 'fol-glitter'], [650, 'fol-blixt'], [900, 'fol-vuxen']]){ await p.waitForTimeout(ms); await p.screenshot({ path: path.join(UT, PFX + String(++n).padStart(2, '0') + '-' + namn + '.png') }); }
+  await stang();
+
   // ---- nivåerna: hoppa upp nivå för nivå ----
   for(let i = 0; i < 9; i++){
     await p.evaluate(() => { const s = window.SPEL.S(); s.mynt += 2e6; window.SPEL.nastaNiva(true); window.SPEL.C.modal = null; });

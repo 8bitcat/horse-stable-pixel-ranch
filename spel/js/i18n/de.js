@@ -355,4 +355,5 @@ export default {
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Farben mit Fohlen-Zeichen gibt es nur durch Geburt. Tippe darauf, um die nötigen Eltern zu sehen.",
   "Rare colours need the right parents: see the coat book.": "Seltene Farben brauchen die richtigen Eltern: siehe Fellbuch.",
   "Unique": "Einzigartig",
+  "Coat colour: {0}": "Fellfarbe: {0}",
 };

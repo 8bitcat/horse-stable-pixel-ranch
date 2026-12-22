@@ -355,4 +355,5 @@ export default {
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Kleuren met een veulen kun je alleen door geboorte krijgen. Tik erop om te zien welke ouders nodig zijn.",
   "Rare colours need the right parents: see the coat book.": "Zeldzame kleuren vragen de juiste ouders: kijk in het vachtboek.",
   "Unique": "Uniek",
+  "Coat colour: {0}": "Vachtkleur: {0}",
 };

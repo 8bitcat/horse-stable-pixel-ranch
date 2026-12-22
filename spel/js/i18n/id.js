@@ -355,4 +355,5 @@ export default {
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Warna bertanda anak kuda hanya didapat dari kelahiran. Ketuk untuk melihat induk yang dibutuhkan.",
   "Rare colours need the right parents: see the coat book.": "Warna langka butuh induk yang tepat: lihat buku warna.",
   "Unique": "Unik",
+  "Coat colour: {0}": "Warna bulu: {0}",
 };

@@ -355,10 +355,33 @@ const TYPER = {
     ruta(h.namn, 'fol', (x, y, w) => { bildFot(G.hast({ ras: h.ras, pals: h.pals, fol: true, anim: 'trot', fi: Math.floor(C.t * 6) % 4 }), x + w / 2, y + 80);
       stycke(L(['{0} is growing up. Ready to ride in {1}.', '{0} växer. Redo att ridas om {1}.'], h.namn, tid((h.vuxen - Date.now()) / 1000)), x, y + 104, w, { storlek: 14 });
       knapp('folInfoOk', x, y + 150, w, 44, L(['OK', 'Okej']), () => stang(), { farg: 'gron' }); }, 270); },
+  // a10: fölet växer upp framför ögonen: glitter runt fölet, en ljus blixt, och sedan står den vuxna hästen där och skuttar.
+  // Därefter visar rutan pälsfärgen (porträtt och namn) och hur många färger pälsboken har.
   folVuxen(m){ const h = F.hast(m.id); if(!h){ C.modal = null; return; }
-    ruta(L(['{0} has grown up!', '{0} har vuxit upp!'], h.namn), 'fol', (x, y, w) => { bildFot(G.hast({ ras: h.ras, pals: h.pals, anim: 'happy', fi: Math.floor(C.t * 6) % 4 }), x + w / 2, y + 90);
-      stycke(h.box >= 0 ? L(['{0} has moved into a stall and can be ridden today!', '{0} har flyttat in i en box och kan ridas idag!'], h.namn) : L(['{0} needs a free stall. Build one!', '{0} behöver en ledig box. Bygg en!'], h.namn), x, y + 110, w, { storlek: 14 });
-      knapp('folVuxenOk', x, y + 160, w, 46, h.box >= 0 ? L(['Ride {0}', 'Rid {0}'], h.namn) : L(['Build a stall', 'Bygg en box']), () => { if(h.box >= 0){ C.modal = null; F.oppnaBox(h.id); } else oppna('nyBox'); }, { farg: 'gul' }); }, 290); },
+    const dt = C.t - (m.t0 ?? C.t), VAXT = 1.2, vuxen = dt >= VAXT;
+    if(vuxen && !m.lj1){ m.lj1 = true; ljud('niva'); } if(dt >= VAXT + 0.5 && !m.lj2){ m.lj2 = true; ljud('gnagg'); }
+    ruta(L(['{0} has grown up!', '{0} har vuxit upp!'], h.namn), 'fol', (x, y, w) => {
+      const g = C.g, cx = Math.round((x + w / 2) / 2) * 2, fy = y + 104;
+      g.fillStyle = 'rgba(127,174,78,0.35)'; g.fillRect(x, y + 4, w, 106);
+      if(vuxen) bildFot(G.hast({ ras: h.ras, pals: h.pals, anim: dt < VAXT + 1.4 ? 'happy' : 'idle', fi: Math.floor(C.t * 6) % 4 }), cx, fy);
+      else bildFot(G.hast({ ras: h.ras, pals: h.pals, fol: true, anim: 'trot', fi: Math.floor(C.t * 6) % 4 }), cx, fy);
+      // glittret: 2×2- och 4×4-block i hela spelpixlar som virvlar upp runt hästen, och några stjärnkors
+      const GL = ['#fff0a0', '#f6d050', '#fff8ec', '#d8a030'], n = vuxen ? Math.max(0, Math.round(36 * (1 - (dt - VAXT) / 1.6))) : Math.round(12 + 24 * dt / VAXT);
+      for(let i = 0; i < n; i++){ const a = i * 2.39 + dt * (1.6 + (i % 3) * 0.5), r = 22 + (i * 13) % 34 + (vuxen ? (dt - VAXT) * 30 : 0), yy = fy - 34 - ((i * 7 + dt * 40) % 70) + 20;
+        const px = Math.round((cx + Math.cos(a) * r) / 2) * 2, py = Math.round((yy + Math.sin(a) * 6) / 2) * 2, s = i % 4 === 0 ? 4 : 2;
+        g.fillStyle = GL[i % 4]; g.fillRect(px, py, s, s); }
+      for(let i = 0; i < 6; i++){ const k = Math.floor(C.t * 8 + i) % 4, a = i * 1.7 + dt; if(!vuxen || dt < VAXT + 1.2) bild(G.glans(k), cx - 7 + Math.round(Math.cos(a) * 40 / 2) * 2, fy - 50 + Math.round(Math.sin(a * 1.3) * 26 / 2) * 2); }
+      // blixten när fölet blir vuxet: en platt gräddvit yta som tonas bort
+      const bl = dt < VAXT ? Math.max(0, (dt - VAXT + 0.25) / 0.25) : Math.max(0, 1 - (dt - VAXT) / 0.35);
+      if(bl > 0){ g.fillStyle = `rgba(255,248,236,${(0.9 * bl).toFixed(3)})`; g.fillRect(x, y + 4, w, 106); }
+      if(vuxen){ g.globalAlpha = Math.min(1, (dt - VAXT) / 0.3);   // färgen visas först när hästen är vuxen
+        bild(G.portratt({ ras: h.ras, pals: h.pals }), x, y + 116);
+        text(L(['Coat colour: {0}', 'Pälsfärg: {0}'], L(D.PALS[h.pals].namn)), x + 58, y + 136, { storlek: 16, max: w - 60 });
+        text(L(['{0} colours in the coat book', '{0} färger i pälsboken'], `${D.PALSBOK.filter((p) => S().pals[p]).length}/${D.PALSBOK.length}`), x + 58, y + 156, { storlek: 13, farg: FARG.gron, max: w - 60 });
+        g.globalAlpha = 1; }
+      stycke(h.box >= 0 ? L(['{0} has moved into a stall and can be ridden today!', '{0} har flyttat in i en box och kan ridas idag!'], h.namn) : L(['{0} needs a free stall. Build one!', '{0} behöver en ledig box. Bygg en!'], h.namn), x, y + 186, w, { storlek: 14 });
+      knapp('folVuxenOk', x, y + 232, w, 46, h.box >= 0 ? L(['Ride {0}', 'Rid {0}'], h.namn) : L(['Build a stall', 'Bygg en box']), () => { if(h.box >= 0){ C.modal = null; F.oppnaBox(h.id); } else oppna('nyBox'); }, { farg: 'gul' });
+      knapp('folVuxenPals', x, y + 286, w, 40, L(['Coat book', 'Pälsbok']), () => { ljud('oppna'); oppna('palsbok'); }, { farg: 'vit', storlek: 14, ikon: 'pals' }); }, 400); },
   // ---------- Saga i hagen (köpet visas där bristen syns) ----------
   saga(){
     const har = S().kop.saga || S().kop.mastargard;

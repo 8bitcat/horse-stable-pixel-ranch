@@ -355,4 +355,5 @@ export default {
   "Colours marked with a foal can only be born. Tap one to see which parents it needs.": "Maści ze znakiem źrebaka można tylko wyhodować. Dotknij jednej, by zobaczyć potrzebnych rodziców.",
   "Rare colours need the right parents: see the coat book.": "Rzadkie maści wymagają właściwych rodziców: zajrzyj do księgi maści.",
   "Unique": "Jedyna",
+  "Coat colour: {0}": "Maść: {0}",
 };
