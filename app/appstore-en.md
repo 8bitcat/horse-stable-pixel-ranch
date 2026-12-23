@@ -1,7 +1,7 @@
 # Horse Stable: Pixel Ranch – the English App Store page (en-US, primary language)
 
 Read by `node asc/asc-app.mjs` (the code blocks under each bold heading). The Swedish page is `app/appstore.md`.
-The 13 other languages (`app/appstore-<locale>.md`) are translated from this file. No **What's New** on 1.0.
+The 13 other languages (`app/appstore-<locale>.md`) are translated from this file.
 No price words (free, gratis …) anywhere in the metadata (APPLE-FEL.md).
 
 **Name** (max 30)
@@ -48,7 +48,7 @@ Saddle pads, helmets, braids and leg wraps in twelve colours. Win rosettes to un
 A CALM PLACE TO COME BACK TO
 Happy horses teach riding lessons while you are away, a gift waits every day and there are new tasks every morning. Short sessions, one hand, portrait. Add friends with a six-digit code and see who wins the most rosettes.
 
-Hand-drawn pixel art, an acoustic guitar and fiddle soundtrack, and a little bluegrass when you ride.
+Hand-drawn pixel art and gentle sounds from the farm.
 
 No ads, no loot boxes and no tracking. All ten levels can be reached without paying. Optional purchases: Master Ranch Pack, Saga the Fjord Horse, Show Wardrobe, Rider Pack, Hay Loft and Bag of Carrots.
 
@@ -58,6 +58,20 @@ Available in 15 languages.
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
 horses,riding,equestrian,jumping,farm,foal,animal,barn,cozy,simulator,show,groom,saddle,dressage
+```
+
+**What's New** (1.1)
+```
+The whole game has been redrawn: the farm, the horses, the stalls, the course and the menus, plus a new app icon.
+
+NEW THINGS TO DO
+• Name your horses and foals
+• Trail rides through the forest and along the beach
+• Grow your bond with every horse and see new tricks
+• Pick a teacher horse and watch pupils ride in the paddock
+• Clean hooves, braid the mane and give your horse a bath
+• Send carrots to friends and race their best ride as a ghost
+• Winter Week with snow and the New Year Cup, 27 December to 6 January
 ```
 
 **Support URL**
@@ -87,5 +101,7 @@ https://8bitcat.github.io/horse-stable-pixel-ranch/
 
 5) Notifications: the game asks with its own explanation first (after the guide), then Apple's prompt. Local notifications say when the horse wants its morning carrot, when a foal has grown up, when the Weekend Cup opens or when the daily gift is ready, at most twice a day and never at night. If allowed, the push token, language, time zone and the ranch level are sent to our own server pixelranch.8bitcat.io, which sends a reminder after 3, 7 and 14 days away and a note when a friend (added by a 6-digit code under Menu → Friends) is riding at a show. No personal information. Can be turned off in the Menu or in iOS Settings.
 
-6) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
+6) New in 1.1: all graphics are redrawn; players can name horses (stored on the device only), a stall has Trail ride, Tricks, Hooves, Braid and Bath, the riding school has a teacher horse, and Menu → Friends has carrots (one per friend and day) and ghost rides (the friend's best ride, shown with the nickname picked from the built-in list). The Winter Week with the New Year Cup is only shown from 27 December to 6 January by the phone's date.
+
+7) Anonymous statistics (no tracking, no IDFA, no App Tracking Transparency prompt): a random install id and game events go to stats.8bitcat.io to measure retention. No ads of any kind.
 ```

@@ -46,7 +46,7 @@ On iki renkte eyer pedleri, kasklar, örgüler ve bacak bandajları. Yeni renkle
 DÖNÜP GELMEK İÇİN HUZURLU BİR YER
 Sen yokken mutlu atlar binicilik dersi verir, her gün bir hediye bekler ve her sabah yeni görevler gelir. Kısa oyunlar, tek el, dikey ekran. Altı haneli bir kodla arkadaş ekle ve en çok rozeti kimin kazandığını gör.
 
-Elle çizilmiş piksel sanatı, akustik gitar ve keman müziği ve at sürerken biraz bluegrass.
+Elle çizilmiş piksel sanatı ve çiftlikten yumuşak sesler.
 
 Reklam yok, ganimet kutusu yok, takip yok. On seviyenin hepsine ödeme yapmadan ulaşılabilir. İsteğe bağlı satın alımlar: Usta Çiftlik Paketi, Fjord atı Saga, Yarışma Gardırobu, Binici Paketi, Samanlık ve Havuç Torbası.
 
@@ -56,4 +56,18 @@ Reklam yok, ganimet kutusu yok, takip yok. On seviyenin hepsine ödeme yapmadan 
 **Keywords** (max 100)
 ```
 at,atlar,at oyunu,binicilik,engel atlama,ahır,tay,çiftlik,hayvan,simülasyon,yarış,manej,kısrak,rahat
+```
+
+**What's New** (1.1)
+```
+Oyunun tamamı yeniden çizildi: çiftlik, atlar, bölmeler, parkur ve menüler. Uygulamanın simgesi de yeni.
+
+YENİLİKLER
+• Atlarına ve taylarına isim ver
+• Ormanda ve sahil boyunca gezinti
+• Her atla bağını güçlendir ve yeni numaralar gör
+• Bir öğretmen at seç ve öğrencilerin çayırda binişini izle
+• Toynakları temizle, yeleyi ör ve atını yıka
+• Arkadaşlarına havuç gönder ve en iyi sürüşlerinin hayaletiyle yarış
+• Karlı Kış Haftası ve Yılbaşı Kupası, 27 Aralık - 6 Ocak
 ```

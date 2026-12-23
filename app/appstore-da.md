@@ -46,7 +46,7 @@ Sadelunderlag, hjelme, fletter og bandager i tolv farver. Vind rosetter for at l
 ET ROLIGT STED AT VENDE TILBAGE TIL
 Glade heste giver ridetimer, mens du er væk, en gave venter hver dag, og der er nye opgaver hver morgen. Korte spil, én hånd, stående skærm. Tilføj venner med en sekscifret kode, og se, hvem der vinder flest rosetter.
 
-Håndtegnet pixelgrafik, akustisk guitar og violin i stalden og lidt bluegrass, når du rider.
+Håndtegnet pixelgrafik og bløde lyde fra gården.
 
 Ingen reklamer, ingen lootbokse og ingen sporing. Alle ti niveauer kan nås uden at betale. Valgfrie køb: Mestergårdpakken, Fjordhesten Saga, Stævnegarderobe, Rytterpakke, Høloft og Pose gulerødder.
 
@@ -56,4 +56,18 @@ Fås på 15 sprog.
 **Keywords** (max 100)
 ```
 hest,heste,ridning,spring,stald,hestespil,føl,bondegård,dyr,hyggelig,simulator,stævne,rideskole
+```
+
+**What's New** (1.1)
+```
+Hele spillet er tegnet om: gården, hestene, boksene, banen og menuerne. Appen har også fået et nyt ikon.
+
+NYT I SPILLET
+• Giv dine heste og føl navne
+• Rideture gennem skoven og langs stranden
+• Styrk båndet til hver hest, og se nye tricks
+• Vælg en lærerhest, og se eleverne ride på folden
+• Rens hove, flet manen, og giv hesten et bad
+• Giv gulerødder til venner, og rid mod deres bedste ridt som spøgelse
+• Vinteruge med sne og Nytårscup, 27. december til 6. januar
 ```

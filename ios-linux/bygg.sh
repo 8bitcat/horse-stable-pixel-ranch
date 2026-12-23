@@ -146,6 +146,10 @@ echo "pluginerna finns kvar i binären"
 KOLL=/mnt/d/GamesProjects/mobilfabriken/ios-linux/inskickskoll.py
 if [ -f "$KOLL" ]; then python3 "$KOLL" "$APPD" || stopp "inskickskoll.py hittade fel som Apple avvisar (se ovan och APPLE-FEL.md)"
 else echo "VARNING: $KOLL saknas – inskickskollen hoppades över"; fi
+# AI-ljudet får bara följa med när Carl har godkänt det (spel/audio/GODKANT.md)
+LJUD=$(python3 -c "import sys,zipfile; print(sum(n.lower().endswith(('.m4a','.mp3','.wav','.ogg','.aac','.caf')) for n in zipfile.ZipFile(sys.argv[1]).namelist()))" "$IPA")
+echo "ljudfiler i ipa:n: $LJUD"
+[ "$LJUD" = 0 ] || [ -f "$REPO/spel/audio/GODKANT.md" ] || stopp "$LJUD ljudfiler i ipa:n utan spel/audio/GODKANT.md"
 ls -la "$IPA"
 
 if [ $UPPLADDNING = 0 ]; then

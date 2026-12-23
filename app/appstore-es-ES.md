@@ -46,7 +46,7 @@ Sudaderos, cascos, trenzas y vendas en doce colores. Gana escarapelas para desbl
 UN LUGAR TRANQUILO AL QUE VOLVER
 Los caballos felices dan clases de equitación mientras no estás, cada día te espera un regalo y hay misiones nuevas cada mañana. Partidas cortas, con una mano y en vertical. Añade amigos con un código de seis cifras y mira quién gana más escarapelas.
 
-Pixel art dibujado a mano, una banda sonora de guitarra acústica y violín, y un poco de bluegrass cuando montas.
+Pixel art dibujado a mano y sonidos suaves del rancho.
 
 Sin anuncios, sin cajas de botín y sin rastreo. Los diez niveles se pueden alcanzar sin pagar. Compras opcionales: «Pack Rancho Maestro», «Saga, la yegua fiordo», «Vestuario de gala», «Pack Jinete», «Pajar» y «Saco de zanahorias».
 
@@ -56,4 +56,18 @@ Disponible en 15 idiomas.
 **Keywords** (max 100)
 ```
 caballo,caballos,equitación,hípica,saltos,establo,potro,granja,animales,simulador,concurso,yegua
+```
+
+**What's New** (1.1)
+```
+Todo el juego se ha vuelto a dibujar: el rancho, los caballos, los boxes, el recorrido y los menús. La app también tiene un icono nuevo.
+
+NOVEDADES
+• Pon nombre a tus caballos y potros
+• Paseos por el bosque y por la playa
+• Refuerza el vínculo con cada caballo y descubre trucos nuevos
+• Elige un caballo profesor y mira a los alumnos montar en el prado
+• Limpia los cascos, trenza la crin y baña a tu caballo
+• Regala zanahorias a tus amigos y compite contra el fantasma de su mejor recorrido
+• Semana de invierno con nieve y Copa de Año Nuevo, del 27 de diciembre al 6 de enero
 ```

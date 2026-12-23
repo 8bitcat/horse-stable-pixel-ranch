@@ -46,7 +46,7 @@ Czapraki, kaski, warkocze i owijki w dwunastu kolorach. Zdobywaj rozety, by odbl
 SPOKOJNE MIEJSCE, DO KTÓREGO SIĘ WRACA
 Szczęśliwe konie prowadzą lekcje jazdy, gdy cię nie ma, codziennie czeka prezent, a każdego ranka są nowe zadania. Krótkie sesje, jedna ręka, ekran pionowy. Dodaj znajomych sześciocyfrowym kodem i sprawdź, kto zdobędzie najwięcej rozet.
 
-Ręcznie rysowana grafika pikselowa, muzyka na gitarę akustyczną i skrzypce oraz odrobina bluegrassu podczas jazdy.
+Ręcznie rysowana grafika pikselowa i łagodne dźwięki rancza.
 
 Bez reklam, bez skrzynek z losowymi nagrodami i bez śledzenia. Wszystkie dziesięć poziomów można osiągnąć bez płacenia. Opcjonalne zakupy: „Mistrzowskie Ranczo”, „Saga, koń fiordzki”, „Garderoba na zawody”, „Pakiet jeźdźca”, „Stodoła” i „Worek marchewek”.
 
@@ -56,4 +56,18 @@ Gra dostępna w 15 językach.
 **Keywords** (max 100)
 ```
 koń,konie,jeździectwo,skoki,stajnia,źrebak,farma,zwierzęta,symulator,zawody,ujeżdżenie,ranczo,klacz
+```
+
+**What's New** (1.1)
+```
+Cała gra została narysowana od nowa: ranczo, konie, boksy, parkur i menu. Aplikacja ma też nową ikonę.
+
+NOWOŚCI
+• Nadawaj imiona koniom i źrebakom
+• Przejażdżki przez las i wzdłuż plaży
+• Wzmacniaj więź z każdym koniem i odkrywaj nowe sztuczki
+• Wybierz konia nauczyciela i patrz, jak uczniowie jeżdżą na padoku
+• Czyść kopyta, zaplataj grzywę i kąp konia
+• Dawaj znajomym marchewki i ścigaj się z duchem ich najlepszego przejazdu
+• Zimowy tydzień ze śniegiem i Puchar Noworoczny, od 27 grudnia do 6 stycznia
 ```

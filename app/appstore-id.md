@@ -46,7 +46,7 @@ Alas pelana, helm, kepang, dan balut kaki dalam dua belas warna. Menangkan pita 
 TEMPAT TENANG UNTUK KEMBALI
 Kuda yang bahagia memberi les berkuda saat kamu pergi, ada hadiah setiap hari, dan tugas baru setiap pagi. Sesi singkat, satu tangan, mode potret. Tambahkan teman dengan kode enam digit dan lihat siapa yang memenangkan pita terbanyak.
 
-Pixel art gambar tangan, musik gitar akustik dan biola, dan sedikit bluegrass saat kamu berkuda.
+Pixel art gambar tangan dan suara lembut dari peternakan.
 
 Tanpa iklan, tanpa loot box, dan tanpa pelacakan. Semua sepuluh level bisa dicapai tanpa membayar. Pembelian opsional: Paket Ranch Utama, Saga si Kuda Fjord, Lemari Lomba, Paket Berkuda, Lumbung, dan Sekantong Wortel.
 
@@ -56,4 +56,18 @@ Tersedia dalam 15 bahasa.
 **Keywords** (max 100)
 ```
 kuda,game kuda,berkuda,lompat rintangan,istal,anak kuda,peternakan,hewan,santai,simulator,lomba
+```
+
+**What's New** (1.1)
+```
+Seluruh game digambar ulang: peternakan, kuda, kandang, lintasan, dan menu. Ikon aplikasinya juga baru.
+
+HAL BARU
+• Beri nama kuda dan anak kudamu
+• Berkuda santai di hutan dan di tepi pantai
+• Pererat ikatan dengan setiap kuda dan lihat trik baru
+• Pilih kuda pengajar dan lihat para murid berkuda di padang
+• Bersihkan kuku, kepang surai, dan mandikan kudamu
+• Kirim wortel ke teman dan lawan hantu dari lari terbaik mereka
+• Pekan Musim Dingin bersalju dan Piala Tahun Baru, 27 Desember sampai 6 Januari
 ```

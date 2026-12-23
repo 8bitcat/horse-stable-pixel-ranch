@@ -46,7 +46,7 @@ Mantas, capacetes, tranças e bandagens em doze cores. Ganhe rosetas para libera
 UM LUGAR TRANQUILO PARA VOLTAR
 Cavalos felizes dão aulas de equitação enquanto você está fora, um presente espera todo dia e há missões novas toda manhã. Partidas curtas, com uma mão, na vertical. Adicione amigos com um código de seis dígitos e veja quem ganha mais rosetas.
 
-Pixel art desenhada à mão, trilha sonora de violão e violino, e um pouco de bluegrass quando você cavalga.
+Pixel art desenhada à mão e sons suaves do rancho.
 
 Sem anúncios, sem loot boxes e sem rastreamento. Todos os dez níveis podem ser alcançados sem pagar. Compras opcionais: "Pacote Rancho Mestre", "Saga, a égua fjord", "Kit de prova", "Kit Cavaleiro", "Paiol" e "Saco de cenouras".
 
@@ -56,4 +56,18 @@ Disponível em 15 idiomas.
 **Keywords** (max 100)
 ```
 cavalo,cavalos,hipismo,equitação,salto,estábulo,potro,fazenda,animais,simulador,haras,égua,prova
+```
+
+**What's New** (1.1)
+```
+O jogo inteiro foi redesenhado: o rancho, os cavalos, as baias, o percurso e os menus. O app também tem um ícone novo.
+
+NOVIDADES
+• Dê nomes aos seus cavalos e potros
+• Passeios pela floresta e pela praia
+• Fortaleça o vínculo com cada cavalo e veja truques novos
+• Escolha um cavalo professor e veja os alunos cavalgando no pasto
+• Limpe os cascos, trance a crina e dê banho no cavalo
+• Mande cenouras para os amigos e corra contra o fantasma do melhor percurso deles
+• Semana de inverno com neve e Copa de Ano Novo, de 27 de dezembro a 6 de janeiro
 ```

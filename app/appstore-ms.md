@@ -46,7 +46,7 @@ Alas pelana, keledar, tocang dan balutan kaki dalam dua belas warna. Menangi ros
 TEMPAT TENANG UNTUK KEMBALI
 Kuda yang gembira mengajar kelas menunggang semasa kamu tiada, hadiah menanti setiap hari dan ada tugas baharu setiap pagi. Sesi pendek, satu tangan, mod potret. Tambah kawan dengan kod enam digit dan lihat siapa yang menang roset paling banyak.
 
-Seni piksel lukisan tangan, muzik gitar akustik dan biola, dan sedikit bluegrass semasa menunggang.
+Seni piksel lukisan tangan dan bunyi lembut dari ladang.
 
 Tiada iklan, tiada kotak rampasan dan tiada penjejakan. Kesemua sepuluh tahap boleh dicapai tanpa membayar. Pembelian pilihan: Pakej Ladang Agung, Saga si Kuda Fjord, Almari Pertandingan, Pakej Joki, Stor Jerami dan Beg Lobak Merah.
 
@@ -56,4 +56,18 @@ Tersedia dalam 15 bahasa.
 **Keywords** (max 100)
 ```
 kuda,permainan kuda,menunggang,lompat,anak kuda,ladang,haiwan,santai,simulasi,pertandingan,bangsal
+```
+
+**What's New** (1.1)
+```
+Seluruh permainan dilukis semula: ladang, kuda, petak kandang, litar dan menu. Ikon aplikasi juga baharu.
+
+PERKARA BAHARU
+• Namakan kuda dan anak kuda anda
+• Tunggangan santai di hutan dan di tepi pantai
+• Eratkan ikatan dengan setiap kuda dan lihat helah baharu
+• Pilih kuda pengajar dan lihat murid menunggang di padang
+• Bersihkan kuku, dandan surai dan mandikan kuda anda
+• Beri lobak kepada rakan dan lawan hantu tunggangan terbaik mereka
+• Minggu Musim Sejuk bersalji dan Piala Tahun Baru, 27 Disember hingga 6 Januari
 ```

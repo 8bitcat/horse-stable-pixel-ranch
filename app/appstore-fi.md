@@ -46,7 +46,7 @@ Satulahuovat, kypärät, letit ja pintelit kahdessatoista värissä. Voita ruusu
 RAUHALLINEN PAIKKA, JOHON PALATA
 Iloiset hevoset pitävät ratsastustunteja, kun olet poissa, lahja odottaa joka päivä ja joka aamu on uusia tehtäviä. Lyhyitä pelihetkiä, yhdellä kädellä, pystyasennossa. Lisää kavereita kuusinumeroisella koodilla ja katso, kuka voittaa eniten ruusukkeita.
 
-Käsin piirretty pikseligrafiikka, akustisen kitaran ja viulun soundtrack ja vähän bluegrassia, kun ratsastat.
+Käsin piirretty pikseligrafiikka ja tallin pehmeät äänet.
 
 Ei mainoksia, ei loot boxeja eikä seurantaa. Kaikki kymmenen tasoa voi saavuttaa maksamatta. Vapaaehtoiset ostot: Mestaritila-paketti, Vuonohevonen Saga, Kisavaatekaappi, Ratsupaketti, Heinävintti ja Porkkanapussi.
 
@@ -56,4 +56,18 @@ Saatavilla 15 kielellä.
 **Keywords** (max 100)
 ```
 hevonen,hevoset,heppapeli,poni,ratsastus,esteratsastus,talli,varsa,maatila,eläimet,simulaattori
+```
+
+**What's New** (1.1)
+```
+Koko peli on piirretty uudelleen: tila, hevoset, karsinat, rata ja valikot. Sovelluksella on myös uusi kuvake.
+
+UUTTA TEKEMISTÄ
+• Anna hevosille ja varsoille nimet
+• Maastoratsastusta metsässä ja rannalla
+• Vahvista sidettä jokaiseen hevoseen ja näe uusia temppuja
+• Valitse opettajahevonen ja katso oppilaiden ratsastavan laitumella
+• Puhdista kaviot, letitä harja ja pese hevonen
+• Anna kavereille porkkanoita ja kisaa heidän parasta ratsastustaan vastaan haamuna
+• Talviviikko, lunta ja Uudenvuodencup 27. joulukuuta – 6. tammikuuta
 ```

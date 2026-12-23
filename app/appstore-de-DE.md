@@ -46,7 +46,7 @@ Schabracken, Helme, Zöpfe und Bandagen in zwölf Farben. Gewinne Schleifen, um 
 EIN RUHIGER ORT ZUM WIEDERKOMMEN
 Frohe Pferde geben Reitstunden, während du weg bist, jeden Tag wartet ein Bonus und jeden Morgen gibt es neue Aufgaben. Kurze Runden, eine Hand, Hochformat. Füge Freunde mit einem sechsstelligen Code hinzu und schau, wer die meisten Schleifen gewinnt.
 
-Handgezeichnete Pixelgrafik, ein Soundtrack mit Akustikgitarre und Fiedel und ein bisschen Bluegrass beim Reiten.
+Handgezeichnete Pixelgrafik und sanfte Klänge vom Hof.
 
 Keine Werbung, keine Lootboxen und kein Tracking. Alle zehn Stufen sind ohne Bezahlen erreichbar. Optionale Käufe: Meisterhof-Paket, Fjordpferd Saga, Turnier-Garderobe, Reiter-Paket, Heuboden und Karottensack.
 
@@ -56,4 +56,18 @@ Verfügbar in 15 Sprachen.
 **Keywords** (max 100)
 ```
 pferd,pferde,pferdespiel,springreiten,reitstall,fohlen,bauernhof,tiere,turnier,reitschule,gemütlich
+```
+
+**What's New** (1.1)
+```
+Das ganze Spiel ist neu gezeichnet: der Hof, die Pferde, die Boxen, der Parcours und die Menüs. Dazu gibt es ein neues App-Symbol.
+
+NEU IM SPIEL
+• Gib deinen Pferden und Fohlen Namen
+• Ausritte durch den Wald und am Strand entlang
+• Stärke die Bindung zu jedem Pferd und entdecke neue Tricks
+• Wähle ein Lehrpferd und sieh den Schülern auf der Koppel zu
+• Hufe auskratzen, Mähne flechten und dein Pferd baden
+• Schenke Freunden Karotten und reite gegen ihren besten Ritt als Geist
+• Winterwoche mit Schnee und Neujahrs-Cup, 27. Dezember bis 6. Januar
 ```

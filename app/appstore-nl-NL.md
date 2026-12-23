@@ -46,7 +46,7 @@ Zadeldekjes, caps, vlechtjes en bandages in twaalf kleuren. Win rozetten om nieu
 EEN RUSTIGE PLEK OM TERUG TE KOMEN
 Blije paarden geven rijlessen terwijl je weg bent, elke dag wacht er een cadeau en elke ochtend zijn er nieuwe taken. Korte sessies, één hand, staand scherm. Voeg vrienden toe met een code van zes cijfers en kijk wie de meeste rozetten wint.
 
-Handgetekende pixelart, een soundtrack met akoestische gitaar en viool, en een beetje bluegrass als je rijdt.
+Handgetekende pixelart en zachte geluiden van de ranch.
 
 Geen advertenties, geen lootboxen en geen tracking. Alle tien niveaus zijn te halen zonder te betalen. Optionele aankopen: Meesterranch-pakket, Saga het fjordenpaard, Wedstrijdgarderobe, Ruiterpakket, Hooizolder en Zak wortels.
 
@@ -56,4 +56,18 @@ Beschikbaar in 15 talen.
 **Keywords** (max 100)
 ```
 paard,paarden,paardrijden,springen,manege,veulen,boerderij,dieren,simulator,wedstrijd,paardenspel
+```
+
+**What's New** (1.1)
+```
+Het hele spel is opnieuw getekend: de ranch, de paarden, de boxen, het parcours en de menu's. De app heeft ook een nieuw icoon.
+
+NIEUW IN HET SPEL
+• Geef je paarden en veulens een naam
+• Buitenritten door het bos en langs het strand
+• Versterk de band met elk paard en ontdek nieuwe trucjes
+• Kies een lespaard en zie de leerlingen rijden in de wei
+• Hoeven uitkrabben, manen vlechten en je paard wassen
+• Geef vrienden wortels en rijd tegen de geest van hun beste rit
+• Winterweek met sneeuw en de Nieuwjaarscup, 27 december tot en met 6 januari
 ```

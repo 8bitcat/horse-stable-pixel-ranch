@@ -46,7 +46,7 @@ Sottosella, caschi, trecce e fasce in dodici colori. Vinci coccarde per sbloccar
 UN POSTO TRANQUILLO DOVE TORNARE
 I cavalli felici danno lezioni di equitazione mentre sei via, ogni giorno ti aspetta un regalo e ogni mattina ci sono nuove missioni. Sessioni brevi, una mano, in verticale. Aggiungi amici con un codice di sei cifre e scopri chi vince più coccarde.
 
-Pixel art disegnata a mano, una colonna sonora di chitarra acustica e violino e un po' di bluegrass quando cavalchi.
+Pixel art disegnata a mano e suoni delicati del ranch.
 
 Niente pubblicità, niente loot box e nessun tracciamento. Tutti e dieci i livelli si raggiungono senza pagare. Acquisti facoltativi: «Pack Ranch Maestro», «Saga, cavalla fjord», «Guardaroba da gara», «Pack Cavaliere», «Fienile» e «Sacco di carote».
 
@@ -56,4 +56,18 @@ Disponibile in 15 lingue.
 **Keywords** (max 100)
 ```
 cavallo,cavalli,equitazione,ostacoli,scuderia,puledro,fattoria,animali,simulatore,gara,maneggio
+```
+
+**What's New** (1.1)
+```
+Tutto il gioco è stato ridisegnato: il ranch, i cavalli, i box, il percorso e i menu. Anche l'icona dell'app è nuova.
+
+NOVITÀ
+• Dai un nome ai tuoi cavalli e ai puledri
+• Passeggiate nel bosco e lungo la spiaggia
+• Rafforza il legame con ogni cavallo e scopri nuovi trucchi
+• Scegli un cavallo insegnante e guarda gli allievi cavalcare nel prato
+• Pulisci gli zoccoli, intreccia la criniera e fai il bagno al cavallo
+• Dona carote agli amici e sfida il fantasma del loro miglior percorso
+• Settimana d'inverno con la neve e Coppa di Capodanno, dal 27 dicembre al 6 gennaio
 ```

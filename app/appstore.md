@@ -47,7 +47,7 @@ Schabrak, hjälmar, flätor och benlindor i tolv färger. Vinn rosetter för att
 EN LUGN PLATS ATT KOMMA TILLBAKA TILL
 Glada hästar går ridlektioner medan du är borta, en gåva väntar varje dag och det kommer nya uppdrag varje morgon. Korta pass, en hand, stående läge. Lägg till kompisar med en sexsiffrig kod och se vem som vinner flest rosetter.
 
-Handritad pixelgrafik, akustisk gitarr och fiol i stallet, och lite bluegrass när du rider.
+Handritad pixelgrafik och mjuka ljud från gården.
 
 Ingen reklam, inga slumplådor och ingen spårning. Alla tio nivåerna går att nå utan att betala. Valfria köp: Mästargården, Fjordhästen Saga, Tävlingsgarderob, Ryttarpaket, Höskulle och Morotspåse.
 
@@ -57,4 +57,18 @@ Finns på 15 språk.
 **Keywords** (max 100)
 ```
 häst,hästar,ridning,ponny,stall,hästspel,hoppning,gård,föl,djur,mysig,simulator,tävling,ridskola
+```
+
+**What's New** (1.1)
+```
+Hela spelet är omritat: gården, hästarna, boxarna, banan och menyerna. Appen har också en ny ikon.
+
+NYTT ATT GÖRA
+• Döp dina hästar och föl
+• Utritter genom skogen och längs stranden
+• Bygg upp bandet till varje häst och se nya trick
+• Välj en lärarhäst och se eleverna rida i hagen
+• Kratsa hovar, fläta manen och bada hästen
+• Ge morötter till kompisar och rid mot deras bästa ritt som spöke
+• Vinterveckan med snö och Nyårscupen, 27 december till 6 januari
 ```
