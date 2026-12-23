@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "title": "",
-  "zip": "",
-  "sha256": ""
+  "version": "1.0.1",
+  "title": "Ny handritad pixelgrafik i hela spelet",
+  "zip": "app-paket/ranch-1.0.1.zip",
+  "sha256": "79a06186c934b71d34a480841c83f0b5f2ae6ca69561cee0b3f1c087c2cd4899"
 }
