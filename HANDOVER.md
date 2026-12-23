@@ -80,3 +80,10 @@
 Bygge 3 är klart och hanterat. Inga vakter, loopar eller köjobb körs. Koden för omritningen finns bara på grenen
 `omritning` (worktreen), inte på `master`. Radera inte worktreen: butiksbilderna i `app/store/` ligger utanför git.
 Väck sessionen när 1.0 är READY_FOR_SALE (punkt 2 ovan) eller vid ett avslag från Apple (punkt 3).
+
+## Balansen (23 dec 2026, grenen `balans`)
+- Alla siffror ligger i `spel/js/data.js`: `REGLER2` (mål för nya spelare), `FORB` (förbättringarna) och `FOL`.
+- `S.regler` i sparfilen: 1 = gamla mål (alla som hade en rosett före uppdateringen), 2 = nya mål. Ändra aldrig en 1:a till en 2:a.
+- Mätt och I BALANS. Ändras något i `spel/js` måste det mätas om: `node agent.mjs horsestablepixelranch --fron 3 --samtidigt 2`
+  och `node krav.mjs horsestablepixelranch` i `C:\GamesProjects\balansagenten`.
+- **Släpps som självuppdatering 1.1.1 först när appversion 1.1 är godkänd och ute.** Koden har `NYTT = true`.

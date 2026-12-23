@@ -79,6 +79,8 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     await tryck(new RegExp('^' + id + '$'), 600); await bild('meny-' + namn);
     if(namn === 'hastar'){ await tryck(/^flik_kop$/, 400); await bild('meny-hastar-kop'); await tryck(/^flik_folf$/, 400); await bild('meny-hastar-fol'); }
     if(namn === 'tavla'){ await tryck(/^flik_helg$/, 400); await bild('meny-tavla-helg'); }
+    if(namn === 'bygg'){ await p.evaluate(() => window.SPEL.mynt(500)); await tryck(/^flik_forb$/, 400); const f0 = await p.evaluate(() => window.SPEL.S().forb.bana | 0); await tryck(/^forb_bana_k$/, 500); await bild('meny-bygg-forbattra');   // balansen: förbättringar för mynt
+      if((await p.evaluate(() => window.SPEL.S().forb.bana | 0)) !== f0 + 1) fel.push('förbättringen köptes inte'); }
     await stang(); await p.evaluate(() => { const C = window.SPEL.C; if(C.scen !== 'gard'){ C.scen = 'gard'; } }); await p.waitForTimeout(200);
   }
   await tryck(/^meny$/, 500); await bild('meny-meny'); await stang();

@@ -23,7 +23,7 @@ const slump = (a) => a[Math.floor(Math.random() * a.length)];
 function nyttSpel(){
   const nu = Date.now();
   return {
-    v: 1, mynt: 250, niva: 0, rosetter: { tot: 0, bla: 0, rod: 0, gul: 0, regnbage: 0 }, nivaStat: { trana: 0 },
+    v: 1, regler: 2, forb: {}, mynt: 250, niva: 0, rosetter: { tot: 0, bla: 0, rod: 0, gul: 0, regnbage: 0 }, nivaStat: { trana: 0 },
     tot: { trana: 0, tavla: 0, skota: 0, fol: 0, mynt: 0 },
     hastar: [{ id: 1, namn: 'Kanel', ras: 'ponny', pals: 'fux', stats: [...D.RASER.ponny.bas], behov: { mat: 38, ren: 30, glad: 55 },
       godsel: 2, godselT: 0, smuts: [1, 1, 0, 1, 1, 0, 1, 0], t: nu, hjartan: 0, ut: { schabrak: 'rod', flator: null, lindor: null }, box: 0, rosetter: 0, morot: { dag: '', n: 0 } }],
@@ -33,8 +33,10 @@ function nyttSpel(){
   };
 }
 let S, befintlig = false;
-try { const r = Q.has('ny') ? null : localStorage.getItem(KEY); if(r){ S = Object.assign(nyttSpel(), JSON.parse(r)); befintlig = true; } } catch { /* ok */ }
+try { const r = Q.has('ny') ? null : localStorage.getItem(KEY); if(r){ const sp = JSON.parse(r); S = Object.assign(nyttSpel(), sp); befintlig = true;
+  if(!sp.regler) S.regler = S.niva > 0 || S.rosetter.tot > 0 ? 1 : 2; } } catch { /* ok */ }   // sparfiler från före 1.1.1 behåller sina mål
 if(!S) S = nyttSpel();
+if(S.regler === 2) D.anvandRegler2();
 if(!S.cup) S.cup = {};
 if(S.kop.ryttarpaket) S.farger.rosettguld = true;   // m14/p4: den som redan köpt Ryttarpaketet får också guldschabraket
 const T = { fx: [], flyg: [], vandrare: new Map(), anim: new Map(), lopp: null, box: null, verktyg: null, ko: [], tipsNu: null, skak: 0, studs: 0 };
@@ -100,7 +102,10 @@ export function folPals(a, b){
   const pa = a.pals === 'saga' ? 'black' : a.pals, pb = b.pals === 'saga' ? 'black' : b.pals;
   const mojliga = Object.entries(D.BARA_FOL).filter(([f, [x, y]]) => pa === f || pb === f || (pa === x && pb === y) || (pa === y && pb === x)).map(([f]) => f);
   const r = Math.random();
-  if(mojliga.length && r < 0.35) return mojliga[Math.floor(Math.random() * mojliga.length)];
+  // tur ska inte stoppa den sista nivån: efter två föl utan den färg som saknas får det tredje den
+  const nya = mojliga.filter((f) => !S.pals[f]);
+  if(nya.length){ if(r < 0.35 || (S.folMiss | 0) >= 2){ S.folMiss = 0; return nya[Math.floor(Math.random() * nya.length)]; } S.folMiss = (S.folMiss | 0) + 1; }
+  else if(mojliga.length && r < 0.35) return mojliga[Math.floor(Math.random() * mojliga.length)];
   const saknas = D.PALSBOK.filter((p) => !S.pals[p] && !D.BARA_FOL[p]);
   if(saknas.length && r > 0.75){ const vikt = saknas.map((p) => 4 - Math.min(3, D.PALS[p].sall)); let x = Math.random() * vikt.reduce((s, v) => s + v, 0); for(let i = 0; i < saknas.length; i++){ x -= vikt[i]; if(x <= 0) return saknas[i]; } return saknas[0]; }
   return Math.random() < 0.5 ? pa : pb;
@@ -113,6 +118,19 @@ function folTick(nu){
 
 // ---------- mynt ----------
 export function mynt(n, kalla){ S.mynt += n; if(n > 0 && kalla !== 'kop'){ S.tot.mynt += n; } }
+// förbättringarna: S.forb = { id: antal steg }. En byggnad går att förbättra när den är klar, ridskolan när den har öppnat.
+export function forbLista(){ const l = [...Object.entries(D.FORB.saker), ...D.BYGGORDNING.map((id) => [id, D.BYGG[id]])];
+  return l.map(([id, d], nr) => { const n = S.forb[id] | 0, tak = D.forbTak(d.niva, S.niva), max = D.forbTak(d.niva, 9);
+    return { id, namn: d.namn, ikon: d.ikon || 'bygg', n, tak, max, finns: D.BYGG[id] ? byggKlar(id) : d.niva <= S.niva, pris: n < max ? D.forbPris(d.niva, n, nr) : 0 }; }).filter((f) => f.finns); }
+export const forbAntal = () => Object.values(S.forb).reduce((a, b) => a + b, 0);
+export const gardBonus = () => 1 + forbAntal() * D.FORB.bonus;
+export function forbattra(id){ const f = forbLista().find((q) => q.id === id); if(!f || f.n >= f.tak || !betala(f.pris, 'forb', L(f.namn))) return false;
+  S.forb[id] = f.n + 1; P.h('forbattring', { id, steg: f.n + 1 }); ljud('bygg'); spara(); return true; }
+// högst ett erbjudande som visar sig självt per spelpass (en ny start, eller tillbaka efter en halvtimme)
+let erbjPass = 0, gomd = 0;
+export const erbjFritt = () => erbjPass < D.ERBJ_PASS;
+export const erbjTa = () => { erbjPass++; };
+document.addEventListener('visibilitychange', () => { if(document.hidden) gomd = Date.now(); else if(gomd && Date.now() - gomd > 30 * 60e3) erbjPass = 0; });
 let bristVisad = false;
 export function betala(n, varfor, namn){   // namn: vad som kostar (u5: «Arab kostar 3 200»)
   if(S.mynt < n){ ljud('nej'); const saknas = Math.ceil(n - S.mynt);
@@ -170,7 +188,7 @@ export const lektionNiva = () => S.niva >= D.LEKTION.niva;
 export function larare(){ const l = vuxna().filter((h) => h.box >= 0); return l.find((h) => h.id === S.lektion.larare) || l[0] || null; }
 export const lektionTimmar = () => Math.min(D.LEKTION.maxTim, (Date.now() - S.lektion.t) / 3600e3);
 export function lektionKassa(){ if(!lektionNiva()) return 0; const glada = vuxna().filter((h) => h.box >= 0 && h.behov.glad >= 50).length, lh = larare();
-  return Math.floor(lektionTimmar() * (glada + (NYTT && lh && lh.behov.glad >= 50 ? D.LEKTION.larare : 0)) * D.LEKTION.perTim); }
+  return Math.floor(lektionTimmar() * (glada + (NYTT && lh && lh.behov.glad >= 50 ? D.LEKTION.larare : 0)) * D.LEKTION.perTim * gardBonus()); }
 export function hamtaLektion(x, y){ const n = lektionKassa(); if(n <= 0){ toast(L(['The riding school till is empty. Happy horses earn lesson money.', 'Ridskolans kassa är tom. Glada hästar tjänar pengar på lektioner.']), 'lektion'); return; }
   mynt(n); S.lektion.t = Date.now(); flyg(x, y, 'mynt', 0, 6); fx({ typ: 'mynt', skarm: true, x, y, v: n }); const lh = larare(); if(lh && NYTT) geHjartan(lh, 2); spara(); }
 const lektionPagar = () => NYTT && lektionNiva() && S.guide.klar && !natt();
@@ -185,6 +203,7 @@ export function malVarde(m){
     case 'trana': return [S.nivaStat.trana, m.n];
     case 'klass': return [S.klass[m.id] ? 1 : 0, 1];
     case 'fol': return [S.tot.fol, m.n];
+    case 'forb': return [forbAntal(), m.n];
     case 'pals': return [D.PALSBOK.filter((p) => S.pals[p]).length, m.n];
   }
   return [0, 1];
@@ -198,12 +217,13 @@ export function malText(m){
     case 'trana': return L(['Train {0} times', 'Träna {0} gånger'], m.n);
     case 'klass': return L(['Win a rosette in {0}', 'Vinn en rosett i {0}'], L(D.KLASSER.find((k) => k.id === m.id).namn));
     case 'fol': return L(['A foal is born', 'Ett föl föds']);
+    case 'forb': return L(['Make {0} improvements on the farm', 'Gör {0} förbättringar på gården'], m.n);
     case 'pals': return L(['{0} colours in the coat book', '{0} färger i pälsboken'], m.n);
   }
   return '';
 }
 export const malKlara = () => D.NIVAER[S.niva].mal.filter((m) => { const [a, b] = malVarde(m); return a >= b; }).length;
-export const nivaKlar = () => S.niva < D.NIVAER.length - 1 && malKlara() >= 3;
+export const nivaKlar = () => S.niva < D.NIVAER.length - 1 && malKlara() >= D.NIVAER[S.niva].mal.length;
 export const gardNamn = () => L(D.NIVAER[S.niva].namn);
 export function nastaNiva(tvinga = false){   // tvinga: bara testerna och butiksbilderna
   if(S.niva >= D.NIVAER.length - 1 || (!tvinga && !nivaKlar())) return;
@@ -222,7 +242,7 @@ function koTick(){
   if(C.modal || !T.ko.length || C.scen !== 'gard' || (!S.guide.klar && !['nyNiva'].includes(T.ko[0].typ))) return;
   if(T.svep || C.t - (T.scenT || 0) < 1.2) return;   // a9: gården hinner synas en stund innan en ruta öppnas av sig själv
   const k = T.ko.shift();
-  if(['notis', 'erbjudande', 'saga'].includes(k.typ)){ if(autoRutor >= 1) return; autoRutor++; }   // högst en egen ruta per start
+  if(['notis', 'erbjudande', 'saga'].includes(k.typ)){ if(autoRutor >= 1 || (k.typ === 'erbjudande' && !erbjFritt())) return; autoRutor++; if(k.typ === 'erbjudande') erbjTa(); }   // högst en egen ruta per start
   M.oppna(k.typ, k.o);
 }
 
@@ -618,7 +638,7 @@ function verktyg(h, id, bx, by){
   else if(id === 'vatten'){ T.fx.push({ box: true, verk: 'vatten', x: bx, y: by, tx: B.hink[0] + 14, ty: B.hink[1], t: 0, liv: 0.5 }); ljud('vatten');
     setTimeout(() => { T.hink = 4.2; T.boxAnim = { typ: 'drick', t: 0, dur: 3.6 }; h.behov.mat = Math.min(100, h.behov.mat + D.SKOTSEL.vatten.mat); h.behov.glad = Math.min(100, h.behov.glad + 4); belona(h, 'vatten', B.hink[0], B.hink[1]); }, 500); }
   else if(id === 'morot'){ const d = dagStr(); if(h.morot.dag !== d) h.morot = { dag: d, n: 0 };
-    if(h.morot.n >= D.SKOTSEL.morot.perDag){ if(S.morotExtra > 0){ S.morotExtra--; h.morot.n--; } else { ljud('nej'); if(S.guide.klar && S.sessioner >= 2) M.oppna('morotSlut', { id: h.id }); else toast(L(['No more carrots today. New ones come tomorrow!', 'Inga fler morötter i dag. Nya kommer i morgon!']), 'morot'); return; } }
+    if(h.morot.n >= D.SKOTSEL.morot.perDag){ if(S.morotExtra > 0){ S.morotExtra--; h.morot.n--; } else { ljud('nej'); if(S.guide.klar && S.sessioner >= 2 && erbjFritt()) M.oppna('morotSlut', { id: h.id }); else toast(L(['No more carrots today. New ones come tomorrow!', 'Inga fler morötter i dag. Nya kommer i morgon!']), 'morot'); return; } }
     h.morot.n++; T.fx.push({ box: true, verk: 'morot', x: bx, y: by, tx: mx, ty: my, t: 0, liv: 0.55 });
     setTimeout(() => { ljud('mums'); T.boxAnim = { typ: 'tugg', t: 0, dur: 1.8 }; h.behov.glad = Math.min(100, h.behov.glad + D.SKOTSEL.morot.glad); h.behov.mat = Math.min(100, h.behov.mat + D.SKOTSEL.morot.mat); geHjartan(h, 2); belona(h, 'morot', mx, my); guideHandling('morot'); }, 550); }
   else if(id === 'borste'){ if(!h.smuts.some(Boolean)){ T.glans = 1.2; ljud('borste'); toast(L(['The coat already shines!', 'Pälsen glänser redan!']), 'borste'); return; }
@@ -773,7 +793,7 @@ function loppKlart(){
   const okning = [0, 1, 2].map((i) => { const s = h.stats[i], plus = Math.max(1, Math.round((st[i] ? 3 : 1) * (1 - s / 115))); h.stats[i] = Math.min(100, s + plus); return plus; });
   const res = { loppTyp: Lp.typ, hast: h.id, stjarnor: st, okning, riv: Lp.res.riv, perfekt: Lp.res.perfekt, n, tid: Lp.tid, klass: Lp.klass };
   if(Lp.typ === 'tran' || Lp.typ === 'spoke'){
-    const antal = st.filter(Boolean).length, m = D.TRANING.mynt[antal]; res.mynt = m; mynt(m);
+    const antal = st.filter(Boolean).length, m = Math.round(D.TRANING.mynt[antal] * gardBonus()); res.mynt = m; mynt(m);
     S.tot.trana++; S.nivaStat.trana++; S.dag.st.trana++;
     if(Lp.typ === 'spoke') spokeResultat(Lp, h, res); else P.h('traning_klar', { stjarnor: antal, riv: Lp.res.riv, guide: Lp.guide ? 1 : 0 });   // p1
     if(antal === 3) P.gladtOgonblick('tre_stjarnor', S.speldagar.length);
@@ -787,13 +807,13 @@ function loppKlart(){
     if(plac <= 3){
       const typ = cup ? cup.rosett : D.ROSETTER[plac];
       S.rosetter.tot++; S.rosetter[typ] = (S.rosetter[typ] || 0) + 1; h.rosetter++; res.rosett = typ;
-      res.mynt = Math.round((cup ? prisBas / plac : k.pris[plac - 1]) * arena); mynt(res.mynt);
+      res.mynt = Math.round((cup ? prisBas / plac : k.pris[plac - 1]) * arena * gardBonus()); mynt(res.mynt);
       if(k) S.klass[k.id] = true;
       if(!S.forstaVinst){ S.forstaVinst = true; P.h('forsta_vinst'); }
       for(const [id, f] of Object.entries(D.FARGER)) if(f.las === 'rosett' && S.rosetter.tot >= f.n && !S.farger[id]){ S.farger[id] = true; res.nyFarg = id; }
       P.gladtOgonblick('rosett', S.speldagar.length);
       if(plac === 1) ljud('fanfar');
-    } else { res.mynt = Math.round((k ? k.pris[2] : prisBas / 3) * 0.15); mynt(res.mynt); }
+    } else { res.mynt = Math.round((k ? k.pris[2] : prisBas / 3) * 0.15 * gardBonus()); mynt(res.mynt); }
     if(Lp.typ === 'helg') S.helg = dagStr(); else if(cup) S.cup[cup.id] = dagStr();
     P.h('tavling', { klass: Lp.klass || Lp.typ, plac });
   }
@@ -954,10 +974,10 @@ function dressyrKlar(Dr){ const h = hast(Dr.hast), k = DRKL(Dr.klass), pct = dre
   const res = { loppTyp: 'dressyr', hast: h.id, klass: k.id, pct, plac, res: { ...Dr.res }, lydnad: plus };
   S.tot.dressyr = (S.tot.dressyr | 0) + 1; S.dag.st.tavla++;
   if(plac){ const typ = D.ROSETTER[plac]; S.rosetter.tot++; S.rosetter[typ] = (S.rosetter[typ] || 0) + 1; h.rosetter++; res.rosett = typ; (S.dressyr ||= {})[k.id] = true;
-    res.mynt = Math.round(k.pris[plac - 1] * arena);
+    res.mynt = Math.round(k.pris[plac - 1] * arena * gardBonus());
     for(const [id, f] of Object.entries(D.FARGER)) if(f.las === 'rosett' && S.rosetter.tot >= f.n && !S.farger[id]){ S.farger[id] = true; res.nyFarg = id; }
     if(plac === 1) ljud('fanfar'); else ljud('applad'); }
-  else { res.mynt = Math.round(k.pris[2] * 0.15); ljud('applad'); }
+  else { res.mynt = Math.round(k.pris[2] * 0.15 * gardBonus()); ljud('applad'); }
   mynt(res.mynt); T.senastRes = res; P.h('dressyr_klar', { klass: k.id, pct: Math.round(pct), plac }); spara(); P.tillServern();
   M.oppna('dressyrKlar', res); }
 // var hästen står och vad den gör vid tiden t
@@ -1172,6 +1192,7 @@ function ritaHud(){
   else if(arHelg() && S.guide.klar) lista.push(['sidHelg', 'helg', L(['Weekend Cup', 'Helgcupen']), !helgKlar(), () => M.oppna('tavla', { flik: 'helg' })]);
   else if(lektionNiva()){ const n = lektionKassa(); lista.push(['sidLektion', 'lektion', n > 0 ? tal(n) : L(['Lessons', 'Lektioner']), n >= 50, (xx, yy) => NYTT ? M.oppna('ridskola') : hamtaLektion(xx, yy)]);
     if(NYTT && !C.modal && !T.tipsNu) tips('ridskola', L(['The riding school is open! Choose a teacher horse and collect the lesson money here.', 'Ridskolan har öppnat! Välj en lärarhäst och hämta lektionspengarna här.']), 'sidLektion'); }
+  if(!C.modal && !T.tipsNu && S.rosetter.tot > 0 && S.tips.tavla && !forbAntal() && forbLista().some((f) => S.mynt >= f.pris)) tips('forb', L(['Improve the farm for coins under Build. Every step gives you more coins!', 'Förbättra gården för mynt under Bygg. Varje steg ger dig mer mynt!']), 'navBygg');
   const gap = (C.W - lista.length * d) / (lista.length + 1);
   lista.forEach(([id, ik, et, prick, fn], i) => rundKnapp(id, Math.round(gap + i * (d + gap)), ry, d, 'vit', ik, et, (xx, yy) => { ljud('oppna'); fn(xx, yy); }, { prick }));
 }
@@ -1188,7 +1209,7 @@ function ritaBricka(){
   nav.forEach(([id, ik, f, et, fn], i) => rundKnapp(id, Math.round(gap + i * (d + gap)), y + 8, d, f, ik, et, () => { ljud('oppna'); fn(); },
     { prick: (id === 'navButik' && startpaketAktivt()) || (id === 'navBygg' && kanBygga()) || (id === 'navTavla' && S.guide.klar && ((arHelg() && !helgKlar()) || (sasongCup() && !cupKlar(sasongCup())))) }));
 }
-const kanBygga = () => D.BYGGORDNING.some((id) => !S.bygg[id] && D.BYGG[id].niva <= S.niva && S.mynt >= D.BYGG[id].pris) || (S.boxar < boxTak() && !S.boxBygger && S.mynt >= D.boxPris(S.boxar));
+const kanBygga = () => D.BYGGORDNING.some((id) => !S.bygg[id] && D.BYGG[id].niva <= S.niva && S.mynt >= D.BYGG[id].pris) || (S.boxar < boxTak() && !S.boxBygger && S.mynt >= D.boxPris(S.boxar)) || forbLista().some((f) => f.n < f.tak && S.mynt >= f.pris);
 
 // =====================================================================================================================
 // GUIDEN: spelaren gör varje steg (1c, K14, K15)
@@ -1302,7 +1323,7 @@ window.addEventListener('keydown', (e) => { if(e.code === 'Space' && C.scen === 
 
 // ---------- erbjudandet (K23) ----------
 function kollaErbjudande(){
-  if(S.kop.ryttarpaket || S.kop.mastargard || S.startpaket.visad || S.sessioner < 3 || !S.guide.klar || S.rosetter.tot < 1) return;
+  if(S.kop.ryttarpaket || S.kop.mastargard || S.startpaket.visad || S.sessioner < 3 || !S.guide.klar || S.rosetter.tot < 1 || !erbjFritt()) return;
   S.startpaket.visad = Date.now(); ko('erbjudande'); spara();   // p1: erbjudande_visat skickas när rutan syns, inte här
 }
 // p6: Ryttarpaketet kan visas på resultatskärmen efter en vinst: från pass 3, efter första rosetten, och bara medan erbjudandet gäller
@@ -1382,7 +1403,7 @@ S.sessioner++; dagen();
 P.startaStats(befintlig);
 M.init({ spara, flyg, fest, mynt, betala, byggStart, boxStart, nyHast, ledigBox, folPals, oppnaBox, forsokLopp, tillbakaFranLopp, avbrytLopp, valjTrana,
   malVarde, malText, malKlara, nivaKlar, nastaNiva, gardNamn, uppdragVarde, guideStart, guideHoppa, startpaketAktivt, kanRida, byggKlar, boxTak, stjarnor,
-  NYTT, DRESSYR, snittBehov, vuxna, hast, larare, forsokUtritt, lektionTimmar, arHelg, helgKlar, dagStr, bandNiva, idag, sasong, sasongCup, cupFor, cupKlar, rosettTyper, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart,
+  NYTT, DRESSYR, snittBehov, vuxna, hast, larare, forsokUtritt, lektionTimmar, arHelg, helgKlar, dagStr, bandNiva, idag, sasong, sasongCup, cupFor, cupKlar, rosettTyper, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart, forbLista, forbAntal, gardBonus, forbattra, erbjFritt, erbjTa,
   forsokDressyr, dressyrNamn, dressyrSteg, forsokSpoke, spokeNamn, spokenPa, spokeBattre, kompisLista, geMorot });
 P.startaButik(() => {});
 P.startaNotiser({ lage: () => { const f = S.hastar.filter((h) => h.fol).sort((a, b) => a.vuxen - b.vuxen)[0];

@@ -121,7 +121,8 @@ export const BYGGORDNING = ['sadel', 'bete', 'ridhus', 'folstall', 'bassang', 'a
 export const BOXAR_MAX = 8;
 export const boxPris = (n) => [0, 0, 400, 900, 1800, 3200, 5200, 8000][n] ?? 9999;   // n = antal boxar man har nu
 export const boxTid = (n) => [0, 0, 10, 60, 180, 420, 900, 1800][n] ?? 1800;
-export const FOL = { pris: 800, tim: 24, forstaTim: 2 };   // första fölet växer upp på 2 timmar, sedan ett dygn
+export const FOL = { pris: 800, tider: [2, 6, 24] };   // första fölet växer upp på 2 timmar, det andra på 6, sedan ett dygn
+export const folTim = (fodda) => FOL.tider[Math.min(fodda | 0, FOL.tider.length - 1)];
 export const LEKTION = { perTim: 8, maxTim: 8, niva: 2, larare: 1 };   // ridskolan: varje glad häst tjänar 8 mynt i timmen, kassan rymmer 8 h; s4: lärarhästen tjänar en gång till
 
 // ---------- gårdsnivåerna (TIO, från Två boxar till Mästargården) ----------
@@ -139,6 +140,22 @@ export const NIVAER = [
   { namn: ['Champion Farm', 'Mästarstallet'],      mal: [{ typ: 'rosetter', n: 46 }, { typ: 'klass', id: 's' }, { typ: 'boxar', n: 7 }] },
   { namn: ['Master Ranch', 'Mästargården'],        mal: [{ typ: 'rosetter', n: 60 }, { typ: 'klass', id: 'gp' }, { typ: 'pals', n: 10 }] },
 ];
+// ---------- balansen (mäts med C:/GamesProjects/balansagenten, node agent.mjs horsestablepixelranch) ----------
+// Två regler: 1 = målen ovan, för den som hade vunnit en rosett före 1.1.1 (ingen påbörjad nivå blir längre). 2 = nya spelare:
+// fler rosetter per nivå och ett fjärde mål, förbättringar, så att gården räcker i tre veckor med 20 minuter om dagen.
+export const REGLER2 = { rosetter: [1, 22, 50, 85, 125, 165, 230, 315, 400, 480], forb: [0, 6, 14, 26, 38, 50, 70, 92, 120, 160], farger: { gron: 12, gul: 70, lila: 200, rosa: 272 }, arena: 68000, pals: 5 };
+export function anvandRegler2(){
+  NIVAER.forEach((n, i) => { for(const m of n.mal) if(m.typ === 'rosetter') m.n = REGLER2.rosetter[i]; if(REGLER2.forb[i]) n.mal.push({ typ: 'forb', n: REGLER2.forb[i] }); });
+  for(const [f, n] of Object.entries(REGLER2.farger)) FARGER[f].n = n;
+  BYGG.arena.pris = REGLER2.arena; NIVAER[7].mal.find((m) => m.typ === 'pals').n = REGLER2.pals;
+}
+// Förbättringar: det man har på gården förbättras i steg för mynt. steg[i] = så många nya steg per sak som gårdsnivån i öppnar,
+// pris[i] = vad ett sådant steg kostar (ungefär tre tävlingar i nivåns bästa klass), bonus = mer mynt per steg från tävlingar, träning och lektioner.
+export const FORB = { steg: [2, 2, 2, 2, 2, 2, 3, 3, 4, 5], pris: [150, 330, 700, 900, 2000, 2400, 5200, 13000, 42000, 60000], bonus: 0.01,
+  saker: { bana: { namn: ['Training course', 'Träningsbana'], niva: 0, ikon: 'trana' }, stall: { namn: ['The stable', 'Stallet'], niva: 0, ikon: 'box' }, skola: { namn: ['Riding school', 'Ridskolan'], niva: 2, ikon: 'lektion' } } };   // och de sex byggnaderna i BYGG
+export const forbTak = (oppnar, niva) => FORB.steg.slice(oppnar, niva + 1).reduce((a, b) => a + b, 0);
+export function forbPris(oppnar, steg, nr){ let i = oppnar, kvar = steg; while(i < 9 && kvar >= FORB.steg[i]) kvar -= FORB.steg[i++]; return Math.round(FORB.pris[i] * (1 + (nr % 3) * 0.1) / 10) * 10; }
+export const ERBJ_PASS = 1;   // högst så många erbjudanden som visar sig själva per spelpass, alla sorter ihopräknade
 export const GARDNAMN = ['Cinnamon Valley', 'Kaneldalen'];
 
 // ---------- utrustning (garderoben) ----------
