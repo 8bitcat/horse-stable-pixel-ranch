@@ -2,7 +2,8 @@
 
 ## Läget
 - **1.0 är ute i App Store.** Självuppdateringen **1.0.1** (den omritade grafiken) är ute sedan 23 dec 08:33.
-- **1.1** (det nya innehållet, ny ikon, nya bilder och texter) byggs i byggkön som bygg:411. Uppladdning tidigast 09:10.
+- **1.1 bygge 4** (det nya innehållet, ny ikon, nya bilder och texter) är inskickad 23 dec 11:22, inskick 5fdfa16d-89c1-41f4-a2f7-db00ee5cd852, AFTER_APPROVAL. TestFlight: IN_BETA_TESTING, Carl INSTALLED. 0 ljudfiler i ipa:n.
+- Spelet har ingen Game Center, så inga sådana bilder ska bytas.
 - Servern är driftsatt med `/morot` och `/spoke` (23 dec).
 - Grenen `omritning` är pushad till `origin/master`.
 

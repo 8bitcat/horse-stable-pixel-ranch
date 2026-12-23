@@ -87,3 +87,4 @@ Provkört i Playwright vid 390×844 (sv, en, de) och 430×932 (fi), som ny spela
 | 2026-12-23 | AI-ljudet (3 låtar, 25 effekter) och dressyren är avstängda i både 1.0.1 och 1.1. Syntljudet används. Filerna ligger kvar i spel/audio, och app/build.mjs och ios-linux/bygg.sh stoppar dem tills spel/audio/GODKANT.md är incheckad | Carl har inte godkänt ljudet, och dressyren går i takt med tävlingslåten |
 | 2026-12-23 | Butikstexterna på 15 språk lovar inte längre gitarr, fiol och bluegrass | Musiken finns inte i appen än (2.3 Accurate Metadata) |
 | 2026-12-23 | Integritetssidan nämner nu morötter och spökritt (vad servern sparar och vad kompisar ser) | s7 följer med i 1.1 |
+| 2026-12-23 | 1.1 bygge 4 inskickad (5fdfa16d). Nya butiksbilder på 15 språk följer med versionen | Rekommenderade val, AFTER_APPROVAL |
