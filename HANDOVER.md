@@ -1,3 +1,23 @@
+# Överlämning – Horse Stable: Pixel Ranch (23 dec 2026)
+
+## Läget
+- **1.0 är ute i App Store.** Självuppdateringen **1.0.1** (den omritade grafiken) är ute sedan 23 dec 08:33.
+- **1.1** (det nya innehållet, ny ikon, nya bilder och texter) byggs i byggkön som bygg:411. Uppladdning tidigast 09:10.
+- Servern är driftsatt med `/morot` och `/spoke` (23 dec).
+- Grenen `omritning` är pushad till `origin/master`.
+
+## VÄNTAR PÅ CARL: AI-ljudet
+- 3 låtar och 25 effekter ligger i `spel/audio` och är **inte godkända**. De har bara funnits i TestFlight 1.0 (3), aldrig hos spelarna.
+- Spelet använder syntljuden. Dressyren är också avstängd (`DRESSYR = false`), eftersom den går i takt med tävlingslåten.
+- När Carl har godkänt: checka in `spel/audio/GODKANT.md` (datum och hans ord), sätt `DRESSYR = true` och släpp i nästa appversion.
+
+## Efter att 1.1 är godkänd
+- p7 (PPO) och p8 (Vinterpaketet) står kvar som väntande i tornet.
+- Självuppdateringar: `node tools/slapp.mjs 1.1.x "…"`. Släpp ingen medan 1.1 granskas, eftersom `NYTT = true` nu ligger i koden.
+
+---
+# Äldre överlämning (22 dec)
+
 # Överlämning – Horse Stable: Pixel Ranch (22 dec 2026)
 
 ## Läget
