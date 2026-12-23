@@ -1,6 +1,6 @@
 {
-  "version": "1.1.1",
-  "title": "Förbättra gården steg för steg, fler mål och gladare dagliga gåvor",
-  "zip": "app-paket/ranch-1.1.1.zip",
-  "sha256": "a2761a9f30dbbba90e0c5a1c27a2430bf3b0575d75324dc59df2e97e481b8364"
+  "version": "1.1.2",
+  "title": "Safer purchases",
+  "zip": "app-paket/ranch-1.1.2.zip",
+  "sha256": "9d6b0f85dce24d7c5de293b8990a1ff3a259185de195454e7a0eb73fb75ffbd6"
 }
