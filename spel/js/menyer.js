@@ -6,7 +6,7 @@ import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import * as D from './data.js';
 import { C, FARG, kn, upptagen, text, bredd, stycke, ikon, bild, bildFot, panel, rundKnapp, knapp, matare, toast, tal, tid, radbryt } from './ui.js';
 import * as P from './plattform.js';
-import { VERSION, APP_STORE_ID } from './config.js';
+import { VERSION, APP_STORE_ID, NYTT, DRESSYR } from './config.js';
 import { installning, satt as sattLjud } from './ljud.js';
 
 let F = {};
@@ -16,6 +16,7 @@ const ljud = (n) => C.ljud(n);
 const hex = (f) => (f && D.FARGER[f] ? D.FARGER[f].hex : null);
 
 export function oppna(typ, o = {}){
+  if(typ === 'namn' && !NYTT){ if(o.sedan) oppna(...o.sedan); else C.modal = null; return; }   // namnrutan hör till 1.1
   C.modal = { sk: 0, skMax: 0, ...o, typ };
   if(typ === 'butik') P.h('butik_oppnad', { fran: o.fran || o.flik || 'meny' });
   // s7: kompislistan hämtas när rutan öppnas, högst var 10:e minut (ingen polling); nya morötter blir extra morötter
@@ -154,7 +155,7 @@ const TYPER = {
       for(const h of s.hastar){
         const p = G.portratt({ ras: h.ras, pals: h.pals, fol: !!h.fol, flator: hex(h.ut.flator) });
         const under = h.fol ? L(['Foal · grown in {0}', 'Föl · vuxen om {0}'], tid((h.vuxen - Date.now()) / 1000)) : `${L(D.RASER[h.ras].namn)} · ${L(D.PALS[h.pals].namn)}` + (h.rosetter ? ' · ' + (h.rosetter === 1 ? L(['1 rosette', '1 rosett']) : L(['{0} rosettes', '{0} rosetter'], h.rosetter)) : '')
-          + ' · ' + L(['bond {0}/5', 'band {0}/5'], F.bandNiva(h));   // s3
+          + (NYTT ? ' · ' + L(['bond {0}/5', 'band {0}/5'], F.bandNiva(h)) : '');   // s3
         const kt = h.fol ? null : L(['Care', 'Sköt om']), o = { id: 'hast_' + h.id, farg: 'brun' }, { ext, H } = hastRadMatt(h, p, under, kt, o);
         rader.push(R(H, (x, y, w) => {
           rad(x, y, w, H, p, h.namn, under, kt, () => { C.modal = null; F.oppnaBox(h.id); }, { ...o, mitt: 46 + ext / 2 });
@@ -252,7 +253,7 @@ const TYPER = {
     if(kopTillat() && !s.kop.garderob) rader.push(R(70, (x, y, w) => rad(x, y, w, 70, 'kop_garderob', L(D.KOP.garderob.namn), L(['12 colours for the show', '12 färger till tävlingen']), P.prisText('garderob'), () => kopa('garderob', 'tavla'), { id: 'tavGarderob', farg: 'gul' })));
     if(kopTillat() && !s.kop.garderob && !m.garderobVisad){ m.garderobVisad = true; P.h('erbjudande_visat', { kop: 'garderob', fran: 'tavla' }); }
     const sc = F.sasongCup();
-    ark(L(['Shows', 'Tävla']), 'tavla', rader, { flikar: [['klass', L(['Classes', 'Klasser'])], ['dressyr', L(['Dressage', 'Dressyr'])], ['helg', L(D.HELGCUP.namn)], ...(sc ? [[sc.id, L(sc.namn)]] : [])], huvud, hog: true });
+    ark(L(['Shows', 'Tävla']), 'tavla', rader, { flikar: [['klass', L(['Classes', 'Klasser'])], ...(DRESSYR ? [['dressyr', L(['Dressage', 'Dressyr'])]] : []), ['helg', L(D.HELGCUP.namn)], ...(sc ? [[sc.id, L(sc.namn)]] : [])], huvud, hog: true });
   },
   // ---------- resultatet efter ett lopp ----------
   resultat(m){
@@ -680,15 +681,15 @@ const TYPER = {
       rader.push(R(H, (x, y, w) => rad(x, y, w, H, 'morot', rub, under, null, null, { markerad: !!m.nyaMoroter }))); }
     // kompisarna: nivå, dagens tävlingar, om de rider nu, och en morot att ge (en per kompis och dag)
     for(const f of l){ const under = L(['Level {0}', 'Nivå {0}'], f.rang || 1) + (f.idag?.stjarnor ? ' · ' + L(['{0} shows today', '{0} tävlingar i dag'], f.idag.stjarnor) : '') + (f.inne ? ' · ' + L(['riding now', 'rider nu']) : '');
-      const kt = f.morot ? '✓' : L(['Give', 'Ge']), o = { id: 'morot_' + f.kod, knappIkon: f.morot ? null : 'morot', farg: 'gul' }, H = 64 + radExtra(W0(), 'kompisar', f.namn || f.kod, under, kt, o);
-      rader.push(R(H, (x, y, w) => rad(x, y, w, H, f.inne ? 'hjarta' : 'kompisar', f.namn || f.kod, under, f.morot ? '✓' : L(['Give', 'Ge']), () => {
+      const kt = !NYTT ? null : f.morot ? '✓' : L(['Give', 'Ge']), o = { id: 'morot_' + f.kod, knappIkon: f.morot ? null : 'morot', farg: 'gul' }, H = 64 + radExtra(W0(), 'kompisar', f.namn || f.kod, under, kt, o);
+      rader.push(R(H, (x, y, w) => rad(x, y, w, H, f.inne ? 'hjarta' : 'kompisar', f.namn || f.kod, under, kt, () => {
         if(f.morot){ ljud('klick'); toast(L(['{0} has already had a carrot from you today.', '{0} har redan fått en morot av dig i dag.'], f.namn || f.kod), 'morot'); return; }
         if(!m.ger) { m.ger = true; F.geMorot(f).finally(() => { m.ger = false; }); } }, o))); }
     if(!l.length) rader.push(R(80, (x, y, w) => stycke(L(['No friends yet. Share your code and see who wins the most rosettes!', 'Inga kompisar än. Dela din kod och se vem som vinner flest rosetter!']), x, y + 20, w, { storlek: 14, farg: FARG.gra })));
     // s7: spökritten: en bana per klass som är öppen. Kompisens bästa ritt rider bredvid som ett spöke.
     const intro = L(['Ride the same course as your friends. Their best ride runs beside you as a ghost.', 'Rid samma bana som dina kompisar. Deras bästa ritt rider bredvid dig som ett spöke.']), hI = 58 + radbryt(intro, W0(), 13).length * 17;
-    rader.push(R(hI, (x, y, w) => { ikon('spoke', x, y + 8); text(L(['Ghost rides', 'Spökritt']), x + 42, y + 32, { storlek: 17 }); stycke(intro, x, y + 60, w, { storlek: 13, farg: FARG.gra }); }));
-    for(const k of D.KLASSER.filter((q) => q.niva <= s.niva)){ const alla = F.spokenPa(k.id), b = alla[0], egen = s.spoke?.[k.id];
+    if(NYTT) rader.push(R(hI, (x, y, w) => { ikon('spoke', x, y + 8); text(L(['Ghost rides', 'Spökritt']), x + 42, y + 32, { storlek: 17 }); stycke(intro, x, y + 60, w, { storlek: 13, farg: FARG.gra }); }));
+    if(NYTT) for(const k of D.KLASSER.filter((q) => q.niva <= s.niva)){ const alla = F.spokenPa(k.id), b = alla[0], egen = s.spoke?.[k.id];
       const rub = F.spokeNamn(k.id) + ' · ' + L(['{0} jumps', '{0} hinder'], k.hinder);
       const under = (b ? L(['Best: {0} {1}', 'Bäst: {0} {1}'], b.namn, spokeTid(b)) : L(['No friend has ridden it yet', 'Ingen kompis har ridit den än'])) + ' · ' + (egen ? L(['You: {0}', 'Du: {0}'], spokeTid(egen)) : L(['You: not ridden yet', 'Du: inte riden än']));
       const kt = L(['Ride', 'Rid']), o = { id: 'spoke_' + k.id, farg: 'gron' }, H = 64 + radExtra(W0(), 'spoke', rub, under, kt, o);

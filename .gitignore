@@ -10,3 +10,4 @@ spel/bilder/
 .dev.vars
 server/.wrangler/
 tools/out/
+app/store/

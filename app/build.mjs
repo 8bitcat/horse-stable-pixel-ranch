@@ -6,13 +6,21 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { execFileSync } from 'child_process';
 
 const APP = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(APP, '..'), SPEL = path.join(ROOT, 'spel'), WWW = path.join(APP, 'www');
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
 
 // spelet: index.html och js/ måste finnas; audio/ och assets/ följer med när de finns
+// Bara godkänt ljud (OMRITNING.md): spel/audio följer med först när spel/audio/GODKANT.md är incheckad, alltså när Carl har
+// godkänt ljudet, och aldrig med en fil som inte finns i git. Utan mappen spelar spelet syntljuden, som i 1.0.
+const ljudGit = execFileSync('git', ['ls-files', 'spel/audio'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n');
+const ljudOk = ljudGit.includes('spel/audio/GODKANT.md');
+if (ljudOk) { const extra = fs.readdirSync(path.join(SPEL, 'audio'), { recursive: true }).map((f) => 'spel/audio/' + String(f).replace(/\\/g, '/')).filter((f) => /\.\w+$/.test(f) && !ljudGit.includes(f)); if (extra.length) throw new Error('ljud som inte är incheckat: ' + extra.join(', ')); }
+else console.warn('- spel/audio är inte godkänt och tas inte med (syntljud)');
 for (const f of ['index.html', 'js', 'fonts', 'audio', 'assets']) {
+  if (f === 'audio' && !ljudOk) continue;
   if (!fs.existsSync(path.join(SPEL, f))) { if (f === 'audio' || f === 'assets') { console.warn(`⚠ spel/${f} saknas än – hoppas över`); continue; } throw new Error(`saknas i spelet: spel/${f}`); }
   fs.cpSync(path.join(SPEL, f), path.join(WWW, f), { recursive: true, filter: (src) => !/README\.md$|CREDITS\.md$/.test(src) && !/[\\/]_preview([\\/]|$)/.test(src) });
 }

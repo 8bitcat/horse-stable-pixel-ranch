@@ -2,6 +2,7 @@
 // hinderbanan (träning och tävling), skylten överst, bottenlisten, guiden, sparningen och kopplingarna till telefonen.
 // Menyerna och rutorna ritas i menyer.js.
 //   ?lang=de  ?notch=1 (simulerar iPhone-notch)  ?testkop=1  ?testnotis=1  ?ny=1 (börja om)
+import { NYTT, DRESSYR } from './config.js';
 import { L, LANG } from './i18n.js';
 import * as G from './grafik.js';
 import * as D from './data.js';
@@ -79,7 +80,7 @@ const iHagen = (h) => !h.fol && h.box >= 0 && S.guide.klar && !natt() && h.behov
 // a7: en mätt och glad häst i boxdörren gnäggar när man kommer ut på gården (en i taget, från vänster)
 const gladIBox = (h) => (h.behov.glad >= 50 && h.behov.mat >= 40) || bandNiva(h) >= 2;   // s3: från band nivå 2 hälsar hästen alltid
 // s3: bandet till hästen: hjärtana (0–100) som fem nivåer, och en ruta när hästen når en ny nivå
-export const bandNiva = (h) => D.BAND.grans.filter((g) => (h?.hjartan | 0) >= g).length;
+export const bandNiva = (h) => !NYTT ? 1 : D.BAND.grans.filter((g) => (h?.hjartan | 0) >= g).length;
 function geHjartan(h, n){ const fore = bandNiva(h); h.hjartan = Math.min(100, (h.hjartan | 0) + n); const nu = bandNiva(h);
   if(nu > fore && S.guide.klar){ ljud('gnagg'); toast(L(['{0} trusts you more: bond level {1}!', '{0} litar mer på dig: band nivå {1}!'], h.namn, nu), 'hjarta'); } }
 export function ledigBox(){ for(let i = 0; i < S.boxar; i++) if(!S.hastar.some((h) => !h.fol && h.box === i)) return i; return -1; }
@@ -155,7 +156,7 @@ export const helgKlar = () => S.helg === dagStr();
 // s2: säsongen (D.SASONGER) räknas fram ur telefonens lokala datum varje gång, så den slår av sig själv efter sista dagen.
 // T.datum tvingar ett datum (testerna).
 export const idag = () => T.datum ? new Date(T.datum) : new Date();
-export function sasong(){ const d = idag(), md = (d.getMonth() + 1) * 100 + d.getDate();
+export function sasong(){ if(!NYTT) return null; const d = idag(), md = (d.getMonth() + 1) * 100 + d.getDate();
   return D.SASONGER.find((s) => { const a = s.fran[0] * 100 + s.fran[1], b = s.till[0] * 100 + s.till[1]; return a <= b ? md >= a && md <= b : md >= a || md <= b; }) || null; }
 export const sasongCup = () => sasong()?.cup || null;
 // en cup är Helgcupen ('helg') eller säsongens cup (loppets typ = cupens id)
@@ -169,10 +170,10 @@ export const lektionNiva = () => S.niva >= D.LEKTION.niva;
 export function larare(){ const l = vuxna().filter((h) => h.box >= 0); return l.find((h) => h.id === S.lektion.larare) || l[0] || null; }
 export const lektionTimmar = () => Math.min(D.LEKTION.maxTim, (Date.now() - S.lektion.t) / 3600e3);
 export function lektionKassa(){ if(!lektionNiva()) return 0; const glada = vuxna().filter((h) => h.box >= 0 && h.behov.glad >= 50).length, lh = larare();
-  return Math.floor(lektionTimmar() * (glada + (lh && lh.behov.glad >= 50 ? D.LEKTION.larare : 0)) * D.LEKTION.perTim); }
+  return Math.floor(lektionTimmar() * (glada + (NYTT && lh && lh.behov.glad >= 50 ? D.LEKTION.larare : 0)) * D.LEKTION.perTim); }
 export function hamtaLektion(x, y){ const n = lektionKassa(); if(n <= 0){ toast(L(['The riding school till is empty. Happy horses earn lesson money.', 'Ridskolans kassa är tom. Glada hästar tjänar pengar på lektioner.']), 'lektion'); return; }
-  mynt(n); S.lektion.t = Date.now(); flyg(x, y, 'mynt', 0, 6); fx({ typ: 'mynt', skarm: true, x, y, v: n }); const lh = larare(); if(lh) geHjartan(lh, 2); spara(); }
-const lektionPagar = () => lektionNiva() && S.guide.klar && !natt();
+  mynt(n); S.lektion.t = Date.now(); flyg(x, y, 'mynt', 0, 6); fx({ typ: 'mynt', skarm: true, x, y, v: n }); const lh = larare(); if(lh && NYTT) geHjartan(lh, 2); spara(); }
+const lektionPagar = () => NYTT && lektionNiva() && S.guide.klar && !natt();
 
 // ---------- nivåmålen ----------
 export function malVarde(m){
@@ -494,7 +495,7 @@ function ritaBoxScen(dt){
   kn('hastStor', hp.x + 20, hp.y + 10, hp.w - 40, hp.h - 20, (x, y) => tryckHast(h, x, y));
   if(a.typ === 'hov' || a.typ === 'flata' || a.typ === 'bad' || T.vardP?.length) ritaVard(h, a, hp, dt);
   // s3: bandet som fem hjärtan på väggen (ett tryck visar vad nivåerna ger) och trickknappen från nivå 3
-  { const n = bandNiva(h), bx = 12, by = B.top + 100; panel(bx, by, 112, 36, 'mork');
+  if(NYTT){ const n = bandNiva(h), bx = 12, by = B.top + 100; panel(bx, by, 112, 36, 'mork');
     for(let i = 0; i < 5; i++) bild(G.hjartaLiten(i >= n), bx + 8 + i * 20, by + 11);
     kn('band', bx - 4, by - 4, 120, 44, () => { ljud('oppna'); if(T.tipsNu?.knId === 'band') T.tipsNu = null; M.oppna('band', { id: h.id }); });
     if(S.guide.klar && !T.tipsNu && !C.modal && S.tips.dop) tips('band', L(['The hearts show your bond with {0}. Tap them to see what it gives.', 'Hjärtana visar bandet till {0}. Tryck på dem och se vad det ger.'], h.namn), 'band');
@@ -503,13 +504,13 @@ function ritaBoxScen(dt){
         T.boxAnim = { typ: 'trick', vad: n >= 4 && T.trickN % 2 === 0 ? 'buga' : 'stegra', t: 0, dur: 1.8 }; S.klappat = Math.max(3, S.klappat | 0); }, { etikettFarg: FARG.ljus });
       if(S.guide.klar && !T.tipsNu && !C.modal) tips('trick', L(['{0} has learned a trick! Tap Trick.', '{0} har lärt sig ett trick! Tryck på Trick.'], h.namn), 'trick'); } }
   // s9: hovar, fläta och bad på väggen mellan Trick och Utritt, en gång per dag (en bock när det är gjort)
-  if(S.guide.klar){ const steg = (C.W - 70) / 4;
+  if(NYTT && S.guide.klar){ const steg = (C.W - 70) / 4;
     D.VARDORDNING.forEach((id, i) => { const x = Math.round((14 + steg * (i + 1)) / 2) * 2, y = B.top + 150, klar = vardKlar(h, id);
       rundKnapp('vard_' + id, x, y, 44, 'vit', D.SKOTSEL[id].ikon, L(D.SKOTSEL[id].namn), () => vard(h, id), { etikettFarg: FARG.ljus });
       if(klar) bild(G.bock(), x + 28, y - 2); });
     if(!T.tipsNu && !C.modal && S.tips.utritt) tips('vard', L(['New: more horse care! Pick the hooves, braid the mane and give a bath, once a day.', 'Nytt: mer hästvård! Rensa hovarna, fläta manen och bada, en gång om dagen.']), 'vard_hovar'); }
   // s5: utritten startas från boxen, med en rund knapp under myntens räknare
-  if(S.guide.klar){ rundKnapp('utritt', C.W - 56, B.top + 150, 44, 'vit', 'utritt', L(['Trail ride', 'Utritt']), () => { ljud('klick'); forsokLopp('utritt', h.id); }, { etikettFarg: FARG.ljus });
+  if(NYTT && S.guide.klar){ rundKnapp('utritt', C.W - 56, B.top + 150, 44, 'vit', 'utritt', L(['Trail ride', 'Utritt']), () => { ljud('klick'); forsokLopp('utritt', h.id); }, { etikettFarg: FARG.ljus });
     if(!T.tipsNu && !C.modal && S.tips.dop) tips('utritt', L(['New: trail rides! Ride calmly through the forest and along the beach and pick apples and horseshoes.', 'Nytt: utritt! Rid lugnt genom skogen och längs stranden och plocka äpplen och hästskor.']), 'utritt'); }
   // u6: en hand på halsen visar att man kan klappa hästen, tills man har klappat tre gånger
   if(S.guide.klar && !T.verktyg && (S.klappat | 0) < 3 && a.typ === 'idle' && !C.modal){ const hand = G.hand(Math.floor(C.t * 2) % 2); bild(hand, hp.x + Math.round((hp.w * 0.5 - 12) / 2) * 2, hp.y + Math.round(hp.h * 0.42 / 2) * 2 + (Math.floor(C.t * 2) % 2) * 4); }
@@ -529,7 +530,7 @@ function ritaBoxScen(dt){
   knapp('tillbaka', 8, C.st + 6, 116, 44, L(['‹ Farm', '‹ Gården']), () => stangBox(), { farg: 'brun', storlek: 15 });
   const nw = text(h.namn, C.W / 2 + 30, C.st + 26, { just: 'center', storlek: 20, farg: FARG.ljus, skugga: FARG.mork, max: C.W - 170 });
   // s1: pennan bredvid namnet döper om hästen
-  { const px = Math.min(C.W - 96, Math.round((C.W / 2 + 30 + nw / 2 + 4) / 2) * 2); ikon('penna', px, C.st + 2);
+  if(NYTT){ const px = Math.min(C.W - 96, Math.round((C.W / 2 + 30 + nw / 2 + 4) / 2) * 2); ikon('penna', px, C.st + 2);
     kn('dop', px - 6, C.st, 44, 40, () => { ljud('oppna'); if(T.tipsNu?.knId === 'dop') T.tipsNu = null; M.oppna('namn', { id: h.id }); });
     if(S.guide.klar && !T.tipsNu && !C.modal) tips('dop', L(['Tap the pencil to give {0} a new name.', 'Tryck på pennan för att ge {0} ett nytt namn.'], h.namn), 'dop'); }
   text(`${L(D.RASER[h.ras].namn)} · ${L(D.PALS[h.pals].namn)}`, C.W / 2 + 30, C.st + 44, { just: 'center', storlek: 12, farg: '#f0e4cc', max: C.W - 170 });
@@ -545,11 +546,11 @@ function ritaBoxScen(dt){
     rundKnapp('verk_' + id, x, ty, d, vald ? 'gul' : 'vit', D.SKOTSEL[id].ikon, et, () => verktyg(h, id, x + d / 2, ty + d / 2), { etikettFarg: FARG.ljus }); });
   // träna och tävla
   // s8: Dressyr mellan Träna och Tävla (öppnar Tävla på fliken Dressyr)
-  const ay = ty + d + 24, aw = Math.floor((C.W - 48) / 3 / 2) * 2, ik3 = (t, ik) => bredd(t, 15) <= aw - 52 ? ik : null;
+  const ay = ty + d + 24, aw = Math.floor((DRESSYR ? (C.W - 48) / 3 : (C.W - 36) / 2) / 2) * 2, ik3 = (t, ik) => bredd(t, 15) <= aw - 52 ? ik : null;
   const tTr = L(['Train', 'Träna']), tDr = L(['Dressage', 'Dressyr']), tTv = L(['Show', 'Tävla']);
   knapp('trana', 12, ay, aw, 48, tTr, () => { ljud('klick'); forsokLopp('tran', h.id); }, { farg: 'gron', ikon: ik3(tTr, 'trana') });
-  knapp('dressyr', 24 + aw, ay, aw, 48, tDr, () => { ljud('oppna'); M.oppna('tavla', { hast: h.id, flik: 'dressyr' }); }, { farg: 'gul', ikon: ik3(tDr, 'dressyr'), av: !S.guide.klar });
-  knapp('tavla', 36 + aw * 2, ay, aw, 48, tTv, () => { ljud('oppna'); M.oppna('tavla', { hast: h.id }); }, { farg: 'bla', ikon: ik3(tTv, 'tavla'), av: !S.guide.klar });
+  if(DRESSYR) knapp('dressyr', 24 + aw, ay, aw, 48, tDr, () => { ljud('oppna'); M.oppna('tavla', { hast: h.id, flik: 'dressyr' }); }, { farg: 'gul', ikon: ik3(tDr, 'dressyr'), av: !S.guide.klar });
+  knapp('tavla', DRESSYR ? 36 + aw * 2 : 24 + aw, ay, aw, 48, tTv, () => { ljud('oppna'); M.oppna('tavla', { hast: h.id }); }, { farg: 'bla', ikon: ik3(tTv, 'tavla'), av: !S.guide.klar });
 }
 // s9: medan hästen dricker, gör ett trick eller sköts med hovar, fläta eller bad väntar de andra verktygen
 const animUpptagen = () => ['drick', 'trick', 'hov', 'flata', 'bad'].includes(T.boxAnim?.typ);
@@ -1169,8 +1170,8 @@ function ritaHud(){
   if(startpaketAktivt()) lista.push(['sidErbjudande', 'kop_ryttarpaket', tidKort((S.startpaket.visad + 72 * 3600e3 - Date.now()) / 1000), true, () => M.oppna('erbjudande', { fran: 'knapp' })]);
   else if(sasongCup() && S.guide.klar){ const c = sasongCup(); lista.push(['sid_' + c.id, c.ikon, L(c.kort || c.namn), !cupKlar(c), () => M.oppna('tavla', { flik: c.id })]); }
   else if(arHelg() && S.guide.klar) lista.push(['sidHelg', 'helg', L(['Weekend Cup', 'Helgcupen']), !helgKlar(), () => M.oppna('tavla', { flik: 'helg' })]);
-  else if(lektionNiva()){ const n = lektionKassa(); lista.push(['sidLektion', 'lektion', n > 0 ? tal(n) : L(['Lessons', 'Lektioner']), n >= 50, () => M.oppna('ridskola')]);
-    if(!C.modal && !T.tipsNu) tips('ridskola', L(['The riding school is open! Choose a teacher horse and collect the lesson money here.', 'Ridskolan har öppnat! Välj en lärarhäst och hämta lektionspengarna här.']), 'sidLektion'); }
+  else if(lektionNiva()){ const n = lektionKassa(); lista.push(['sidLektion', 'lektion', n > 0 ? tal(n) : L(['Lessons', 'Lektioner']), n >= 50, (xx, yy) => NYTT ? M.oppna('ridskola') : hamtaLektion(xx, yy)]);
+    if(NYTT && !C.modal && !T.tipsNu) tips('ridskola', L(['The riding school is open! Choose a teacher horse and collect the lesson money here.', 'Ridskolan har öppnat! Välj en lärarhäst och hämta lektionspengarna här.']), 'sidLektion'); }
   const gap = (C.W - lista.length * d) / (lista.length + 1);
   lista.forEach(([id, ik, et, prick, fn], i) => rundKnapp(id, Math.round(gap + i * (d + gap)), ry, d, 'vit', ik, et, (xx, yy) => { ljud('oppna'); fn(xx, yy); }, { prick }));
 }
@@ -1381,7 +1382,7 @@ S.sessioner++; dagen();
 P.startaStats(befintlig);
 M.init({ spara, flyg, fest, mynt, betala, byggStart, boxStart, nyHast, ledigBox, folPals, oppnaBox, forsokLopp, tillbakaFranLopp, avbrytLopp, valjTrana,
   malVarde, malText, malKlara, nivaKlar, nastaNiva, gardNamn, uppdragVarde, guideStart, guideHoppa, startpaketAktivt, kanRida, byggKlar, boxTak, stjarnor,
-  snittBehov, vuxna, hast, larare, forsokUtritt, lektionTimmar, arHelg, helgKlar, dagStr, bandNiva, idag, sasong, sasongCup, cupFor, cupKlar, rosettTyper, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart,
+  NYTT, DRESSYR, snittBehov, vuxna, hast, larare, forsokUtritt, lektionTimmar, arHelg, helgKlar, dagStr, bandNiva, idag, sasong, sasongCup, cupFor, cupKlar, rosettTyper, morotKvar, ko, tips, hamtaLektion, lektionKassa, erbjudandeKan, erbjudandeStart,
   forsokDressyr, dressyrNamn, dressyrSteg, forsokSpoke, spokeNamn, spokenPa, spokeBattre, kompisLista, geMorot });
 P.startaButik(() => {});
 P.startaNotiser({ lage: () => { const f = S.hastar.filter((h) => h.fol).sort((a, b) => a.vuxen - b.vuxen)[0];
@@ -1395,7 +1396,7 @@ document.fonts?.load?.('16px Pix').catch(() => {});
 requestAnimationFrame(loop);
 
 // för testerna och skärmbilderna
-window.SPEL = { S: () => S, T, C, kn: () => C.KN.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })),
+window.SPEL = { NYTT, DRESSYR, S: () => S, T, C, kn: () => C.KN.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })),
   guideMal: () => { const m = guideMal(); if(!m) return null; const k = m.id ? C.KN.filter((k) => m.id.test(k.id)).pop() : null; return { text: m.text, drag: !!m.drag, mal: k ? { id: k.id, x: k.x, y: k.y, w: k.w, h: k.h } : null }; },
   cam, nastaNiva, guideStart, oppna: (...a) => M.oppna(...a), oppnaBox, startLopp: (typ, id, k) => startLopp(typ, hast(id || S.hastar[0].id), k), hoppa, spara, mynt: (n) => mynt(n),
   lappar: () => ({ toast: C.toastRekt, upptagna: C.upptagna.slice(), modal: C.modal?.typ || null }),

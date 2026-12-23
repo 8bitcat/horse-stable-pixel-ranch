@@ -3,8 +3,8 @@
 // Guiden spelas genom att trycka på de riktiga tryckytorna (window.SPEL.guideMal()), inte på fasta koordinater.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('D:/Qisy/QISYFrontend/QISYFrontend-1/node_modules/playwright');
-const ROT = __dirname, UT = path.join(ROT, 'bilder', 'test');
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
+const ROT = path.resolve(arg('--rot') || __dirname), UT = path.join(__dirname, 'bilder', arg('--ut') || 'test');   // --rot app/www provar det som packas
 const LANG = arg('--lang') || 'sv', SNABB = process.argv.includes('--snabb'), STOR = process.argv.includes('--stor');   // --stor = 430×932
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.json': 'application/json', '.m4a': 'audio/mp4', '.ttf': 'font/ttf' };
 setTimeout(() => { console.error('tidsgräns'); process.exit(2); }, 420000);
@@ -67,8 +67,8 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
     if(A && B){ await p.mouse.click((A.x + A.w + B.x) / 2, A.y + A.h / 2); await p.waitForTimeout(400); const s = await S();
       if(s.modal || s.scen !== 'gard'){ fel.push(`tryck mellan ${a} och ${b2} gick igenom: ${JSON.stringify(s)}`); await stang(); await p.evaluate(() => { window.SPEL.C.scen = 'gard'; }); } }
   }
-  await tryck(/^box0$/, 120); await p.screenshot({ path: path.join(UT, PFX + String(++n).padStart(2, '0') + '-svep-in-i-boxen.png') });   // a9: gården glider undan
-  if(!(await p.evaluate(() => !!window.SPEL.T.svep))) fel.push('ingen övergång mellan gården och boxen');
+  await tryck(/^box0$/, 60); const svep = await p.evaluate(() => !!window.SPEL.T.svep); await p.screenshot({ path: path.join(UT, PFX + String(++n).padStart(2, '0') + '-svep-in-i-boxen.png') });   // a9: gården glider undan
+  if(!svep) fel.push('ingen övergång mellan gården och boxen');
   await p.waitForTimeout(600); await bild('box-kanel');
   await tryck(/^verk_vatten$/, 1300); await bild('box-dricker');   // a8: hästen har gått till hinken och dricker
   if((await p.evaluate(() => window.SPEL.T.boxAnim?.typ)) !== 'drick') fel.push('hästen dricker inte vid Vatten');
@@ -120,6 +120,16 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   for(const [ms, namn] of [[300, 'fol-glitter'], [650, 'fol-blixt'], [900, 'fol-vuxen']]){ await p.waitForTimeout(ms); await p.screenshot({ path: path.join(UT, PFX + String(++n).padStart(2, '0') + '-' + namn + '.png') }); }
   await stang();
 
+  // innehållet som är nytt i 1.1 (NYTT) och dressyren (DRESSYR) provas bara när de är på; annars får inget av det synas
+  const { NYTT, DRESSYR } = await p.evaluate(() => ({ NYTT: window.SPEL.NYTT, DRESSYR: window.SPEL.DRESSYR })); console.log('NYTT', NYTT, 'DRESSYR', DRESSYR);
+  if(!NYTT){ await p.evaluate(() => { const s = window.SPEL.S(); for(const h of s.hastar){ h.behov = { mat: 100, ren: 100, glad: 100 }; h.hjartan = 90; } window.SPEL.datum('2026-12-29T12:00'); window.SPEL.T.tipsNu = null; window.SPEL.oppnaBox(s.hastar[0].id); });
+    await p.waitForTimeout(700); await bild('utan-nytt-box'); let ids = (await kn()).map((k) => k.id);
+    await p.evaluate(() => window.SPEL.oppna('tavla')); await p.waitForTimeout(300); await bild('utan-nytt-tavla'); ids = ids.concat((await kn()).map((k) => k.id)); await stang();
+    await p.evaluate(() => window.SPEL.oppna('kompisar')); await p.waitForTimeout(300); await bild('utan-nytt-kompisar'); ids = ids.concat((await kn()).map((k) => k.id)); await stang();
+    await p.evaluate(() => { window.SPEL.T.box = null; window.SPEL.C.scen = 'gard'; }); await p.waitForTimeout(700); await bild('utan-nytt-gard'); ids = ids.concat((await kn()).map((k) => k.id));
+    const fy = ids.filter((id) => /^(dop|band|trick|vard_|utritt|dressyr|spoke_|sid_|elev)/.test(id || '')); if(fy.length) fel.push('nytt innehåll syns fast NYTT är av: ' + fy.join(', '));
+    await p.evaluate(() => window.SPEL.datum('2026-12-20T12:00')); }
+  if(NYTT){
   // ---- s1: döp en ny häst när den köps, och döp om Kanel med pennan i boxen ----
   await p.evaluate(() => { const s = window.SPEL.S(); s.mynt += 20000; s.boxar = Math.max(4, s.boxar); window.SPEL.C.scen = 'gard'; window.SPEL.oppna('hastar', { flik: 'kop' }); });
   await p.waitForTimeout(400); await tryck(/^kop_ponny_.*_k$/, 500); await bild('namn-ny-hast');
@@ -245,6 +255,8 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   if((await p.evaluate(() => window.SPEL.T.boxAnim.typ)) === 'hov') fel.push('hovarna gick att rensa två gånger samma dag');
   await p.evaluate(() => { window.SPEL.T.box = null; window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; });
 
+  }
+  if(DRESSYR){
   // ---- s8: dressyr i takt: från boxen till fliken Dressyr, ett program med tryck på slagen, pausen stannar klockan ----
   await p.evaluate(() => { const s = window.SPEL.S(), h = s.hastar[0]; h.behov = { mat: 100, ren: 100, glad: 100 }; window.SPEL.T.tipsNu = null; window.SPEL.oppnaBox(h.id); window.SPEL.T.boxAnim = { typ: 'idle', t: 0 }; });
   await p.waitForTimeout(500); await tryck(/^dressyr$/, 600); await bild('dressyr-flik');
@@ -274,6 +286,8 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   console.log('dressyr:', JSON.stringify(r8?.res), r8?.pct + ' %', 'plats', r8?.plac);
   await p.evaluate(() => { window.SPEL.C.modal = null; window.SPEL.T.dressyr = null; window.SPEL.T.box = null; window.SPEL.C.scen = 'gard'; window.SPEL.cam.y = 0; });
 
+  }
+  if(NYTT){
   // ---- s7: kompisar: morötter och spökritt. Den riktiga servern är fortsatt spärrad; kompisvägarna får fasta svar här ----
   const idag7 = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
   await p.evaluate(() => { localStorage.removeItem('pixelranch.vanner'); const C = window.SPEL.C; C.modal = null; C.scen = 'gard'; window.SPEL.T.box = null; });
@@ -337,6 +351,7 @@ const srv = http.createServer((q, s) => { const f = path.join(ROT, decodeURIComp
   await p.unroute(RE7b); await p.evaluate(() => { const C = window.SPEL.C; C.modal = null; C.scen = 'gard'; window.SPEL.T.box = null; window.SPEL.T.lopp = null; });
   console.log('kompisar: listan hämtad', van7.vanner, 'gång, morötter skickade', van7.morot.length, ', rekord skickade', van7.spoke.length);
 
+  }
   // ---- nivåerna: hoppa upp nivå för nivå ----
   for(let i = 0; i < 9; i++){
     await p.evaluate(() => { const s = window.SPEL.S(); s.mynt += 2e6; window.SPEL.nastaNiva(true); window.SPEL.C.modal = null; });
