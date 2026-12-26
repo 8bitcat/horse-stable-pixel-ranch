@@ -125,6 +125,8 @@ function rad(x, y, w, h, ik, rubrik, under, knappText, fn, o = {}){
   else if(o.id) kn(o.id, x, y + 2, w, h - 4, fn || (() => {}));
 }
 const R = (h, rita) => ({ h, rita });
+// vad mynten kostar i pengar, överst där man handlar för mynt (minsta myntpaketet utan annat i)
+function myntPris(x, y, w){ if(!kopTillat()) return 0; text(L(['{0} coins = {1}', '{0} mynt = {1}'], tal(D.KOP.hoskulle.mynt), P.prisText('hoskulle')), x + w, y, { just: 'right', storlek: 12, farg: FARG.gra, max: w }); return 14; }
 // s7: en spökritts tid: «18,4 s» och felen om det finns några
 const spokeTid = (r) => r ? `${(r.tid / 100).toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s` + (r.fel ? ' · ' + L(['{0} faults', '{0} fel'], r.fel) : '') : '–';
 // m6/a3: mynten flyger till räknaren i rutan, och räknaren räknar upp när de landar
@@ -177,7 +179,7 @@ const TYPER = {
       rader.push(R(100, (x, y, w) => { if(!F.byggKlar('folstall')){ stycke(L(['Build the Foaling barn (level {0}) and two of your horses can have a foal. Foals are born with a coat colour that fills the coat book.', 'Bygg Fölstallet (nivå {0}) så kan två av dina hästar få ett föl. Fölet föds med en pälsfärg som fylls i pälsboken.'], D.BYGG.folstall.niva + 1), x, y + 18, w, { storlek: 14 }); return; }
         knapp('folOppna', x, y + 20, w, 48, L(['Have a foal', 'Få ett föl']), () => oppna('fol'), { farg: 'gul', ikon: 'fol' }); }));
     }
-    ark(L(['Horses', 'Hästar']), 'hastar', rader, { flikar: [['mina', L(['My horses', 'Mina hästar'])], ['kop', L(['Buy', 'Köp'])], ['folf', L(['Foals', 'Föl'])]] });
+    ark(L(['Horses', 'Hästar']), 'hastar', rader, { huvud: (x, y, w) => flik === 'kop' ? 4 + myntPris(x, y + 12, w) : 0, flikar: [['mina', L(['My horses', 'Mina hästar'])], ['kop', L(['Buy', 'Köp'])], ['folf', L(['Foals', 'Föl'])]] });
   },
   // ---------- välj häst (träning) ----------
   valjHast(m){
@@ -215,7 +217,7 @@ const TYPER = {
       if(l.length > 1) knapp('tavByt', x + w - 112, y + 50, 108, 34, L(['Switch', 'Byt häst']), () => { const i = l.indexOf(h); m.hast = l[(i + 1) % l.length].id; ljud('klick'); }, { farg: 'brun', storlek: 13 });
       return kh + 12; };
     if(flik === 'klass'){
-      for(const k of D.KLASSER){ const last = k.niva > s.niva, arena = F.byggKlar('arena') ? 1.25 : 1, pris = Math.round(k.pris[0] * arena);
+      for(const k of D.KLASSER){ const last = k.niva > s.niva, arena = F.byggKlar('arena') ? 1.25 : 1, pris = Math.round(k.pris[0] * arena * F.gardBonus());
         const under = last ? L(['Opens at level {0}', 'Öppnar på nivå {0}'], k.niva + 1) : L(['1st prize {0} · {1} jumps', '1:a pris {0} · {1} hinder'], tal(pris), k.hinder) + (k.avgift ? ' · ' + L(['entry {0}', 'avgift {0}'], tal(k.avgift)) : '');
         const H = 78 + Math.max(0, radExtra(W0(), 'tavla', L(k.namn), under, last ? null : L(['Start', 'Starta'])) - 17);
         rader.push(R(H, (x, y, w) => {
@@ -226,7 +228,7 @@ const TYPER = {
       // s8: dressyren: samma klasser (nivå, avgift och priser) som hoppningen, men ett program i takt med musiken
       const info = radbryt(L(['Ride a programme in time with the music: tap when the horseshoe reaches the ring. Piaffe, side pass and halt with salute. Same prizes and rosettes as the jumping classes.', 'Rid ett program i takt med musiken: tryck när hästskon når ringen. Piaff, sidförflyttning och halt med hälsning. Samma priser och rosetter som i hoppklasserna.']), W0() - 8, 13);
       rader.push(R(info.length * 17 + 16, (x, y) => info.forEach((t, i) => text(t, x + 4, y + 18 + i * 17, { storlek: 13, farg: FARG.gra }))));
-      for(const k of D.KLASSER){ const last = k.niva > s.niva, arena = F.byggKlar('arena') ? 1.25 : 1, pris = Math.round(k.pris[0] * arena), namn = F.dressyrNamn(k.id);
+      for(const k of D.KLASSER){ const last = k.niva > s.niva, arena = F.byggKlar('arena') ? 1.25 : 1, pris = Math.round(k.pris[0] * arena * F.gardBonus()), namn = F.dressyrNamn(k.id);
         const under = last ? L(['Opens at level {0}', 'Öppnar på nivå {0}'], k.niva + 1) : L(['1st prize {0} · {1} steps', '1:a pris {0} · {1} steg'], tal(pris), F.dressyrSteg(k.id)) + (k.avgift ? ' · ' + L(['entry {0}', 'avgift {0}'], tal(k.avgift)) : '');
         const H = 78 + Math.max(0, radExtra(W0(), 'dressyr', namn, under, last ? null : L(['Start', 'Starta'])) - 17);
         rader.push(R(H, (x, y, w) => {
@@ -250,8 +252,9 @@ const TYPER = {
           () => { if(!helg || klar || !h){ ljud('nej'); return; } if(F.kanRida(h)){ oppna('trott', { id: h.id, text: F.kanRida(h) }); return; } C.modal = null; F.forsokLopp('helg', h.id); }, { farg: helg && !klar ? 'gul' : 'gra', ikon: 'helg' }); }));
     }
     // K22: förberedelserutan visar garderoben där hästen ska se fin ut
-    if(kopTillat() && !s.kop.garderob) rader.push(R(70, (x, y, w) => rad(x, y, w, 70, 'kop_garderob', L(D.KOP.garderob.namn), L(['12 colours for the show', '12 färger till tävlingen']), P.prisText('garderob'), () => kopa('garderob', 'tavla'), { id: 'tavGarderob', farg: 'gul' })));
-    if(kopTillat() && !s.kop.garderob && !m.garderobVisad){ m.garderobVisad = true; P.h('erbjudande_visat', { kop: 'garderob', fran: 'tavla' }); }
+    if(m.garderobRad == null){ m.garderobRad = kopTillat() && !s.kop.garderob && s.sessioner % 2 === 0 && !F.erbjudandeKan() && F.erbjFritt(); if(m.garderobRad) F.erbjTa(); }   // varannan gång, så att platsen räcker till de andra erbjudandena
+    if(m.garderobRad && !s.kop.garderob) rader.push(R(70, (x, y, w) => rad(x, y, w, 70, 'kop_garderob', L(D.KOP.garderob.namn), L(['12 colours for the show', '12 färger till tävlingen']), P.prisText('garderob'), () => kopa('garderob', 'tavla'), { id: 'tavGarderob', farg: 'gul' })));
+    if(m.garderobRad && !m.garderobVisad){ m.garderobVisad = true; P.h('erbjudande_visat', { kop: 'garderob', fran: 'tavla' }); }
     const sc = F.sasongCup();
     ark(L(['Shows', 'Tävla']), 'tavla', rader, { flikar: [['klass', L(['Classes', 'Klasser'])], ...(DRESSYR ? [['dressyr', L(['Dressage', 'Dressyr'])]] : []), ['helg', L(D.HELGCUP.namn)], ...(sc ? [[sc.id, L(sc.namn)]] : [])], huvud, hog: true });
   },
@@ -264,7 +267,7 @@ const TYPER = {
     if(!tran) for(const mal of m.malKlar || []) extra.push({ r: radbryt(L(['Level goal done: {0}', 'Nivåmål klart: {0}'], F.malText(mal)), iw - 26, 13), ok: true });
     const extraH = extra.reduce((a, e) => a + e.r.length * 17 + 5, 0);
     // p6: efter en vinst visas Ryttarpaketet direkt i rutan (från pass 3, efter första rosetten), så att även den som trycker «Rid igen» ser det
-    if(m.erbj == null) m.erbj = !tran && !!m.rosett && F.erbjudandeKan();
+    if(m.erbj == null) m.erbj = !tran && !!m.rosett && F.erbjudandeKan() && F.erbjFritt();
     const hh = tran ? 400 : 492 + Math.max(0, extraH - 24) + (m.erbj ? 76 : 0);
     ruta(tran ? L(['Training done!', 'Träningen klar!']) : m.rosett ? L(['Place {0}!', 'Plats {0}!'], m.plac) : L(['Place {0}', 'Plats {0}'], m.plac), tran ? 'trana' : 'tavla', (x, y, w) => {
       const dt = C.t - (m.t0 || C.t);
@@ -296,7 +299,7 @@ const TYPER = {
         for(const e of extra){ if(e.ok) bild(G.mini('ok'), x + 2, ry - 15); e.r.forEach((t, i) => text(t, e.ok ? x + 26 : x + w / 2, ry + i * 17, { just: e.ok ? 'left' : 'center', storlek: 13, farg: FARG.gron })); ry += e.r.length * 17 + 5; }
         let by = Math.max(ly + 224, ry - 2);
         if(m.erbj){ const k = 'ryttarpaket', d = D.KOP[k], kvar = (S().startpaket.visad + 72 * 3600e3 - Date.now()) / 1000;
-          if(!m.erbjVisat){ m.erbjVisat = true; F.erbjudandeStart(); P.h('erbjudande_visat', { kop: k, fran: 'resultat' }); }
+          if(!m.erbjVisat){ m.erbjVisat = true; F.erbjTa(); F.erbjudandeStart(); P.h('erbjudande_visat', { kop: k, fran: 'resultat' }); }
           if(S().kop[k]) m.erbj = false;
           else { rad(x, by, w, 68, 'kop_' + k, L(d.namn), L(['Only for {0}', 'Bara i {0}'], tid(Math.max(0, kvar))), P.prisText(k), () => kopa(k, 'resultat'), { id: 'resErbj', farg: 'gul', markerad: true }); by += 76; } }
         const k = D.KLASSER.find((q) => q.id === m.klass), nasta = k && m.plac === 1 ? D.KLASSER[D.KLASSER.indexOf(k) + 1] : null;
@@ -325,7 +328,14 @@ const TYPER = {
   },
   // ---------- bygg ----------
   bygg(m){
-    const s = S(), rader = [];
+    const s = S(), rader = [], flikar = [['bygg', L(['Build', 'Bygg'])], ['forb', L(['Improve', 'Förbättra'])]];
+    if(m.flik === 'forb'){
+      for(const f of F.forbLista()){ const klar = f.n >= f.max, vantar = !klar && f.n >= f.tak, nasta = vantar ? D.NIVAER.findIndex((_, i) => i > s.niva && D.FORB.steg[i]) + 1 : 0;
+        const under = L(['Step {0} of {1}', 'Steg {0} av {1}'], f.n, f.max) + (vantar ? ' · ' + L(['more at level {0}', 'fler på nivå {0}'], nasta) : ''), kt = klar ? '✓' : vantar ? null : tal(f.pris), o = { knappIkon: 'mynt' };
+        const H = 74 + radExtra(W0(), f.ikon, L(f.namn), under, kt, o);
+        rader.push(R(H, (x, y, w) => { rad(x, y, w, H, f.ikon, L(f.namn), under, kt, () => { if(!klar) F.forbattra(f.id); }, { id: 'forb_' + f.id, farg: klar ? 'gra' : 'gul', knappIkon: klar ? null : 'mynt', knappAv: !klar && s.mynt < f.pris, mitt: H / 2 - 6 }); matare(x + 46, y + H - 14, w - 170, 8, f.n / f.max, 'gron'); })); }
+      ark(L(['Build', 'Bygg']), 'bygg', rader, { hog: true, flikar, huvud: (x, y, w) => { const h1 = stycke(L(['Every step gives +1 % more coins from shows, training and lessons. Now: +{0} %.', 'Varje steg ger +1 % mer mynt från tävlingar, träning och lektioner. Nu: +{0} %.'], F.forbAntal()), x, y + 14, w, { storlek: 13, farg: FARG.gra }); return h1 + 10 + myntPris(x, y + 14 + h1, w); } });
+      return; }
     const bTak = F.boxTak(), byggerBox = s.boxBygger && s.boxBygger > Date.now();
     rader.push(R(74, (x, y, w) => rad(x, y, w, 74, 'box', L(['New stall', 'Ny box']), byggerBox ? L(['Building… {0}', 'Byggs… {0}'], tid((s.boxBygger - Date.now()) / 1000)) : s.boxar >= bTak ? (s.boxar >= D.BOXAR_MAX ? L(['All 8 stalls built', 'Alla 8 boxar byggda']) : L(['{0}/{1} · more at the next level', '{0}/{1} · fler på nästa nivå'], s.boxar, bTak)) : L(['{0}/{1} stalls · {2}', '{0}/{1} boxar · {2}'], s.boxar, bTak, tid(D.boxTid(s.boxar))),
       s.boxar < bTak && !byggerBox ? tal(D.boxPris(s.boxar)) : null, () => { if(F.boxStart()){ C.modal = null; toast(L(['The stall is being built!', 'Boxen byggs!']), 'box'); } }, { id: 'byggBox', knappIkon: 'mynt', farg: 'gul', knappAv: s.mynt < D.boxPris(s.boxar), markerad: m.id === 'box' })));
@@ -334,7 +344,7 @@ const TYPER = {
         rad(x, y, w, 64, last ? 'las' : st && st.klar <= Date.now() ? 'ok' : 'bygg', L(d.namn), last ? L(['Opens at level {0}', 'Öppnar på nivå {0}'], d.niva + 1) : st ? (st.klar > Date.now() ? L(['Building… {0}', 'Byggs… {0}'], tid((st.klar - Date.now()) / 1000)) : L(['Built', 'Byggd'])) : L(['Build time {0}', 'Byggtid {0}'], tid(d.tid)),
         !last && !st ? tal(d.pris) : null, () => { if(F.byggStart(id)){ C.modal = null; toast(L(['Building {0}!', 'Bygger {0}!'], L(d.namn)), 'bygg'); } }, { id: 'bygg_' + id, knappIkon: 'mynt', farg: 'gul', knappAv: s.mynt < d.pris, av: last, bakgrund: false });
         stycke(L(d.text), x + 46, y + 72, w - 56, { storlek: 11, farg: FARG.gra, rad: 13 }); })); }
-    ark(L(['Build', 'Bygg']), 'bygg', rader, { hog: true });
+    ark(L(['Build', 'Bygg']), 'bygg', rader, { hog: true, flikar, huvud: (x, y, w) => 6 + myntPris(x, y + 12, w) });
     if(m.id && !m.skrollad){ m.skrollad = true; const i = m.id === 'box' ? 0 : D.BYGGORDNING.indexOf(m.id) + 1; m.sk = Math.min(m.skMax, Math.max(0, 74 + (i - 1) * 92 - 60)); }
   },
   byggInfo(m){ const d = D.BYGG[m.id];
@@ -380,12 +390,12 @@ const TYPER = {
     const pagar = s.hastar.some((h) => h.fol);
     const rader = l.map((h) => R(78, (x, y, w) => { const v = val.includes(h.id);
       rad(x, y, w, 78, G.portratt({ ras: h.ras, pals: h.pals }), h.namn, `${L(D.RASER[h.ras].namn)} · ${L(D.PALS[h.pals].namn)}`, v ? '✓' : L(['Pick', 'Välj']), () => { ljud('klick'); m.val = v ? val.filter((q) => q !== h.id) : [...val.slice(-1), h.id]; }, { id: 'folVal_' + h.id, farg: v ? 'gul' : 'vit', markerad: v }); }));
-    ark(L(['Have a foal', 'Få ett föl']), 'fol', rader, { huvud: (x, y, w) => { const hh0 = stycke(pagar ? L(['A foal is already growing up in the paddock.', 'Ett föl växer redan upp i hagen.']) : L(['Pick two horses. The foal grows up in {0} and is born with a coat colour from the parents – or a brand new one!', 'Välj två hästar. Fölet växer upp på {0} och föds med en pälsfärg från föräldrarna – eller en helt ny!'], tid((s.tot.fol ? D.FOL.tim : D.FOL.forstaTim) * 3600)), x, y + 16, w, { storlek: 13, farg: FARG.gra }) + 4;
+    ark(L(['Have a foal', 'Få ett föl']), 'fol', rader, { huvud: (x, y, w) => { const hh0 = stycke(pagar ? L(['A foal is already growing up in the paddock.', 'Ett föl växer redan upp i hagen.']) : L(['Pick two horses. The foal grows up in {0} and is born with a coat colour from the parents – or a brand new one!', 'Välj två hästar. Fölet växer upp på {0} och föds med en pälsfärg från föräldrarna – eller en helt ny!'], tid(D.folTim(s.tot.fol) * 3600)), x, y + 16, w, { storlek: 13, farg: FARG.gra }) + 4;
       const h2 = pagar ? 0 : stycke(L(['Rare colours need the right parents: see the coat book.', 'Sällsynta färger kräver rätt föräldrar: se pälsboken.']), x, y + 16 + hh0, w, { storlek: 13, farg: FARG.gron }); return hh0 + h2 + 16; },
       fot: (x, y, w) => knapp('folStart', x, y + 4, w, 48, L(['Have a foal · {0}', 'Få ett föl · {0}'], tal(D.FOL.pris)), () => {
         if(pagar || val.length < 2){ ljud('nej'); toast(pagar ? L(['Wait until the foal has grown.', 'Vänta tills fölet har vuxit upp.']) : L(['Pick two horses.', 'Välj två hästar.']), 'fol'); return; }
         if(!F.betala(D.FOL.pris, 'fol', L(['A foal', 'Ett föl']))) return; const [a, b] = val.map(F.hast), pals = F.folPals(a, b), ras = Math.random() < 0.5 ? a.ras : b.ras;
-        const ny = !s.pals[pals], h = F.nyHast({ ras, pals, fol: true, vuxen: Date.now() + (s.tot.fol ? D.FOL.tim : D.FOL.forstaTim) * 3600e3, foraldrar: [a.id, b.id], stats: [0, 1, 2].map((i) => Math.round((a.stats[i] + b.stats[i]) / 2 + 4)) });
+        const ny = !s.pals[pals], h = F.nyHast({ ras, pals, fol: true, vuxen: Date.now() + D.folTim(s.tot.fol) * 3600e3, foraldrar: [a.id, b.id], stats: [0, 1, 2].map((i) => Math.round((a.stats[i] + b.stats[i]) / 2 + 4)) });
         s.tot.fol++; F.spara(); ljud('gnagg'); F.fest(); P.h('fol', { pals }); C.modal = null; oppna('namn', { id: h.id, ny: true, sedan: ['folFodd', { id: h.id, ny }] }); }, { farg: pagar || val.length < 2 ? 'gra' : 'gul', ikon: 'fol' }) });
   },
   // s1: döp hästen. ny = en ny häst eller ett nytt föl (rutan kan inte stängas utanför, «Behåll Sol» tar förslaget),
@@ -460,7 +470,7 @@ const TYPER = {
       text(full ? L(['The till is full!', 'Kassan är full!']) : L(['Full in {0}', 'Full om {0}'], tid((D.LEKTION.maxTim - tim) * 3600)), x + w, y + 32, { just: 'right', storlek: 13, farg: full ? FARG.rod : FARG.gra, max: w - 130 });
       matare(x, y + 52, w, 10, tim / D.LEKTION.maxTim, 'gul');
       knapp('lektionHamta', x, y + 76, w, 48, n > 0 ? L(['Collect {0}', 'Hämta {0}'], tal(n)) : L(['The till is empty', 'Kassan är tom']), (xx, yy) => { F.hamtaLektion(xx ?? x + w / 2, yy ?? y + 100); }, { farg: n > 0 ? 'gul' : 'gra', ikon: 'mynt' }); }));
-    const info = L(['Every happy horse earns {0} coins an hour on lessons. The teacher horse earns double and gets hearts when you collect.', 'Varje glad häst tjänar {0} mynt i timmen på lektioner. Lärarhästen tjänar dubbelt och får hjärtan när du hämtar.'], D.LEKTION.perTim);
+    const info = L(['Every happy horse earns {0} coins an hour on lessons. The teacher horse earns double and gets hearts when you collect.', 'Varje glad häst tjänar {0} mynt i timmen på lektioner. Lärarhästen tjänar dubbelt och får hjärtan när du hämtar.'], Math.floor(D.LEKTION.perTim * F.gardBonus()));
     const ir = radbryt(info, W - 8, 13);
     rader.push(R(ir.length * 17 + 44, (x, y, w) => { ir.forEach((t, i) => text(t, x + 4, y + 16 + i * 17, { storlek: 13, farg: FARG.gra })); text(L(['Teacher horse', 'Lärarhäst']), x + 4, y + ir.length * 17 + 36, { storlek: 16, farg: FARG.gron }); }));
     for(const h of l){ const p = G.portratt({ ras: h.ras, pals: h.pals, flator: hex(h.ut.flator) }), vald = h === lh, glad = h.behov.glad >= 50;
@@ -555,7 +565,9 @@ const TYPER = {
   // ---------- K22: för lite mynt ----------
   // u5/m13/p3: kort rubrik, vad som fattas, det minsta paketet som räcker först och Mästargården som andra val när det fattas mycket
   brist(m){
-    const s = S(), kop = kopTillat(), paket = [];
+    const s = S(), paket = [];
+    if(m.erbj == null){ m.erbj = kopTillat() && F.erbjFritt(); if(m.erbj) F.erbjTa(); }
+    const kop = m.erbj;
     if(kop){ if(m.saknas <= D.KOP.morotspase.mynt) paket.push('morotspase', 'hoskulle');
       else { paket.push('hoskulle'); if(m.saknas > D.KOP.hoskulle.mynt && !s.kop.mastargard) paket.push('mastargard'); } }
     const iw = Math.min(C.W - 28, 362) - 32;
@@ -577,7 +589,7 @@ const TYPER = {
   // ---------- u6/m12/p2: morötterna är slut ----------
   morotSlut(m){
     const k = 'morotspase', d = D.KOP[k];
-    if(!m.visat){ m.visat = true; P.h('erbjudande_visat', { kop: k, fran: 'morot' }); }
+    if(!m.visat){ m.visat = true; F.erbjTa(); P.h('erbjudande_visat', { kop: k, fran: 'morot' }); }
     ruta(L(['No more carrots today', 'Slut på morötter i dag']), 'morot', (x, y, w) => {
       stycke(L(['Three new ones come tomorrow.', 'Tre nya kommer i morgon.']), x, y + 12, w, { storlek: 15 });
       knapp('morotKop', x, y + 44, w, 48, `${L(d.namn)} · +10 · ${P.prisText(k)}`, async () => { if(await kopa(k, 'morot') === 'ok') C.modal = null; }, { farg: 'gul', ikon: 'kop_morotspase', storlek: 14 });
@@ -629,12 +641,12 @@ const TYPER = {
         malR.forEach((r) => { bild(G.mini('stjarna'), x + 2, yy - 1); r.forEach((t, k) => text(t, x + 26, yy + 14 + k * 17, { storlek: 14, max: w - 26 })); yy += r.length * 17 + 6; }); yy += 8; }
       knapp('nyNivaOk', x, yy, w, 46, L(['Let\'s go!', 'Kör!']), () => { C.modal = null; if(nya.some(([ik]) => ik === 'bygg')) oppna('bygg'); }, { farg: 'gul', ikon: 'bygg' }); }, 58 + 56 + nyaH + malH + 46 + 18);
   },
-  // ---------- dagens gåva (förlåtande svit) ----------
+  // ---------- dagens gåva (utan straff för en missad dag) ----------
   gava(){
-    const s = S(), klar = F.dagStr() !== s.gava.senast, igar = F.dagStr(Date.now() - 864e5);
-    const steg = klar ? (s.gava.senast === igar ? (s.gava.svit + 1) % 7 : Math.max(0, (s.gava.svit | 0) - 1)) : s.gava.svit | 0;
+    const s = S(), klar = F.dagStr() !== s.gava.senast;
+    const steg = klar ? (s.gava.senast ? ((s.gava.svit | 0) + 1) % 7 : 0) : s.gava.svit | 0;   // en missad dag kostar ingenting
     ruta(L(['Daily gift', 'Dagens gåva']), 'gava', (x, y, w) => {
-      stycke(L(['Come back every day for a bigger gift. Miss a day and you only go back one step.', 'Kom tillbaka varje dag för en större gåva. Missar du en dag går du bara tillbaka ett steg.']), x, y + 8, w, { storlek: 13, farg: FARG.gra, rad: 16 });
+      stycke(L(['A bigger gift every day you visit. Miss a day and the next gift waits for you.', 'En större gåva varje dag du är här. Missar du en dag väntar nästa gåva på dig.']), x, y + 8, w, { storlek: 13, farg: FARG.gra, rad: 16 });
       const kw = Math.floor((w - 18) / 4);
       D.GAVOR.forEach((gv, i) => { const cx = x + (i % 4) * (kw + 6), cy = y + 46 + Math.floor(i / 4) * 86, nu = i === steg, tagen = i < steg || (!klar && i === steg);
         C.g.fillStyle = nu && klar ? 'rgba(246,208,80,0.5)' : tagen ? 'rgba(138,126,120,0.2)' : 'rgba(156,122,72,0.15)'; C.g.fillRect(cx, cy, kw, 80);

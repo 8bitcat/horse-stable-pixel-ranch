@@ -88,3 +88,8 @@ Provkört i Playwright vid 390×844 (sv, en, de) och 430×932 (fi), som ny spela
 | 2026-12-23 | Butikstexterna på 15 språk lovar inte längre gitarr, fiol och bluegrass | Musiken finns inte i appen än (2.3 Accurate Metadata) |
 | 2026-12-23 | Integritetssidan nämner nu morötter och spökritt (vad servern sparar och vad kompisar ser) | s7 följer med i 1.1 |
 | 2026-12-23 | 1.1 bygge 4 inskickad (5fdfa16d). Nya butiksbilder på 15 språk följer med versionen | Rekommenderade val, AFTER_APPROVAL |
+| 2026-12-23 | Balansen: nya spelare får nya nivåmål (rosetter 1/22/50/85/125/165/230/315/400/480 och förbättringar av gården), färgerna och arenan kommer senare. Sparfiler med minst en rosett behåller de gamla målen och priserna (`S.regler` 1 = gamla, 2 = nya) | Allt var klart dag 9. Målet är tidigast dag 21, och ingen spelare ska få ett höjt mål |
+| 2026-12-23 | Ny flik Förbättra i Bygg: nio platser på gården i små steg, varje steg ger 1 % mer mynt | Det var 21 minuter mellan köpen, nu 3,9 minuter, och mynten får något att gå till |
+| 2026-12-23 | Högst ett erbjudande per spelpass, gåvan backar inte vid en missad dag, priset i pengar syns i Bygg, Förbättra och Köp häst | Köpgränserna i balansagenten |
+| 2026-12-23 | Fölen växer 2 h, 6 h och sedan 24 h. Tredje fölet med rätt föräldrar får säkert en färg som saknas. Nivå 8 kräver 5 pälsfärger för nya spelare | Ingen ska fastna på otur |
+| 2026-12-23 | krav.mjs: «I BALANS: Horse Stable: Pixel Ranch – 17 av 20 mål klaras (mätt 2026-12-23 20:15 UTC)». Tre mål gäller inte: spelet har ingen betald väntan och ingen särskild köpvaluta | Grenen `balans`. Släpps som 1.1.1 först när appversion 1.1 är godkänd, eftersom `NYTT = true` |
