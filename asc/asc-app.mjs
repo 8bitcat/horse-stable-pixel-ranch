@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Horse Stable: Pixel Ranch i App Store Connect via App Store Connect API – kopierad från heroes-tycoon/asc/asc-app.mjs
 // 2026-12-20 (som kom från mobilfabriken) och anpassad: bara iPhone (stående skärmbilder 6,9" + 6,5", ingen iPad),
 // kategori Games → Simulation, Family, åldersgräns 4+ (Apple ID 6850370923). Texterna läses ur app/appstore-en.md
@@ -203,7 +204,7 @@ async function version() {
 // ---------- skärmbilder ----------
 const BILDSET = [
   { typ: 'APP_IPHONE_67', prefix: 'iphone69-', mått: [1320, 2868] },   // 6,9"
-  { typ: 'APP_IPHONE_65', prefix: 'iphone65-', mått: [1242, 2688] },   // 6,5" (bara iPhone: UIDeviceFamily [1], ingen iPad)
+  { typ: 'APP_IPHONE_65', prefix: 'iphone65-', mått: [1242, 2688], bort: true },   // 6,5" (bara iPhone: UIDeviceFamily [1], ingen iPad)
 ];
 async function laddaUppBild(setId, fil) {
   const buf = fs.readFileSync(fil), fileName = path.basename(fil);
@@ -241,6 +242,12 @@ async function bilder() {
 async function bilderFor(sv, mapp) {
   const sets = await alla(`/v1/appStoreVersionLocalizations/${sv.id}/appScreenshotSets`);
   for (const B of BILDSET) {
+    // Carl 23 dec 2026: bara 6,9"-bilderna laddas upp, Apple skalar ner dem. Gamla 6,5"-bilder tas bort så att gammal grafik inte ligger kvar
+    if (B.bort && fs.readdirSync(mapp).some((f) => f.startsWith('iphone69-'))) {
+      const g65 = sets.find((s) => s.attributes.screenshotDisplayType === B.typ);
+      if (g65) { await call('DELETE', `/v1/appScreenshotSets/${g65.id}`); console.log(`✓ ${B.typ}: borttagna, Apple skalar ner 6,9"-bilderna`); }
+      continue;
+    }
     const filer = fs.readdirSync(mapp).filter((f) => f.startsWith(B.prefix) && f.endsWith('.png')).sort((a, b) => +a.match(/-(\d+)\.png$/)[1] - +b.match(/-(\d+)\.png$/)[1]).slice(0, 10);
     if (!filer.length) {
       // 2.0 (3D) har bara 6,9" och iPad: de gamla 2D-bilderna i 6,5"-setet tas bort, så att Apple skalar ner 6,9"-bilderna i stället

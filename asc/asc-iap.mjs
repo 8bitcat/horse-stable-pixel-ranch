@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Horse Stable: Pixel Ranch köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // Hospital Tycoon 2026-12-21. Köpen = spelets butik (spel/js/plattform.js PRODUKTER), betalplanen i KONCEPT.md
 // och grundreglerna G1–G7: ett köp ≤ $0.99 (Morotspåsen) och ett ≥ $19.99 (Mästargården), inga slumplådor. Nyckelfilen läses bara här för att signera anropen –
