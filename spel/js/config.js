@@ -1,5 +1,5 @@
 // Spelversionen och adresserna. Släpp en självuppdatering: node tools/slapp.mjs X.Y.Z "…"
-export const VERSION = '1.1.2';
+export const VERSION = '1.1.3';
 export const WEB = 'https://8bitcat.github.io/horse-stable-pixel-ranch/';
 export const APP_STORE_ID = '6850370923';
 export const BUNDLE = 'io.eightbitcat.horsestablepixelranch';
